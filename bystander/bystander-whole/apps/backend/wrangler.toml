@@ -1,0 +1,65 @@
+# Witness Backend Worker Configuration
+name = "witness-backend"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+# R2 bucket binding for video chunk storage
+[[r2_buckets]]
+binding = "CHUNKS_BUCKET"
+bucket_name = "witness-videos"
+
+# D1 database binding
+[[d1_databases]]
+binding = "WITNESS_DB"
+database_name = "witness-db"
+database_id = "YOUR_D1_DATABASE_ID"  # Replace after running: wrangler d1 create witness-db
+
+# Secrets (set via: wrangler secret put SECRET_NAME)
+# JWT_SECRET - Required for signing/verifying JWTs (min 32 characters)
+#
+# SHARING_SECRET - Required for HMAC email verification when sharing inboxes
+#   Used to compute HMAC-SHA256(secret, email) for share token recipient verification.
+#   Must be at least 32 characters of cryptographically random data.
+#
+#   To generate and set:
+#     openssl rand -hex 32 | wrangler secret put SHARING_SECRET
+#
+#   Or manually:
+#     wrangler secret put SHARING_SECRET
+#   Then paste a random 64-character hex string (32 bytes).
+
+# Environment variable (controls security feature enforcement)
+# Local dev defaults to "development" (password validation bypassed for testing)
+# Deploy with: wrangler deploy --env staging  or  wrangler deploy --env production
+[vars]
+ENVIRONMENT = "development"
+
+# Staging: password validation enforced, Argon2 required
+[env.staging.vars]
+ENVIRONMENT = "staging"
+
+# Production: all security features enforced
+[env.production.vars]
+ENVIRONMENT = "production"
+
+# Development settings
+[dev]
+port = 8787
+local_protocol = "http"
+
+# For local development, you can use:
+# wrangler dev --local --persist
+# This will create a local D1 database and R2 bucket
+
+# Custom domain (configured in Cloudflare dashboard or via wrangler)
+# To add the custom domain:
+#   wrangler domains add api.witness.video
+# Or configure in Cloudflare Dashboard > Workers & Pages > witness-backend > Settings > Domains & Routes
+
+# Production deployment:
+# 1. Create D1 database: wrangler d1 create witness-db
+# 2. Update database_id above with the returned ID
+# 3. Create R2 bucket: wrangler r2 bucket create witness-videos
+# 4. Set JWT secret: wrangler secret put JWT_SECRET
+# 5. Apply schema: wrangler d1 execute witness-db --file=schema.sql
+# 6. Deploy: wrangler deploy

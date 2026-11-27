@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Log In — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 60px auto;">
+  <h2>Log in to Jotto Integrations</h2>
+  <form method="POST" action="/login">
+    <label for="email">Email</label>
+    <input type="text" id="email" name="email" placeholder="you@company.com" required>
+    <button type="submit" class="btn">Log In</button>
+  </form>
+</div>
+{% endblock %}

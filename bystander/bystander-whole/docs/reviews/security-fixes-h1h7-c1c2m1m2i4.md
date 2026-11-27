@@ -1,0 +1,78 @@
+# Review: security-fixes -- H1-H7 + C1, C2, M1, M2, I4
+
+**Date:** 2026-02-12
+**Reviewers:** security-reviewer (adversarial), correctness-reviewer
+**Commits:** `9d3adab` (H1-H7 zeroization), `e4802b8` (C1, C2, M1, M2, I4)
+**Diff range:** `7fee0a1..e4802b8` (20 files changed, +289 -192)
+
+---
+
+## Fix Now — RESOLVED
+
+All findings addressed in commit following this review.
+
+| ID | Severity | Finding | Resolution |
+|----|----------|---------|------------|
+| FN-1 | MEDIUM | `compute_signing_input` uses `len() as u32` — silent truncation (same bug M2 fixed). | **FIXED.** Changed to `try_into().map_err(...)`, return type → `Result<Vec<u8>>`. 9 test call sites updated. |
+| FN-2 | MEDIUM | `derive_chunk_key` returns unzeroized `Vec<u8>` to callers in chunk.rs. | **FIXED.** Wrapped both production call sites in `Zeroizing::new()` (chunk.rs:285, 338). Return type unchanged to avoid 100+ test changes — test code doesn't need zeroization. |
+| FN-3 | LOW | `CacheBundle.cache_key` is unzeroized `Vec<u8>`. | **DEFERRED.** Custom `Drop` impl conflicts with `uniffi::Record` derive (E0509: can't move out of Drop type). The cache_key's longer-lived copy is in Kotlin/Swift memory (platform Keystore), so Rust-side zeroization only covers the brief creation window. Documented in vault.rs. Platform-side zeroization (EncryptedSharedPreferences / iOS Data Protection) is the real fix — tracked as S9 in BACKLOG.md. |
+| FN-4 | LOW | `sharing.rs` decrypted video key buffer and `key_array` not zeroized. | **FIXED.** Wrapped `decrypted` in `Zeroizing::new()` and `key_array` in `Zeroizing::new([0u8; KEY_SIZE])`. |
+
+## Deferred
+
+| ID | Finding | Backlog Item | Rationale |
+|----|---------|--------------|-----------|
+| DF-1 | Cross-platform signing input test vector not in `crypto-interop.json`. The C1 change altered the signing input format (added json_len prefix), but the cross-platform test vectors file (`test-vectors/crypto-interop.json`) has no `signing_input` vector. If Android/Kotlin or iOS/Swift implement signing without the json_len prefix, signatures will silently fail to verify cross-platform. There is a `plaintext_wire_format` vector but no `signing_input` vector. | Add `signing_input` vector to `crypto-interop.json` with known provenance_json + video_bytes and expected signing_input hex. All platforms must match. | Not blocking because no other platform has implemented signing yet (Rust core is Phase 1). Must be added before Phase 2 (Android) or Phase 3 (iOS) implement signing. |
+| DF-2 | `vault.rs:192-193`: Intermediate `key_array` on stack is not zeroized. In `initialize_from_recovery`, a `[0u8; KEY_SIZE]` is filled from `library_key_bytes` and then moved into `Zeroizing::new(key_array)`. The `move` semantics mean the original stack bytes _may_ remain on the stack frame (compiler may optimize the copy away, but this is not guaranteed). Same pattern in `initialize_from_cache` (vault.rs:229-231) and `load_video_key` (vault.rs:275-277). | Backlog: wrap `key_array` in `Zeroizing` before `copy_from_slice`, or use `Zeroizing::new([0u8; KEY_SIZE])` directly and copy into it. | LOW severity. The Rust compiler typically optimizes this to an in-place construction. The `library_key_bytes` source is already `Zeroizing<Vec<u8>>` (from `decrypt_blob`), so the primary copy is protected. This is defense-in-depth. |
+| DF-3 | `recovery.rs:497-498`: `hkdf_derive` allocates a `vec![0u8; 32]` for HKDF output and returns it as unzeroized `Vec<u8>`. The derived `reset_token` and `blob_auth_token` are key-equivalent material (possession proves knowledge of the recovery code). They should be zeroized on drop. | Backlog: return `Zeroizing<Vec<u8>>` from `hkdf_derive`, propagate through `derive_reset_token` and `derive_blob_auth_token`. These cross FFI so the FFI wrapper in lib.rs would need to convert back to `Vec<u8>` -- but at least the Rust-internal lifetime is protected. | MEDIUM priority for when FFI wrappers are implemented. The tokens are ephemeral (used once for server auth), so exposure window is small. |
+
+## Accepted
+
+| ID | Finding | Rationale |
+|----|---------|-----------|
+| A-1 | **H1-H7 zeroization: `Zeroizing<T>` correctness.** Verified that `Zeroizing<[u8; 32]>` correctly zeros on drop for `library_key` (vault.rs:82), `video_key` (vault.rs:85), `x25519_keypair` secret (vault.rs:93), `okm` in `derive_chunk_key` (vault.rs:301), `okm` in `derive_wrapping_key` (sharing.rs:266). The `zeroize` crate v1 uses volatile writes (`ptr::write_volatile`) which are not optimized away by the compiler. The `Zeroizing<T>` wrapper's `Drop` impl calls `T::zeroize()` unconditionally. `[u8; N]` implements `Zeroize` via byte-by-byte volatile zero-write. Correct. |
+| A-2 | **H1-H7: `ed25519-dalek` `SigningKey` zeroization.** The `zeroize` feature was correctly added to `ed25519-dalek` in Cargo.toml (line 15). With this feature, `ed25519_dalek::SigningKey` derives `ZeroizeOnDrop`, which calls `zeroize()` when the key is dropped. The vault stores `signing_keypair: Option<SigningKey>` (vault.rs:90) -- when the `Option` is set to `None` or the vault is dropped, the `SigningKey` is zeroed. Confirmed by inspecting ed25519-dalek source: with `zeroize` feature, `SecretKey` (the inner 32 bytes) gets `ZeroizeOnDrop`. Correct. |
+| A-3 | **H1-H7: `x25519-dalek` `StaticSecret` zeroization.** The `zeroize` feature was added to `x25519-dalek` in Cargo.toml (line 18). With this feature, `StaticSecret` implements `ZeroizeOnDrop`. The vault wraps it in `Zeroizing<X25519StaticSecret>` (vault.rs:93), which is belt-and-suspenders (both the wrapper and the inner type zero on drop). The ephemeral secret in `wrap_current_video_key` (sharing.rs:91) is a bare `X25519StaticSecret` without `Zeroizing` wrapper, but with the `zeroize` feature it will still zero on drop via `ZeroizeOnDrop`. Correct. |
+| A-4 | **H1-H7: `decrypt_blob` returns `Zeroizing<Vec<u8>>`.** Changed from `Vec<u8>` to `Zeroizing<Vec<u8>>` (vault.rs:397). All callers that receive decrypted key material from `decrypt_blob` now get automatic zeroization. The `Zeroizing<Vec<u8>>` derefs to `Vec<u8>`, so `.len()`, `.copy_from_slice()` etc. work transparently. The `Vec<u8>` inside is zeroed before deallocation. Correct. |
+| A-5 | **H1-H7: `generate_random_key` returns `Zeroizing<[u8; KEY_SIZE]>`.** Changed from `[u8; KEY_SIZE]` (vault.rs:421-424). Callers use `.as_ref()` to pass to `encrypt_blob` (vault.rs:197, 250). The generated key is zeroed when the `Zeroizing` wrapper drops. Correct. |
+| A-6 | **H1-H7: `video_key_bytes()` and `x25519_keypair_bytes()` return `Zeroizing` wrappers.** Changed from returning bare `[u8; 32]` to `Zeroizing<[u8; 32]>` (vault.rs:369, 377). Callers in `sharing.rs` that receive these copies now get automatic zeroization when the local variable drops. Correct. |
+| A-7 | **H1-H7: `CacheBundle` custom `Debug` impl.** Removed `#[derive(Debug)]` and implemented `fmt::Debug` manually (vault.rs:64-73) to redact `cache_key` in debug output: `[REDACTED 32 bytes]`. Prevents accidental logging of key material. Correct. |
+| A-8 | **H1-H7: `sharing.rs:295` -- `okm.zeroize()` replaces `okm.fill(0)`.** In `derive_inbox_private_key_from_bytes`, the intermediate HKDF output `okm` was zeroed with `fill(0)` which the compiler CAN optimize away (dead store elimination). Changed to `okm.zeroize()` which uses volatile writes. The `Zeroize` trait is now imported (sharing.rs:28). Correct and necessary. |
+| A-9 | **C1: Signing input domain separation.** `compute_signing_input` (chunk.rs:187-194) now prepends `json_len.to_le_bytes()` (4 bytes, little-endian u32) before `provenance_json`. This prevents boundary-shifting attacks: without the prefix, `provenance_json = "AB"` + `video_bytes = "CD"` and `provenance_json = "A"` + `video_bytes = "BCD"` produce the same signing input. With the prefix, the first produces `[2,0,0,0, 'A','B', 'C','D']` and the second produces `[1,0,0,0, 'A', 'B','C','D']`. Correct fix. All 8 signing input tests updated to expect the 4-byte prefix. |
+| A-10 | **C1: Golden master tests.** The golden master tests in `golden_master_tests.rs` do NOT use `compute_signing_input` -- they test `compose_plaintext` and `parse_plaintext` only. The plaintext wire format is unchanged (still `version | sig_len | signature | json_len | provenance_json | video_bytes`). The C1 change only affects the signing input, not the wire format. No golden master breakage. Verified by: (1) grep for `compute_signing_input` in golden_master_tests.rs returns no matches, (2) all golden master tests pass. |
+| A-11 | **C1: Cross-platform wire format unaffected.** The `crypto-interop.json` test vector for `plaintext_wire_format` is unchanged. The plaintext wire format already had `json_len` as a field -- C1 only added it to the _signing input_, not the wire format. The `crypto_spec_tests.rs` interop test (line 929) correctly calls `compose_plaintext(...).unwrap()` and compares against the unchanged expected hex. Correct. |
+| A-12 | **C2: `derive_chunk_key` FFI removal.** The `#[uniffi::export]` free function `derive_chunk_key` was removed from `lib.rs` (lines 77-80 replaced with a comment). The underlying `vault.derive_chunk_key()` method remains `pub` (not `pub(crate)`) on `CryptoVault`, but since `CryptoVault` is accessed via UniFFI's `Arc<CryptoVault>` handle, the method is only callable through UniFFI-exported free functions. Without a corresponding `#[uniffi::export]` wrapper, Kotlin/Swift bindings will NOT include `derive_chunk_key`. The two callers (`process_chunk` and `decrypt_chunk` in chunk.rs) call it internally from within the Rust boundary. Correct. Note: `derive_chunk_key` is still `pub` not `pub(crate)` -- it could be tightened further, but it is not reachable from FFI. |
+| A-13 | **C2: No `test-internals` feature gate for `derive_chunk_key`.** Unlike `unwrap_with_recovery_code` which uses `#[cfg(feature = "test-internals")]` for test access, `derive_chunk_key` has no feature gate. It is a `pub` method on `CryptoVault`, directly accessible from integration tests (`tests/*.rs`). This is acceptable because: (1) it is NOT exported across FFI, (2) integration tests need it to verify HKDF derivation, (3) the test-internals gate is for functions that would otherwise be `pub(crate)`. |
+| A-14 | **M1: Crockford Base32 decode in `initialize_from_recovery`.** Changed from `hex::decode(recovery_code)` (which accepted hex strings) to `crate::recovery::decode_recovery_code(recovery_code)` (vault.rs:184). The `decode_recovery_code` function: (1) strips dashes (recovery.rs:222), (2) uppercases (recovery.rs:227), (3) validates length is 53 chars (recovery.rs:242), (4) validates ASCII-only (recovery.rs:249), (5) validates all data chars are Crockford alphabet (recovery.rs:258-262), (6) decodes 52 data chars to 32 bytes (recovery.rs:265), (7) validates mod-37 check digit (recovery.rs:268-274). Error-tolerant mappings: O->0, I/L->1 (recovery.rs:73-74). Returns `InvalidRecoveryCode` on failure, not `CryptoError`. Correct. |
+| A-15 | **M1: `decode_recovery_code` visibility change.** Changed from `fn` (private) to `pub(crate) fn` (recovery.rs:235). This is necessary for vault.rs to call it. It is NOT `pub`, so it does not cross the crate boundary. Correct. |
+| A-16 | **M1: `encode_recovery_code_from_bytes` added.** New public function (recovery.rs:488-494) that encodes 32 bytes to a formatted Crockford Base32 recovery code string. Used by all test fixtures to replace `hex::encode(&recovery_key)`. Verified: all 14 test files that create recovery fixtures now use this function. Zero remaining `hex::encode` calls for recovery keys in test code (confirmed by grep). Correct. |
+| A-17 | **M2: `compose_plaintext` overflow check.** Changed from `signature.len() as u32` / `provenance_json.len() as u32` (silent truncation on 64-bit) to `signature.len().try_into().map_err(...)` / `provenance_json.len().try_into().map_err(...)` (chunk.rs:61-72). Returns `WitnessError::InvalidInput` with descriptive message. Return type changed from `Vec<u8>` to `Result<Vec<u8>>`. All 20+ callers updated to `.unwrap()` (tests) or `?` (production code). Correct. |
+| A-18 | **M2: Error propagation through `process_chunk`.** `compose_plaintext` is called at chunk.rs:282. The `?` operator propagates the new `Result` correctly. No change needed in `process_chunk`'s return type (already `Result<EncryptedChunk>`). Correct. |
+| A-19 | **I4: ChaCha20 comment correction.** Changed from "ChaCha20-Poly1305 on non-AES-NI hardware" to "software AES fallback on non-AES-NI hardware" (chunk.rs:7). The crate uses `aes-gcm` which provides software AES when hardware acceleration is unavailable. There is no ChaCha20 path in the codebase. Comment was misleading. Correct. |
+| A-20 | **Test correctness: all 20 changed test files.** Verified: (1) all `compose_plaintext` calls updated to `.unwrap()`, (2) all `create_recovery_fixture` functions use `encode_recovery_code_from_bytes`, (3) all signing input tests updated for 4-byte json_len prefix, (4) `test_signing_input_both_empty` now expects `[0,0,0,0]` (4 bytes) instead of empty, (5) `test_signing_input_empty_provenance` expects `json_len(0) || video_bytes`, (6) `test_signing_input_empty_video` expects `json_len(N) || provenance_json`. All tests pass (confirmed by `cargo test`). |
+| A-21 | **`sharing.rs:184` -- `X25519StaticSecret::from(*root_secret_bytes)`.** Changed from `from(root_secret_bytes)` to `from(*root_secret_bytes)`. This is because `root_secret_bytes` is now `Zeroizing<[u8; 32]>` (from the H1-H7 change to `x25519_keypair_bytes`). The `*` dereferences through `Zeroizing` to get the inner `[u8; 32]`. `StaticSecret::from` takes `[u8; 32]` by value. Correct. |
+| A-22 | **No new `unsafe` code introduced.** `#![forbid(unsafe_code)]` remains at lib.rs:1. The changes use only safe Rust. No `unsafe` blocks added anywhere. Confirmed by the existing `forbid` attribute which would cause compilation failure. |
+| A-23 | **No new dependencies added.** The `zeroize` features added to `ed25519-dalek` and `x25519-dalek` are feature flags on existing dependencies, not new crates. `Zeroize` trait import added to `sharing.rs` from already-present `zeroize` crate. No supply chain expansion. |
+
+---
+
+## Summary
+
+**Verdict:** 4 issues require attention (FN-1 through FN-4) before these commits should be considered complete. FN-1 and FN-2 are MEDIUM severity: FN-1 is the same class of bug that M2 was supposed to fix but was missed in one location, and FN-2 partially undermines the zeroization work. FN-3 and FN-4 are LOW but represent incomplete zeroization coverage.
+
+3 items deferred (DF-1 through DF-3). DF-1 (missing cross-platform signing input test vector) must be resolved before Phase 2/3 platform implementations.
+
+23 items accepted as correct after line-by-line verification.
+
+**What was done well:**
+- Systematic `Zeroizing` wrapping of key material in vault internals.
+- Feature flags on dalek crates for native `ZeroizeOnDrop` support.
+- Custom `Debug` impl for `CacheBundle` to prevent accidental key logging.
+- Comprehensive test updates across all 14 test files for the M1 encoding change.
+- C1 domain separation is a real fix for a real (if theoretical) attack vector.
+- C2 FFI surface reduction is clean with good documentation.
+
+**What was missed:**
+- Zeroization coverage is incomplete at module boundaries (derive_chunk_key return, sharing module decrypt, CacheBundle).
+- M2 overflow check pattern applied to `compose_plaintext` but not to `compute_signing_input` which has the identical pattern.
+- No cross-platform test vector for the new signing input format.

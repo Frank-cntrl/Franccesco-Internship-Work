@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witness — Record Screen Layout Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0C0A09;
+  --surface: #1C1917;
+  --elevated: #292524;
+  --border: #44403C;
+  --text-1: #FAFAF9;
+  --text-2: #A8A29E;
+  --text-3: #78716C;
+  --brand: #14B8A6;
+  --rec: #EF4444;
+  --rec-glow: rgba(239, 68, 68, 0.3);
+  --secured: #10B981;
+  --warning: #F59E0B;
+  --font-display: 'Literata', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--text-1); line-height: 1.5; }
+
+.page { max-width: 1600px; margin: 0 auto; padding: 48px 32px; }
+
+h1 { font-family: var(--font-display); font-size: 2rem; font-weight: 500; margin-bottom: 8px; }
+.subtitle { color: var(--text-2); font-size: 1.0625rem; margin-bottom: 48px; max-width: 720px; }
+
+/* Layout grid */
+.comparison { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-bottom: 48px; }
+@media (max-width: 1400px) { .comparison { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 800px) { .comparison { grid-template-columns: 1fr; } }
+
+.option { display: flex; flex-direction: column; align-items: center; }
+
+.option-header {
+  width: 100%;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.option-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  margin-bottom: 8px;
+}
+
+.tag-recommended {
+  background: rgba(20, 184, 166, 0.15);
+  color: var(--brand);
+  border: 1px solid rgba(20, 184, 166, 0.3);
+}
+
+.tag-alt {
+  background: var(--elevated);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+
+.option-name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.option-one-liner {
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+/* Phone frame */
+.phone {
+  width: 320px;
+  height: 693px;
+  background: var(--bg);
+  border-radius: 36px;
+  border: 3px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.phone .sbar {
+  height: 48px;
+  padding: 12px 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.sbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.phone .content {
+  height: calc(100% - 48px - 52px);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone .bnav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 24px;
+}
+
+.bnav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-3);
+  font-size: 0.625rem;
+  font-weight: 500;
+}
+
+.bnav-item.active { color: var(--text-1); }
+
+/* Shared elements */
+.pill-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--secured);
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+
+.pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--secured);
+}
+
+/* Eye SVG */
+.eye-mark { filter: drop-shadow(0 0 20px var(--rec-glow)); }
+
+/* Flip camera button */
+.flip-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Volume hint */
+.hw-hint {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* Thumb zone overlay */
+.thumb-zone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.phone:hover .thumb-zone { opacity: 1; }
+
+.tz-easy {
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  right: 10%;
+  height: 35%;
+  background: rgba(16, 185, 129, 0.08);
+  border-top: 1px dashed rgba(16, 185, 129, 0.3);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.tz-label {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  color: rgba(16, 185, 129, 0.5);
+  letter-spacing: 0.05em;
+}
+
+.tz-stretch {
+  position: absolute;
+  bottom: 35%;
+  left: 5%;
+  right: 5%;
+  height: 30%;
+  background: rgba(245, 158, 11, 0.05);
+  border-top: 1px dashed rgba(245, 158, 11, 0.2);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.tz-stretch .tz-label { color: rgba(245, 158, 11, 0.4); }
+
+/* Pros/Cons */
+.tradeoffs {
+  width: 100%;
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.tradeoffs h4 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.pro, .con, .note {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  padding-left: 16px;
+  position: relative;
+  margin-bottom: 4px;
+}
+
+.pro::before { content: "+"; position: absolute; left: 0; color: var(--secured); font-weight: 600; }
+.con::before { content: "−"; position: absolute; left: 0; color: var(--rec); font-weight: 600; }
+.note::before { content: "→"; position: absolute; left: 0; color: var(--text-3); }
+
+.pro { color: var(--text-2); }
+.con { color: var(--text-2); }
+.note { color: var(--text-3); font-style: italic; }
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 10px 0;
+}
+
+/* Camera viewfinder sim */
+.viewfinder-bg {
+  flex: 1;
+  background: linear-gradient(170deg, #1a1a2e 0%, #16213e 30%, #0d1117 60%, #0a0a0a 100%);
+  position: relative;
+}
+
+.vf-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.3) 100%);
+}
+
+/* Status info bar */
+.status-bar-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+}
+
+/* Bottom control area */
+.control-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 20px 12px;
+  background: var(--bg);
+  position: relative;
+}
+
+.control-area-three {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px 12px;
+  background: var(--bg);
+}
+
+/* Footer note */
+.footer-note {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+  color: var(--text-3);
+  font-size: 0.8125rem;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+
+/* Lock icon for library */
+.lock-overlay {
+  position: relative;
+  display: inline-block;
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Record Screen Layout</h1>
+  <p class="subtitle">
+    Four layout options for the home/record screen. All place the eye mark at bottom-center
+    (the universal record button position). They differ in what surrounds it and how the app opens.
+    Hover on any phone to see thumb zone overlay.
+  </p>
+
+  <div class="comparison">
+
+    <!-- ============================================================
+         OPTION A: RECOMMENDED — Minimal Eye Dominant
+         ============================================================ -->
+    <div class="option">
+      <div class="option-header">
+        <div class="option-tag tag-recommended">A — RECOMMENDED</div>
+        <div class="option-name">Minimal</div>
+        <div class="option-one-liner">Eye dominant. Nothing else.</div>
+      </div>
+
+      <div class="phone">
+        <div class="thumb-zone">
+          <div class="tz-stretch"><span class="tz-label">STRETCH</span></div>
+          <div class="tz-easy"><span class="tz-label">EASY — THUMB ZONE</span></div>
+        </div>
+        <div class="sbar">
+          <span>9:41</span>
+          <div class="sbar-right">
+            <svg width="14" height="10" viewBox="0 0 16 12" fill="#FAFAF9"><rect x="0" y="5" width="3" height="7" rx="0.5"/><rect x="4.5" y="3" width="3" height="9" rx="0.5"/><rect x="9" y="1" width="3" height="11" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/></svg>
+            <svg width="20" height="10" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" opacity="0.3"/><rect x="1.5" y="1.5" width="15" height="9" rx="1.5" fill="#FAFAF9"/></svg>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Top: small eye logo + status -->
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0;">
+            <svg width="28" height="16" viewBox="0 0 80 48" fill="none">
+              <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+              <circle cx="40" cy="24" r="8" stroke="#FAFAF9" stroke-width="2" fill="none"/>
+              <circle cx="40" cy="24" r="3" fill="#FAFAF9"/>
+            </svg>
+            <span class="pill-ready"><span class="pill-dot"></span> Ready</span>
+          </div>
+
+          <!-- Center: breathing space + eye mark -->
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <!-- Intentionally empty — the eye button below is the focus -->
+          </div>
+
+          <!-- Bottom control -->
+          <div style="display: flex; flex-direction: column; align-items: center; padding-bottom: 8px;">
+            <div class="control-area" style="padding: 8px 20px 4px;">
+              <svg class="eye-mark" width="180" height="108" viewBox="0 0 200 120" fill="none">
+                <path d="M100 10C55 10 20 60 20 60s35 50 80 50 80-50 80-50S145 10 100 10Z" stroke="#EF4444" stroke-width="3.5" fill="none"/>
+                <circle cx="100" cy="60" r="22" stroke="#EF4444" stroke-width="3" fill="none"/>
+                <circle cx="100" cy="60" r="9" fill="#EF4444"/>
+              </svg>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-3); margin-bottom: 4px;">Tap to witness</div>
+            <div class="hw-hint">or press volume button</div>
+          </div>
+        </div>
+
+        <div class="bnav">
+          <div class="bnav-item active">
+            <svg width="16" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1C6.5 1 2 8 2 8s4.5 7 10 7 10-7 10-7S17.5 1 12 1Z"/><circle cx="12" cy="8" r="3" fill="currentColor" stroke="none"/></svg>
+            <span>Record</span>
+          </div>
+          <div class="bnav-item">
+            <div class="lock-overlay">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="position: absolute; bottom: -1px; right: -3px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </div>
+            <span>Library</span>
+          </div>
+          <div class="bnav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            <span>Settings</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <h4>Pros</h4>
+        <div class="pro">Maximum breathing room — nothing to mis-tap</div>
+        <div class="pro">Eye mark is unmissable, centered in thumb zone</div>
+        <div class="pro">Zero metadata exposure (no gallery, no list)</div>
+        <div class="pro">Fastest scanning under stress — one element</div>
+        <div class="divider"></div>
+        <h4>Cons</h4>
+        <div class="con">No camera flip accessible from home (must open recording first)</div>
+        <div class="con">Empty space may feel "unfinished" to new users</div>
+        <div class="con">No preview of camera before recording starts</div>
+        <div class="divider"></div>
+        <h4>Notes</h4>
+        <div class="note">Closest to ACLU Mobile Justice's approach</div>
+        <div class="note">Camera flip moves to recording screen overlay</div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         OPTION B: Camera-First (Snapchat/TikTok Model)
+         ============================================================ -->
+    <div class="option">
+      <div class="option-header">
+        <div class="option-tag tag-alt">B — ALTERNATIVE</div>
+        <div class="option-name">Camera-First</div>
+        <div class="option-one-liner">Live viewfinder. Tap the eye to start.</div>
+      </div>
+
+      <div class="phone">
+        <div class="thumb-zone">
+          <div class="tz-stretch"><span class="tz-label">STRETCH</span></div>
+          <div class="tz-easy"><span class="tz-label">EASY — THUMB ZONE</span></div>
+        </div>
+        <div class="sbar" style="position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 100%); height: 56px;">
+          <span>9:41</span>
+          <div class="sbar-right">
+            <svg width="14" height="10" viewBox="0 0 16 12" fill="#FAFAF9"><rect x="0" y="5" width="3" height="7" rx="0.5"/><rect x="4.5" y="3" width="3" height="9" rx="0.5"/><rect x="9" y="1" width="3" height="11" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/></svg>
+            <svg width="20" height="10" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" opacity="0.3"/><rect x="1.5" y="1.5" width="15" height="9" rx="1.5" fill="#FAFAF9"/></svg>
+          </div>
+        </div>
+
+        <div style="position: absolute; inset: 0; border-radius: 33px; overflow: hidden;">
+          <!-- Live viewfinder background -->
+          <div class="viewfinder-bg" style="position: absolute; inset: 0;">
+            <div class="vf-overlay"></div>
+          </div>
+
+          <!-- Top overlay: status -->
+          <div style="position: absolute; top: 56px; left: 16px; right: 16px; z-index: 2; display: flex; justify-content: space-between; align-items: center;">
+            <span class="pill-ready"><span class="pill-dot"></span> Ready</span>
+            <div class="flip-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round"><path d="M20 7l-4-4-4 4"/><path d="M16 3v10"/><path d="M4 17l4 4 4-4"/><path d="M8 21V11"/></svg>
+            </div>
+          </div>
+
+          <!-- Bottom: eye mark over viewfinder -->
+          <div style="position: absolute; bottom: 0; left: 0; right: 0; z-index: 2;">
+            <div style="display: flex; flex-direction: column; align-items: center; padding-bottom: 16px;">
+              <div style="background: linear-gradient(0deg, rgba(12,10,9,0.85) 0%, rgba(12,10,9,0.4) 70%, transparent 100%); position: absolute; bottom: 0; left: 0; right: 0; height: 200px; pointer-events: none;"></div>
+              <div style="position: relative; z-index: 2;">
+                <svg class="eye-mark" width="160" height="96" viewBox="0 0 200 120" fill="none">
+                  <path d="M100 10C55 10 20 60 20 60s35 50 80 50 80-50 80-50S145 10 100 10Z" stroke="#EF4444" stroke-width="3.5" fill="none"/>
+                  <circle cx="100" cy="60" r="22" stroke="#EF4444" stroke-width="3" fill="none"/>
+                  <circle cx="100" cy="60" r="9" fill="#EF4444"/>
+                </svg>
+              </div>
+              <div style="position: relative; z-index: 2; font-size: 0.75rem; color: rgba(250,250,249,0.5); margin-top: 4px;">Tap to witness</div>
+            </div>
+
+            <!-- Nav -->
+            <div style="background: rgba(28,25,23,0.9); border-top: 1px solid rgba(68,64,60,0.5); display: flex; align-items: center; justify-content: space-around; height: 52px; padding: 0 24px; backdrop-filter: blur(10px);">
+              <div class="bnav-item active">
+                <svg width="16" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1C6.5 1 2 8 2 8s4.5 7 10 7 10-7 10-7S17.5 1 12 1Z"/><circle cx="12" cy="8" r="3" fill="currentColor" stroke="none"/></svg>
+                <span>Record</span>
+              </div>
+              <div class="bnav-item">
+                <div class="lock-overlay">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+                  <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="position: absolute; bottom: -1px; right: -3px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                </div>
+                <span>Library</span>
+              </div>
+              <div class="bnav-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                <span>Settings</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <h4>Pros</h4>
+        <div class="pro">Fastest path — one tap from app open to recording</div>
+        <div class="pro">User sees what camera sees before pressing record</div>
+        <div class="pro">Camera flip accessible pre-recording (important)</div>
+        <div class="pro">Feels like a camera app — familiar mental model</div>
+        <div class="divider"></div>
+        <h4>Cons</h4>
+        <div class="con">Camera runs constantly when app is open — battery drain</div>
+        <div class="con">Privacy concern: camera active before user chooses to record</div>
+        <div class="con">Eye mark competes visually with live camera feed</div>
+        <div class="con">Viewfinder may startle user if they open app accidentally</div>
+        <div class="divider"></div>
+        <h4>Notes</h4>
+        <div class="note">Snapchat/TikTok model — proven for quick capture</div>
+        <div class="note">Quick-start widget could bypass this entirely</div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         OPTION C: Standard Camera Layout
+         ============================================================ -->
+    <div class="option">
+      <div class="option-header">
+        <div class="option-tag tag-alt">C — ALTERNATIVE</div>
+        <div class="option-name">Standard Camera</div>
+        <div class="option-one-liner">Classic 3-element bottom bar.</div>
+      </div>
+
+      <div class="phone">
+        <div class="thumb-zone">
+          <div class="tz-stretch"><span class="tz-label">STRETCH</span></div>
+          <div class="tz-easy"><span class="tz-label">EASY — THUMB ZONE</span></div>
+        </div>
+        <div class="sbar">
+          <span>9:41</span>
+          <div class="sbar-right">
+            <svg width="14" height="10" viewBox="0 0 16 12" fill="#FAFAF9"><rect x="0" y="5" width="3" height="7" rx="0.5"/><rect x="4.5" y="3" width="3" height="9" rx="0.5"/><rect x="9" y="1" width="3" height="11" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/></svg>
+            <svg width="20" height="10" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" opacity="0.3"/><rect x="1.5" y="1.5" width="15" height="9" rx="1.5" fill="#FAFAF9"/></svg>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Top: status + connection -->
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0;">
+            <svg width="28" height="16" viewBox="0 0 80 48" fill="none">
+              <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+              <circle cx="40" cy="24" r="8" stroke="#FAFAF9" stroke-width="2" fill="none"/>
+              <circle cx="40" cy="24" r="3" fill="#FAFAF9"/>
+            </svg>
+            <span class="pill-ready"><span class="pill-dot"></span> Ready</span>
+          </div>
+
+          <!-- Middle area: subtle camera preview placeholder -->
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;">
+            <div style="width: 100%; aspect-ratio: 4/3; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+              <div style="position: absolute; inset: 0; background: linear-gradient(170deg, #1a1a2e 0%, #0d1117 100%); opacity: 0.5;"></div>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="1" style="position: relative;"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="12" cy="12" r="4"/></svg>
+            </div>
+            <div style="font-size: 0.6875rem; color: var(--text-3); margin-top: 8px;">Camera preview</div>
+          </div>
+
+          <!-- Bottom: 3-element control bar -->
+          <div class="control-area-three">
+            <!-- Left: connection info -->
+            <div style="width: 48px; display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--secured)" stroke-width="1.5"><path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25 5.25-1.1 9-6 9-11.25V7l-9-5Z"/><path d="M9 12l2 2 4-4"/></svg>
+              <span style="font-size: 0.5625rem; color: var(--text-3);">Online</span>
+            </div>
+
+            <!-- Center: eye mark -->
+            <svg class="eye-mark" width="140" height="84" viewBox="0 0 200 120" fill="none">
+              <path d="M100 10C55 10 20 60 20 60s35 50 80 50 80-50 80-50S145 10 100 10Z" stroke="#EF4444" stroke-width="3.5" fill="none"/>
+              <circle cx="100" cy="60" r="22" stroke="#EF4444" stroke-width="3" fill="none"/>
+              <circle cx="100" cy="60" r="9" fill="#EF4444"/>
+            </svg>
+
+            <!-- Right: flip camera -->
+            <div style="width: 48px; display: flex; flex-direction: column; align-items: center; gap: 2px;">
+              <div class="flip-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round"><path d="M20 7l-4-4-4 4"/><path d="M16 3v10"/><path d="M4 17l4 4 4-4"/><path d="M8 21V11"/></svg>
+              </div>
+              <span style="font-size: 0.5625rem; color: var(--text-3);">Flip</span>
+            </div>
+          </div>
+          <div style="text-align: center; padding-bottom: 4px;">
+            <div class="hw-hint">or press volume button</div>
+          </div>
+        </div>
+
+        <div class="bnav">
+          <div class="bnav-item active">
+            <svg width="16" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1C6.5 1 2 8 2 8s4.5 7 10 7 10-7 10-7S17.5 1 12 1Z"/><circle cx="12" cy="8" r="3" fill="currentColor" stroke="none"/></svg>
+            <span>Record</span>
+          </div>
+          <div class="bnav-item">
+            <div class="lock-overlay">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="position: absolute; bottom: -1px; right: -3px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </div>
+            <span>Library</span>
+          </div>
+          <div class="bnav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            <span>Settings</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <h4>Pros</h4>
+        <div class="pro">Most familiar layout — matches every camera app</div>
+        <div class="pro">Camera flip accessible pre-recording</div>
+        <div class="pro">Camera preview lets user frame shot before starting</div>
+        <div class="pro">Status + flip at thumb-reachable positions</div>
+        <div class="divider"></div>
+        <h4>Cons</h4>
+        <div class="con">Flanking elements are mis-tap risks under stress</div>
+        <div class="con">Camera preview uses battery/resources</div>
+        <div class="con">More visual complexity — slower to parse</div>
+        <div class="con">Eye mark smaller to fit in 3-element bar</div>
+        <div class="divider"></div>
+        <h4>Notes</h4>
+        <div class="note">iOS Camera / Google Camera pattern</div>
+        <div class="note">Could hide flanking elements until recording screen</div>
+      </div>
+    </div>
+
+
+    <!-- ============================================================
+         OPTION D: Status-Forward Dashboard
+         ============================================================ -->
+    <div class="option">
+      <div class="option-header">
+        <div class="option-tag tag-alt">D — ALTERNATIVE</div>
+        <div class="option-name">Dashboard</div>
+        <div class="option-one-liner">Status info above the eye.</div>
+      </div>
+
+      <div class="phone">
+        <div class="thumb-zone">
+          <div class="tz-stretch"><span class="tz-label">STRETCH</span></div>
+          <div class="tz-easy"><span class="tz-label">EASY — THUMB ZONE</span></div>
+        </div>
+        <div class="sbar">
+          <span>9:41</span>
+          <div class="sbar-right">
+            <svg width="14" height="10" viewBox="0 0 16 12" fill="#FAFAF9"><rect x="0" y="5" width="3" height="7" rx="0.5"/><rect x="4.5" y="3" width="3" height="9" rx="0.5"/><rect x="9" y="1" width="3" height="11" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/></svg>
+            <svg width="20" height="10" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" opacity="0.3"/><rect x="1.5" y="1.5" width="15" height="9" rx="1.5" fill="#FAFAF9"/></svg>
+          </div>
+        </div>
+
+        <div class="content">
+          <!-- Top: logo + greeting -->
+          <div style="padding: 16px 20px 0; display: flex; align-items: center; justify-content: space-between;">
+            <svg width="28" height="16" viewBox="0 0 80 48" fill="none">
+              <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+              <circle cx="40" cy="24" r="8" stroke="#FAFAF9" stroke-width="2" fill="none"/>
+              <circle cx="40" cy="24" r="3" fill="#FAFAF9"/>
+            </svg>
+            <span class="pill-ready"><span class="pill-dot"></span> Ready</span>
+          </div>
+
+          <!-- Status dashboard cards -->
+          <div style="padding: 20px; display: flex; flex-direction: column; gap: 10px;">
+            <!-- Connection status -->
+            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--secured)" stroke-width="1.5"><path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25 5.25-1.1 9-6 9-11.25V7l-9-5Z"/><path d="M9 12l2 2 4-4"/></svg>
+                <div>
+                  <div style="font-size: 0.8125rem; font-weight: 500;">Connected</div>
+                  <div style="font-size: 0.6875rem; color: var(--text-3);">Vault reachable</div>
+                </div>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-3);">42ms</span>
+            </div>
+
+            <!-- Storage -->
+            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                <div>
+                  <div style="font-size: 0.8125rem; font-weight: 500;">Storage</div>
+                  <div style="font-size: 0.6875rem; color: var(--text-3);">3.2 GB free on device</div>
+                </div>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-3);">~45 min</span>
+            </div>
+
+            <!-- Trusted contacts -->
+            <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 10px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-2)" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+              <div>
+                <div style="font-size: 0.8125rem; font-weight: 500;">3 trusted contacts</div>
+                <div style="font-size: 0.6875rem; color: var(--text-3);">Auto-share enabled</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spacer -->
+          <div style="flex: 1;"></div>
+
+          <!-- Bottom: eye mark -->
+          <div style="display: flex; flex-direction: column; align-items: center; padding-bottom: 8px;">
+            <div class="control-area" style="padding: 4px 20px;">
+              <svg class="eye-mark" width="160" height="96" viewBox="0 0 200 120" fill="none">
+                <path d="M100 10C55 10 20 60 20 60s35 50 80 50 80-50 80-50S145 10 100 10Z" stroke="#EF4444" stroke-width="3.5" fill="none"/>
+                <circle cx="100" cy="60" r="22" stroke="#EF4444" stroke-width="3" fill="none"/>
+                <circle cx="100" cy="60" r="9" fill="#EF4444"/>
+              </svg>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-3); margin-bottom: 4px;">Tap to witness</div>
+          </div>
+        </div>
+
+        <div class="bnav">
+          <div class="bnav-item active">
+            <svg width="16" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1C6.5 1 2 8 2 8s4.5 7 10 7 10-7 10-7S17.5 1 12 1Z"/><circle cx="12" cy="8" r="3" fill="currentColor" stroke="none"/></svg>
+            <span>Record</span>
+          </div>
+          <div class="bnav-item">
+            <div class="lock-overlay">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+              <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="position: absolute; bottom: -1px; right: -3px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </div>
+            <span>Library</span>
+          </div>
+          <div class="bnav-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            <span>Settings</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <h4>Pros</h4>
+        <div class="pro">User knows system state before pressing record</div>
+        <div class="pro">Connection + storage answers "will my recording be safe?"</div>
+        <div class="pro">Trusted contacts visible — reassurance</div>
+        <div class="pro">More content justifies having a home screen (vs camera-first)</div>
+        <div class="divider"></div>
+        <h4>Cons</h4>
+        <div class="con">Information density slows down the panic path</div>
+        <div class="con">Status cards are distracting under stress</div>
+        <div class="con">Eye mark pushed lower — less visual dominance</div>
+        <div class="con">Users may stop to read instead of pressing record</div>
+        <div class="divider"></div>
+        <h4>Notes</h4>
+        <div class="note">Best for "constant recorder" persona (Darnell)</div>
+        <div class="note">Worst for "emergency recorder" persona (Maria)</div>
+        <div class="note">Status cards could load progressively after 2s idle</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-note">
+    All four options place the eye mark at bottom-center per universal convention.
+    Hover on any phone to see the thumb zone overlay.
+    The key variable is what surrounds the button and whether the camera is live.
+  </div>
+
+</div>
+</body>
+</html>

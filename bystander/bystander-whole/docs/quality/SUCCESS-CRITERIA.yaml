@@ -1,0 +1,479 @@
+# Success Criteria Registry
+#
+# Machine-readable success criteria for all features and decisions.
+# Each criterion should be:
+#   - Measurable (has a specific metric)
+#   - Testable (can be verified by automated test)
+#   - Observable (can be monitored in production)
+#
+# Version: 1.0
+# Last updated: 2026-02-02
+
+---
+
+# =============================================================================
+# CORE RECORDING FLOW
+# =============================================================================
+
+recording:
+  start_latency:
+    description: "Time from tap to recording active"
+    target: "p50 < 500ms, p99 < 2000ms"
+    measurement: "Timestamp diff: button_tap to first_frame_captured"
+    test_approach:
+      unit: "Mock camera, verify initialization sequence"
+      integration: "Real camera, measure actual latency"
+      e2e: "UI test with timing assertions"
+    observability:
+      metric: "recording_start_latency_ms"
+      aggregation: "percentiles(p50, p90, p99)"
+      alert: "p99 > 3000ms for 5 minutes"
+    privacy_compliant: true
+    references:
+      - "UX Spec Section 8.2: Recording in <3 seconds"
+      - "Decision D3: One tap to record"
+
+  completion_rate:
+    description: "Percentage of recordings that complete without error"
+    target: ">99% complete successfully"
+    measurement: "Count(recording_completed) / Count(recording_started)"
+    test_approach:
+      unit: "Test error handling for each failure mode"
+      integration: "Record multiple durations, verify completion"
+      e2e: "Full recording flow including stop"
+    observability:
+      metric: "recording_success_rate"
+      aggregation: "percentage, daily"
+      alert: "rate < 95% for 1 hour"
+    privacy_compliant: true
+
+  local_save_reliability:
+    description: "Recordings always saved locally, even on crash"
+    target: "100% of chunks written to disk before memory release"
+    measurement: "Verify file existence after each chunk encode"
+    test_approach:
+      unit: "Simulate crash after N chunks, verify recovery"
+      integration: "Kill process mid-recording, verify saved chunks"
+      e2e: "Force-stop app, verify partial recording recoverable"
+    observability:
+      metric: "local_save_success_rate"
+      aggregation: "percentage, daily"
+      alert: "any failure triggers immediate alert"
+    privacy_compliant: true
+    critical: true  # Core value proposition
+
+# =============================================================================
+# CHUNK UPLOAD FLOW
+# =============================================================================
+
+upload:
+  chunk_success_rate:
+    description: "Percentage of chunks successfully uploaded"
+    target: ">99.5% on stable network"
+    measurement: "Count(chunk_uploaded) / Count(chunk_created)"
+    test_approach:
+      unit: "Mock network responses, verify retry logic"
+      integration: "Real upload to test endpoint"
+      e2e: "Full recording with upload verification"
+    observability:
+      metric: "chunk_upload_success_rate"
+      aggregation: "percentage, hourly"
+      alert: "rate < 95% for 30 minutes"
+    privacy_compliant: true
+
+  chunk_latency:
+    description: "Time to upload a single chunk"
+    target: "p50 < 1s, p99 < 5s on stable network"
+    measurement: "Timestamp diff: upload_start to upload_confirmed"
+    test_approach:
+      unit: "Mock network with various latencies"
+      integration: "Real upload, measure latency distribution"
+    observability:
+      metric: "chunk_upload_latency_ms"
+      aggregation: "percentiles(p50, p90, p99)"
+      alert: "p99 > 10s for 10 minutes"
+    privacy_compliant: true
+
+  retry_success_rate:
+    description: "Failed uploads that succeed on retry"
+    target: ">95% of retries eventually succeed"
+    measurement: "Count(retry_succeeded) / Count(retry_attempted)"
+    test_approach:
+      unit: "Simulate transient failures, verify retry"
+      integration: "Introduce network interruption, verify recovery"
+    observability:
+      metric: "retry_success_rate"
+      aggregation: "percentage, daily"
+      alert: "rate < 80% for 1 hour"
+    privacy_compliant: true
+
+  offline_queue_reliability:
+    description: "Chunks queued offline are uploaded when online"
+    target: "100% of queued chunks eventually uploaded"
+    measurement: "Compare queue size before/after connectivity restored"
+    test_approach:
+      unit: "Queue chunks, simulate reconnect, verify drain"
+      integration: "Airplane mode → recording → reconnect → verify"
+      e2e: "Full offline scenario test"
+    observability:
+      metric: "offline_queue_drain_rate"
+      aggregation: "percentage after reconnect"
+      alert: "queue not draining after 10 minutes online"
+    privacy_compliant: true
+    critical: true
+
+# =============================================================================
+# ENCRYPTION
+# =============================================================================
+
+encryption:
+  key_generation:
+    description: "Encryption keys generated correctly"
+    target: "All keys pass cryptographic validation"
+    measurement: "Key length, entropy, format validation"
+    test_approach:
+      unit: "Generate 1000 keys, verify entropy and uniqueness"
+      integration: "Key generation in real app context"
+    observability:
+      metric: "key_generation_failures"
+      aggregation: "count, should be 0"
+      alert: "any failure"
+    privacy_compliant: true
+    critical: true
+
+  chunk_encryption_correctness:
+    description: "Encrypted chunks can be decrypted with correct key"
+    target: "100% round-trip success"
+    measurement: "Encrypt → Decrypt → Compare original"
+    test_approach:
+      unit: "Test vectors for AES-256-GCM"
+      integration: "Real chunk through full pipeline"
+      e2e: "Record → Upload → Download → Decrypt → Verify"
+    observability:
+      metric: "encryption_failures"
+      aggregation: "count, should be 0"
+      alert: "any failure"
+    privacy_compliant: true
+    critical: true
+
+  key_never_transmitted:
+    description: "Encryption keys never leave device unencrypted"
+    target: "Zero instances of plaintext key transmission"
+    measurement: "Code audit, network traffic inspection"
+    test_approach:
+      unit: "Static analysis for key handling"
+      integration: "Proxy all traffic, search for key patterns"
+    observability:
+      metric: null  # Cannot observe without violating privacy
+      audit: "Periodic code review and penetration test"
+    privacy_compliant: true
+    critical: true
+
+# =============================================================================
+# AUTHENTICATION
+# =============================================================================
+
+auth:
+  signup_success_rate:
+    description: "Successful signups vs attempts"
+    target: ">95% of valid signup attempts succeed"
+    measurement: "Count(signup_completed) / Count(signup_attempted)"
+    test_approach:
+      unit: "Test validation, error handling"
+      integration: "Full signup flow"
+      e2e: "New user signup journey"
+    observability:
+      metric: "signup_success_rate"
+      aggregation: "percentage, daily"
+      alert: "rate < 80% for 1 hour"
+    privacy_compliant: true
+
+  login_latency:
+    description: "Time from login submit to authenticated state"
+    target: "p50 < 1s, p99 < 3s"
+    measurement: "Timestamp diff: submit to token received"
+    test_approach:
+      unit: "Mock auth endpoint"
+      integration: "Real auth flow"
+    observability:
+      metric: "login_latency_ms"
+      aggregation: "percentiles"
+      alert: "p99 > 5s for 10 minutes"
+    privacy_compliant: true
+
+  token_refresh_reliability:
+    description: "Token refresh succeeds before expiry"
+    target: ">99.9% refresh success"
+    measurement: "Count(refresh_succeeded) / Count(refresh_attempted)"
+    test_approach:
+      unit: "Test refresh logic edge cases"
+      integration: "Force token expiry, verify refresh"
+    observability:
+      metric: "token_refresh_failures"
+      aggregation: "count per day"
+      alert: "failures > 10 per hour"
+    privacy_compliant: true
+
+# =============================================================================
+# EMERGENCY ALERTS (D8)
+# =============================================================================
+
+emergency_alert:
+  trigger_accuracy:
+    description: "3-second hold reliably triggers alert"
+    target: "100% trigger on valid 3s hold, 0% false triggers"
+    measurement: "Hold duration vs trigger event"
+    test_approach:
+      unit: "Simulate hold gestures at various durations"
+      integration: "Real gesture recognition"
+      e2e: "User holds 3s, verify alert sent"
+    observability:
+      metric: "alert_triggers_per_day"
+      aggregation: "count, bucketed by hour"
+      alert: null  # Don't alert on user behavior
+    privacy_compliant: true
+    references:
+      - "Decision D8: Hold 3s for emergency"
+
+  delivery_latency:
+    description: "Time from trigger to contact notification"
+    target: "p50 < 2s, p99 < 10s"
+    measurement: "Timestamp diff: trigger to push received"
+    test_approach:
+      unit: "Mock push service"
+      integration: "Real push to test device"
+    observability:
+      metric: "alert_delivery_latency_ms"
+      aggregation: "percentiles"
+      alert: "p99 > 30s for 5 minutes"
+    privacy_compliant: true
+
+  delivery_confirmation:
+    description: "Alerting user knows contacts received alert"
+    target: ">90% of alerts confirmed within 2 minutes"
+    measurement: "Time from send to acknowledgment"
+    test_approach:
+      integration: "Send alert, simulate ack, verify UI update"
+    observability:
+      metric: "alert_ack_rate"
+      aggregation: "percentage within 2min window"
+      alert: "rate < 70% for 1 hour"
+    privacy_compliant: true
+
+# =============================================================================
+# USER EXPERIENCE (from UX Spec Section 8.2)
+# =============================================================================
+
+ux:
+  secured_status_comprehension:
+    description: "Users understand what 'Secured through X:XX' means"
+    target: ">90% correct interpretation"
+    measurement: "User research: show UI, ask what it means"
+    test_approach:
+      usability_test: "5-8 users, comprehension questions"
+    observability:
+      metric: null  # Cannot measure comprehension automatically
+      research: "Quarterly usability study"
+    privacy_compliant: true
+    references:
+      - "UX Spec Section 8.2"
+
+  app_launch_to_record:
+    description: "Time from app launch to recording started"
+    target: "mean < 3s, no user > 5s"
+    measurement: "Timed task in usability test"
+    test_approach:
+      usability_test: "Timed task with naive users"
+      e2e: "Automated UI test measuring launch-to-record"
+    observability:
+      metric: "app_cold_start_ms"
+      aggregation: "percentiles"
+      alert: "p99 > 5000ms"
+    privacy_compliant: true
+    references:
+      - "UX Spec Section 8.2: Recording in <3 seconds"
+
+  encryption_trust_rating:
+    description: "Users trust our encryption explanation"
+    target: ">4/5 trust rating"
+    measurement: "Post-onboarding survey"
+    test_approach:
+      usability_test: "Post-test survey"
+      in_app: "Optional feedback prompt after onboarding"
+    observability:
+      metric: null  # Survey data, not telemetry
+      research: "Track survey responses (opt-in only)"
+    privacy_compliant: true
+    references:
+      - "UX Spec Section 8.2"
+
+  share_flow_success:
+    description: "Users can complete share flow without help"
+    target: ">95% task completion rate"
+    measurement: "Usability test: ask user to share video"
+    test_approach:
+      usability_test: "Unmoderated task completion"
+      e2e: "Automated share flow test"
+    observability:
+      metric: "share_flow_completion_rate"
+      aggregation: "percentage"
+      alert: "rate < 80%"
+    privacy_compliant: true
+    references:
+      - "UX Spec Section 8.2"
+
+  recovery_without_help:
+    description: "Users can recover on new device unassisted"
+    target: ">80% success rate"
+    measurement: "Usability test: recover on new device"
+    test_approach:
+      usability_test: "Unmoderated recovery task"
+    observability:
+      metric: null  # Cannot measure without identifying users
+      research: "Periodic recovery flow testing"
+    privacy_compliant: true
+    references:
+      - "UX Spec Section 8.2"
+
+# =============================================================================
+# BACKEND RELIABILITY
+# =============================================================================
+
+backend:
+  api_availability:
+    description: "Backend API responds to requests"
+    target: ">99.9% uptime"
+    measurement: "Synthetic monitoring + real request success"
+    test_approach:
+      unit: "Endpoint tests"
+      integration: "Full API test suite"
+      synthetic: "External uptime monitor (e.g., Checkly)"
+    observability:
+      metric: "api_success_rate"
+      aggregation: "percentage, per minute"
+      alert: "rate < 99% for 5 minutes"
+    privacy_compliant: true
+
+  api_latency:
+    description: "API response time"
+    target: "p50 < 100ms, p99 < 500ms"
+    measurement: "Request duration at edge"
+    test_approach:
+      integration: "Load test with realistic traffic"
+    observability:
+      metric: "api_latency_ms"
+      aggregation: "percentiles"
+      alert: "p99 > 1000ms for 5 minutes"
+    privacy_compliant: true
+
+  error_rate:
+    description: "Percentage of requests returning 5xx"
+    target: "<0.1% error rate"
+    measurement: "Count(5xx) / Count(all requests)"
+    test_approach:
+      integration: "Chaos testing, verify graceful degradation"
+    observability:
+      metric: "api_error_rate"
+      aggregation: "percentage, per minute"
+      alert: "rate > 1% for 5 minutes"
+    privacy_compliant: true
+
+# =============================================================================
+# STORAGE
+# =============================================================================
+
+storage:
+  upload_integrity:
+    description: "Uploaded data matches original"
+    target: "100% integrity (verified by checksum)"
+    measurement: "Compare SHA-256 of original vs stored"
+    test_approach:
+      unit: "Upload test data, verify checksum"
+      integration: "Full upload/download cycle"
+    observability:
+      metric: "integrity_check_failures"
+      aggregation: "count, should be 0"
+      alert: "any failure"
+    privacy_compliant: true
+    critical: true
+
+  retrieval_success:
+    description: "Stored data can be retrieved"
+    target: "100% retrieval success for non-deleted data"
+    measurement: "GET requests for known objects"
+    test_approach:
+      integration: "Upload, retrieve, verify"
+      synthetic: "Periodic retrieval tests"
+    observability:
+      metric: "retrieval_success_rate"
+      aggregation: "percentage"
+      alert: "rate < 100%"
+    privacy_compliant: true
+    critical: true
+
+# =============================================================================
+# DECISIONS VALIDATION
+# =============================================================================
+
+decisions:
+  D3_record_button_dominant:
+    description: "Record button is the dominant UI element"
+    target: "Users identify record button within 1 second"
+    measurement: "Eye tracking or verbal identification in usability test"
+    test_approach:
+      usability_test: "First-impression test with new users"
+    observability: null  # Design decision, not runtime metric
+    references:
+      - "Decision D3"
+
+  D8_hold_to_alert:
+    description: "3-second hold triggers emergency alert"
+    target: "See emergency_alert.trigger_accuracy"
+    measurement: "Covered by emergency_alert criteria"
+    test_approach: "See emergency_alert section"
+    references:
+      - "Decision D8"
+
+  D10_location_default_on:
+    description: "Location metadata included by default"
+    target: "Location present in video metadata when GPS available"
+    measurement: "Parse video metadata, verify location field"
+    test_approach:
+      integration: "Record with GPS enabled, verify metadata"
+    observability:
+      metric: "recordings_with_location_percentage"
+      aggregation: "percentage (aggregate only)"
+    privacy_compliant: true  # Aggregated, not per-user
+    references:
+      - "Decision D10"
+
+# =============================================================================
+# META: FRAMEWORK HEALTH
+# =============================================================================
+
+meta:
+  test_coverage:
+    description: "Percentage of code covered by tests"
+    target: ">80% for security-critical code, >60% overall"
+    measurement: "Coverage tool output"
+    test_approach:
+      ci: "Run coverage on every PR"
+    observability:
+      metric: "code_coverage_percentage"
+      tracking: "Per-module coverage in CI"
+      alert: "coverage drops >5% in PR"
+
+  criteria_tracking:
+    description: "All criteria in this file are being measured"
+    target: "100% of criteria have either test or research plan"
+    measurement: "Audit this file against test suite and research calendar"
+    test_approach:
+      audit: "Quarterly review of criteria coverage"
+
+  privacy_compliance:
+    description: "All metrics comply with PRIVACY-REDLINES.md"
+    target: "Zero violations"
+    measurement: "Code review checklist"
+    test_approach:
+      review: "Every PR adding telemetry reviewed against redlines"
+      audit: "Monthly telemetry audit"

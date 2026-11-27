@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+:root {
+  --background: #112F4D;
+  --foreground: #FFFFFF;
+  --jotto-primary: #112F4D;
+  --jotto-secondary: #FFFFFF;
+  --jotto-tertiary: #175D83;
+  --jotto-highlight: #00E5FF;
+  --jotto-dark: #0D2238;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-jotto-primary: #112F4D;
+  --color-jotto-dark: #0D2238;
+  --color-jotto-tertiary: #175D83;
+  --color-jotto-highlight: #00E5FF;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Fira Code", ui-monospace, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Glassy card utility */
+.glass-card {
+  background: rgba(13, 34, 56, 0.7);
+  border: 1px solid rgba(23, 93, 131, 0.3);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+}
+
+.glass-card-hover:hover {
+  background: rgba(13, 34, 56, 0.9);
+  border-color: rgba(23, 93, 131, 0.5);
+}
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, #00E5FF, #175D83, #00E5FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gradient-text-warm {
+  background: linear-gradient(135deg, #00E5FF, #175D83, #00E5FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Subtle glow */
+.glow-purple {
+  box-shadow: 0 0 60px rgba(0, 229, 255, 0.1), 0 0 120px rgba(0, 229, 255, 0.05);
+}
+
+.glow-blue {
+  box-shadow: 0 0 60px rgba(23, 93, 131, 0.2), 0 0 120px rgba(23, 93, 131, 0.1);
+}
+
+/* Typing animation */
+@keyframes typewriter {
+  from { max-height: 0; }
+  to { max-height: 600px; }
+}
+
+.animate-typewriter {
+  animation: typewriter 1.5s ease-out forwards;
+  overflow: hidden;
+}
+
+/* Fade in up */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Pulse glow for demo button */
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 229, 255, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(0, 229, 255, 0.6); }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 93, 131, 0.4);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 93, 131, 0.6);
+}

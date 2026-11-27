@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Connect Make.com — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Make.com</h2>
+
+  <p>Forward Jotto survey responses to a Make.com scenario. Build any automation from there.</p>
+
+  {% if integration and integration.config.webhook_url %}
+  <p><span class="status-badge connected">Connected to Make.com</span></p>
+
+  <form method="POST" action="/integrations/make">
+    <label for="webhook_url">Make.com Webhook URL:</label>
+    <input type="text" id="webhook_url" name="webhook_url" value="{{ integration.config.webhook_url }}" placeholder="https://hook.us2.make.com/...">
+    <button type="submit" class="btn">Update</button>
+  </form>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <form method="POST" action="/integrations/make/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p style="color: #666; font-size: 0.9em;">
+    In Make.com: Create a scenario → add a <strong>Webhooks → Custom webhook</strong> module → copy the URL.
+  </p>
+  <form method="POST" action="/integrations/make">
+    <label for="webhook_url">Make.com Webhook URL:</label>
+    <input type="text" id="webhook_url" name="webhook_url" placeholder="https://hook.us2.make.com/...">
+    <button type="submit" class="btn btn-success">Connect Make.com</button>
+  </form>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

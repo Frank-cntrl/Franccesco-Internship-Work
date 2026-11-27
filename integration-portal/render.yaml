@@ -1,0 +1,54 @@
+services:
+  - type: web
+    name: jotto-integration-portal
+    runtime: python
+    rootDir: integration-portal
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --worker-class gevent --workers 1 --timeout 300
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BASE_URL
+        sync: false
+      - key: SLACK_CLIENT_ID
+        sync: false
+      - key: SLACK_CLIENT_SECRET
+        sync: false
+      - key: MIRO_CLIENT_ID
+        sync: false
+      - key: MIRO_CLIENT_SECRET
+        sync: false
+      - key: DROPBOX_APP_KEY
+        sync: false
+      - key: DROPBOX_APP_SECRET
+        sync: false
+      - key: JIRA_CLIENT_ID
+        sync: false
+      - key: JIRA_CLIENT_SECRET
+        sync: false
+      - key: ZENDESK_CLIENT_ID
+        sync: false
+      - key: ZENDESK_CLIENT_SECRET
+        sync: false
+      - key: ZENDESK_SUBDOMAIN
+        sync: false
+      - key: SALESFORCE_CLIENT_ID
+        sync: false
+      - key: SALESFORCE_CLIENT_SECRET
+        sync: false
+      - key: INTERCOM_CLIENT_ID
+        sync: false
+      - key: INTERCOM_CLIENT_SECRET
+        sync: false
+      - key: ZOOM_CLIENT_ID
+        sync: false
+      - key: ZOOM_CLIENT_SECRET
+        sync: false
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: GOOGLE_OAUTH_CREDENTIALS_JSON
+        sync: false

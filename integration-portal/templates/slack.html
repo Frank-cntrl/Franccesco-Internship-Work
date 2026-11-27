@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Connect Slack — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Slack</h2>
+
+  {% if integration and integration.config.webhook_url %}
+  <p><span class="status-badge connected">Connected to #{{ integration.config.channel or 'unknown' }}</span></p>
+  <p>Workspace: <strong>{{ integration.config.team_name or 'Unknown' }}</strong></p>
+  <p>New survey responses will be posted to your Slack channel automatically.</p>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/slack/start" class="btn">Reconnect to a Different Channel</a>
+    <form method="POST" action="/integrations/slack/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Slack workspace to receive survey responses as messages in a channel of your choice.</p>
+  <a href="/oauth/slack/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Add to Slack</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

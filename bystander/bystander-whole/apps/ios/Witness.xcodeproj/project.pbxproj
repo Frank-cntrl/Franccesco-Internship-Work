@@ -1,0 +1,847 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		003B7A547E32A8A47DCE7871 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED5CB27BC80042BB4809BA85 /* AuthViewModel.swift */; };
+		018621C0CDF793E091D459D0 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3867F22ADF96373A6D01F275 /* ContentView.swift */; };
+		0918C536C292F51C3F2F7DE5 /* VideoPlayerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CA520E67D3AC3F4E4541F56 /* VideoPlayerViewModel.swift */; };
+		09EC4F3FF993349BF2B4D3AC /* VaultManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C338F3BE89D7B2166B3296BB /* VaultManagerTests.swift */; };
+		0A9DB7010737AE1C19573CDF /* VideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD70223CF49F224B213EEB4 /* VideoPlayerView.swift */; };
+		0E25B7CC0C13C0C33696847F /* ContactListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952BC493E3E6382AC3F1525D /* ContactListViewModel.swift */; };
+		164201AD96749F4A88E3DE00 /* RecordingSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 280495EC11DB422CCDDC7074 /* RecordingSession.swift */; };
+		176F92A4EC2B219E2EDACAD3 /* VideoServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3ECE56AF802B921BFA3F5B /* VideoServiceTests.swift */; };
+		1A5DDC1EAFAF0AF3C02F5EAA /* PermissionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57DE1B53BC8433F8C3E93F5F /* PermissionsView.swift */; };
+		1ACF3206EF33A7C6AE41D6EC /* UploadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6CF694F132AC2C785B210F3 /* UploadManager.swift */; };
+		1D1117CC1778EC50E91E3DD8 /* VideoPlaybackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1567F125E8F1781F84FCF451 /* VideoPlaybackTests.swift */; };
+		1FC049A2D7FCCA25ED16695D /* TokenProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B02B362E0653082CE57EBDCB /* TokenProvider.swift */; };
+		207103F231AD928D35A89715 /* CameraRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3B487C38EBD039AE6049C4A /* CameraRecordingTests.swift */; };
+		23B6AAB58FC16028E9CF8B41 /* Base64URLTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BF4C88C60299A39BB11B4B2 /* Base64URLTests.swift */; };
+		25A050DD5902E2C60E6F5DE1 /* PINSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 742D8AFAABEF82E4EAE21454 /* PINSetupView.swift */; };
+		25EB1AE549DB51F750D206E2 /* VideoListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06D29B80A728F8C554A16C7F /* VideoListViewModel.swift */; };
+		26215153FB928C59D4CFE0B1 /* NetworkMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18EA5377D5DEA3927448D9C6 /* NetworkMonitorTests.swift */; };
+		2B7796F619677F3406713105 /* AuthViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 767B70B74C903AAE6AD204FA /* AuthViewModelTests.swift */; };
+		2E53C0F4E49D3AAC1FD2171B /* ContactStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBBC773BA75E9C6FBD6DFCE7 /* ContactStore.swift */; };
+		2EC16E11D546D6EADCF09E5B /* witness_core.swift in Sources */ = {isa = PBXBuildFile; fileRef = E79B723B16FDCCC1478ED50C /* witness_core.swift */; };
+		30A8F8236F7D8AEBE31FBC6B /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5331547AE5CEB90BE37C76B4 /* OnboardingView.swift */; };
+		3777A96D5D9E92CF1EC9787F /* CameraRollMetadataSpike.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DC915BE3D1E8362D0A3316 /* CameraRollMetadataSpike.swift */; };
+		3A162946FA3FAFB5ED619EB2 /* RecoveryCodeEntryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8A1ED8CF00F2517E060B8A6 /* RecoveryCodeEntryTests.swift */; };
+		3F0C467226ACE23659C3C575 /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C4C138C9B9BE4C6C4234BE1 /* LoginView.swift */; };
+		43A32F9A084A5AAFF86B6257 /* TrustedContact.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBBE80C26D44BF2E649C7871 /* TrustedContact.swift */; };
+		44CB7C046329BC6A6D10DFB0 /* ChunkStateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 422D96839A91376F0E320C9D /* ChunkStateStore.swift */; };
+		4BDA9610B361D759ED6559B2 /* UploadTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03AD5DC0766A25C3F9FA0F6C /* UploadTypes.swift */; };
+		4F5C2F867627F4B78005B39D /* ClaimInviteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D6EB91BA870610CCA60C83B /* ClaimInviteTests.swift */; };
+		509D2C36C2917F5DEB3B5A0B /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C678671929DA5F2D3D37E7B9 /* APIClient.swift */; };
+		50C89E149048DC633D28BF30 /* SharedVideosTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 424D443FCD287358DCF76127 /* SharedVideosTests.swift */; };
+		516E5EC4431D86F743A7669B /* ChunkProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20192AA0D1241F5AC2FD402E /* ChunkProcessor.swift */; };
+		51E1B9E1B3D7063E5451B2D9 /* APIClientResponseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B2CF1C6CD155B6E8F386D87 /* APIClientResponseTests.swift */; };
+		56A5B4197334B6A7D5CA9A01 /* ProvenanceBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A4860B30DC47C049D66F9CC /* ProvenanceBuilder.swift */; };
+		5BC0964442A19A6100C65498 /* SignupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B456CFAA1E16F0B20921D4E2 /* SignupView.swift */; };
+		5FF1E49D2727B9E3B4D92B5D /* RecoveryCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 142A72B1227907BDC97AFEB3 /* RecoveryCodeView.swift */; };
+		61F859031001A3E59A795983 /* ChunkUploadTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2A3F0BC28B83CF2A120B3E /* ChunkUploadTask.swift */; };
+		62345818CA7F47664F595A9D /* RecoveryCodeEntryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6FF2909F79BC372AE0B9649 /* RecoveryCodeEntryViewModel.swift */; };
+		638AD950CBC18AA08BF8570D /* OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D2245A91121DFC148F2F95A /* OnboardingTests.swift */; };
+		69DBFE6905511A0B67284FB5 /* VideoService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 935C71C2A37109CF43209B1F /* VideoService.swift */; };
+		6B31CE8CA642CA9B2F07C2C2 /* OnboardingProtocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = D258138AFCAB44DDBF29BF43 /* OnboardingProtocols.swift */; };
+		6E8E7EA0E53ACA203F835C39 /* BuildIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11335F1CCCEF90B43A80A5E /* BuildIntegrationTests.swift */; };
+		6F56320CD1C4789515F0C8BA /* AddContactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F156027BFC02AE8697C978 /* AddContactView.swift */; };
+		71BD952EB2B3E50A21657246 /* Data+Base64URL.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60A9DD220C25286DAEC7B393 /* Data+Base64URL.swift */; };
+		731AA5936927B3E003AF0FBC /* SharedVideosView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA462E03F6D8A64CD4D21E66 /* SharedVideosView.swift */; };
+		753654D51326058A05CE2D67 /* ContactsAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4642E0D20457E85A706FA709 /* ContactsAPIClient.swift */; };
+		7A17E0B80E377A455B45D382 /* SharedVideosViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE348D3D2183F42EA3FA0140 /* SharedVideosViewModel.swift */; };
+		8A82D7A0CD280B82F1D04B66 /* Protocols.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCE032591E54B7145166652 /* Protocols.swift */; };
+		8EDA292381C02B1DDFA113D3 /* AddContactViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2800A9C24C2926F481A820DC /* AddContactViewModelTests.swift */; };
+		93522736B95291B0F8DC9DA2 /* WitnessApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F8997FA9760B115038B506E /* WitnessApp.swift */; };
+		9583CBAAE8D216D026B2763E /* OnboardingServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4DB44CED6EF860FC27A48D6 /* OnboardingServices.swift */; };
+		96B4FCF4308944B994BB86A8 /* ContactStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74554106DDD8374F0655059C /* ContactStoreTests.swift */; };
+		9728BDC5C26732F533073FB5 /* KeychainDataTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00D3577520D6E4E6CC7145D /* KeychainDataTests.swift */; };
+		9791D940748BAD751ACCAC31 /* PINValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1004B7C2A9C8BDBA263E63FC /* PINValidator.swift */; };
+		AAE899CF6F4A431625EADF78 /* RecoveryAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E59FBCEEA8ED5667752EA3A /* RecoveryAPITests.swift */; };
+		B0F79B32E92B8DEED6B5C18B /* ClaimInviteViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E27D39333B9A6390CB1605C /* ClaimInviteViewModel.swift */; };
+		B1C9EA7FB261E911AD4E60D6 /* AddContactViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 190731259025DDC861C92B2B /* AddContactViewModel.swift */; };
+		B4344B4A4190A8F5FB1E240A /* witness_coreFFI.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2DD2D9F2DE0B927432438800 /* witness_coreFFI.xcframework */; };
+		B86B098F67443F2944AF574D /* AppRouteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85E51F5372E7FD30CEE1CCFE /* AppRouteTests.swift */; };
+		BBA195591EF900B851F0CB12 /* AuthFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD10FDD167F6385B0CE1FB3D /* AuthFlowTests.swift */; };
+		C094C73B0FDF615E68A3C219 /* VideoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BBC71CEB0F398473ED8198 /* VideoListView.swift */; };
+		C78822FC86BBBB275AF11918 /* ChunkStateStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D42E664BDD7ECDC6A5F7F94 /* ChunkStateStoreTests.swift */; };
+		CA4FE81F76787480B3A2CD3A /* DeviceSigner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30226984F4B4BB382460EA06 /* DeviceSigner.swift */; };
+		CA96B8AF6313FD5C19637ECA /* ContactListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6F346EFF2615A76D7A54360 /* ContactListViewModelTests.swift */; };
+		CC5EA28BDCE9F703CAE78123 /* AppDependenciesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3137A5C727C38DA74C9FE735 /* AppDependenciesTests.swift */; };
+		CE615BC0AAC414368B35DC0F /* VaultManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F5895B9A6BBDFA437A9A89 /* VaultManager.swift */; };
+		D1B4313CC663B74D7E3A3861 /* RecoveryCodeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B51A27F7E9D901F7599CAE88 /* RecoveryCodeFormatter.swift */; };
+		D850D4C348ED9C864B6FF018 /* ClaimInviteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 898143E87F62DA71774DFFCA /* ClaimInviteView.swift */; };
+		D86FA349CEC4E4E12BB0D35F /* WrappedKeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 556BE1D6126E921F838A40C2 /* WrappedKeyTests.swift */; };
+		DAD4484FBE08677207696C8F /* CameraManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFB94F6A800D53CBCD4D48B /* CameraManager.swift */; };
+		DB67E8C42FB1682365E28FA1 /* TokenManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74165936DD3C5EF9655046F0 /* TokenManager.swift */; };
+		DC6B117266435DEE642AD788 /* CryptoVaultIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB295958C780479AB0F87B6B /* CryptoVaultIntegrationTests.swift */; };
+		DCAAA22048BC40C69496A415 /* RecoveryCodeEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A7058F9107FA4FB5D1317C /* RecoveryCodeEntryView.swift */; };
+		DDADCEA1F189F61713F7D3E1 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70002C4E288A480E0A11356E /* KeychainManager.swift */; };
+		DE676F898B1D3714FBC825CC /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B1CB8EC902E72F263D5A2A /* NetworkMonitor.swift */; };
+		E477A4682C8723879B6B10DD /* SharingFlowIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C86846B64678C5D5A71A506 /* SharingFlowIntegrationTests.swift */; };
+		E53FB8D843E42F095333C957 /* UploadQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22AD496B85231B185307067 /* UploadQueue.swift */; };
+		E6A4E93A8FCDD571DC2E49C8 /* ContactListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A24097C8D3424BFBD3A5D68 /* ContactListView.swift */; };
+		E7F6FCC6B4C767DCD341E558 /* CameraPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97335F61A98BF9F6D8A50082 /* CameraPreviewView.swift */; };
+		E83A24DA2C88174B1B3BBDB1 /* RecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA62FE51E73B7ED377BF425D /* RecordView.swift */; };
+		ED2654212CF5D34677950B23 /* UploadPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4077F889032DF1A59679495D /* UploadPipelineTests.swift */; };
+		F4BDF0EE30B2AD5ADADCC267 /* ContactsAPIClientTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6194B055320E8EDAE57E7C0A /* ContactsAPIClientTests.swift */; };
+		FDC1B6E1150E8F437A70C1A9 /* TokenProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD8424BA448B227FA4CEC56 /* TokenProviderTests.swift */; };
+		FEDB1A91F6CAA17DE6EA6A41 /* OnboardingViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD04067CDCC4068AC7C8FE00 /* OnboardingViewModel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		72B8109D2D8211858D3119AB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5DE08BFC18210C8548FE82D8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8926EE529F16A78EF6D2B226;
+			remoteInfo = Witness;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		003C9498EA506F48F2E4ECF9 /* Witness.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Witness.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		03AD5DC0766A25C3F9FA0F6C /* UploadTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadTypes.swift; sourceTree = "<group>"; };
+		06D29B80A728F8C554A16C7F /* VideoListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListViewModel.swift; sourceTree = "<group>"; };
+		0A24097C8D3424BFBD3A5D68 /* ContactListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactListView.swift; sourceTree = "<group>"; };
+		0BCE032591E54B7145166652 /* Protocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Protocols.swift; sourceTree = "<group>"; };
+		0E27D39333B9A6390CB1605C /* ClaimInviteViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaimInviteViewModel.swift; sourceTree = "<group>"; };
+		0E7F44B24D67E6093141226E /* WitnessTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WitnessTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1004B7C2A9C8BDBA263E63FC /* PINValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PINValidator.swift; sourceTree = "<group>"; };
+		142A72B1227907BDC97AFEB3 /* RecoveryCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryCodeView.swift; sourceTree = "<group>"; };
+		1567F125E8F1781F84FCF451 /* VideoPlaybackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlaybackTests.swift; sourceTree = "<group>"; };
+		18EA5377D5DEA3927448D9C6 /* NetworkMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitorTests.swift; sourceTree = "<group>"; };
+		190731259025DDC861C92B2B /* AddContactViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddContactViewModel.swift; sourceTree = "<group>"; };
+		1C4C138C9B9BE4C6C4234BE1 /* LoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		1F8997FA9760B115038B506E /* WitnessApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WitnessApp.swift; sourceTree = "<group>"; };
+		20192AA0D1241F5AC2FD402E /* ChunkProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkProcessor.swift; sourceTree = "<group>"; };
+		2800A9C24C2926F481A820DC /* AddContactViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddContactViewModelTests.swift; sourceTree = "<group>"; };
+		280495EC11DB422CCDDC7074 /* RecordingSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordingSession.swift; sourceTree = "<group>"; };
+		2DD2D9F2DE0B927432438800 /* witness_coreFFI.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = witness_coreFFI.xcframework; path = build/witness_coreFFI.xcframework; sourceTree = "<group>"; };
+		30226984F4B4BB382460EA06 /* DeviceSigner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSigner.swift; sourceTree = "<group>"; };
+		3137A5C727C38DA74C9FE735 /* AppDependenciesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDependenciesTests.swift; sourceTree = "<group>"; };
+		3867F22ADF96373A6D01F275 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		4077F889032DF1A59679495D /* UploadPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadPipelineTests.swift; sourceTree = "<group>"; };
+		41BBC71CEB0F398473ED8198 /* VideoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListView.swift; sourceTree = "<group>"; };
+		422D96839A91376F0E320C9D /* ChunkStateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkStateStore.swift; sourceTree = "<group>"; };
+		424D443FCD287358DCF76127 /* SharedVideosTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedVideosTests.swift; sourceTree = "<group>"; };
+		4642E0D20457E85A706FA709 /* ContactsAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsAPIClient.swift; sourceTree = "<group>"; };
+		4AD8424BA448B227FA4CEC56 /* TokenProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenProviderTests.swift; sourceTree = "<group>"; };
+		4B3ECE56AF802B921BFA3F5B /* VideoServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoServiceTests.swift; sourceTree = "<group>"; };
+		4CA520E67D3AC3F4E4541F56 /* VideoPlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerViewModel.swift; sourceTree = "<group>"; };
+		4D2245A91121DFC148F2F95A /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
+		5331547AE5CEB90BE37C76B4 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		556BE1D6126E921F838A40C2 /* WrappedKeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WrappedKeyTests.swift; sourceTree = "<group>"; };
+		57DE1B53BC8433F8C3E93F5F /* PermissionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsView.swift; sourceTree = "<group>"; };
+		5B2CF1C6CD155B6E8F386D87 /* APIClientResponseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClientResponseTests.swift; sourceTree = "<group>"; };
+		60A9DD220C25286DAEC7B393 /* Data+Base64URL.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Data+Base64URL.swift"; sourceTree = "<group>"; };
+		6194B055320E8EDAE57E7C0A /* ContactsAPIClientTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactsAPIClientTests.swift; sourceTree = "<group>"; };
+		6D6EB91BA870610CCA60C83B /* ClaimInviteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaimInviteTests.swift; sourceTree = "<group>"; };
+		6E59FBCEEA8ED5667752EA3A /* RecoveryAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryAPITests.swift; sourceTree = "<group>"; };
+		70002C4E288A480E0A11356E /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		74165936DD3C5EF9655046F0 /* TokenManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenManager.swift; sourceTree = "<group>"; };
+		742D8AFAABEF82E4EAE21454 /* PINSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PINSetupView.swift; sourceTree = "<group>"; };
+		74554106DDD8374F0655059C /* ContactStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactStoreTests.swift; sourceTree = "<group>"; };
+		767B70B74C903AAE6AD204FA /* AuthViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModelTests.swift; sourceTree = "<group>"; };
+		78F5895B9A6BBDFA437A9A89 /* VaultManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultManager.swift; sourceTree = "<group>"; };
+		7A4860B30DC47C049D66F9CC /* ProvenanceBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvenanceBuilder.swift; sourceTree = "<group>"; };
+		85E51F5372E7FD30CEE1CCFE /* AppRouteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouteTests.swift; sourceTree = "<group>"; };
+		898143E87F62DA71774DFFCA /* ClaimInviteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaimInviteView.swift; sourceTree = "<group>"; };
+		8BF4C88C60299A39BB11B4B2 /* Base64URLTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Base64URLTests.swift; sourceTree = "<group>"; };
+		8C86846B64678C5D5A71A506 /* SharingFlowIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharingFlowIntegrationTests.swift; sourceTree = "<group>"; };
+		8D42E664BDD7ECDC6A5F7F94 /* ChunkStateStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkStateStoreTests.swift; sourceTree = "<group>"; };
+		935C71C2A37109CF43209B1F /* VideoService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoService.swift; sourceTree = "<group>"; };
+		952BC493E3E6382AC3F1525D /* ContactListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactListViewModel.swift; sourceTree = "<group>"; };
+		97335F61A98BF9F6D8A50082 /* CameraPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPreviewView.swift; sourceTree = "<group>"; };
+		A6F346EFF2615A76D7A54360 /* ContactListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactListViewModelTests.swift; sourceTree = "<group>"; };
+		A6FF2909F79BC372AE0B9649 /* RecoveryCodeEntryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryCodeEntryViewModel.swift; sourceTree = "<group>"; };
+		A8A1ED8CF00F2517E060B8A6 /* RecoveryCodeEntryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryCodeEntryTests.swift; sourceTree = "<group>"; };
+		AD10FDD167F6385B0CE1FB3D /* AuthFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthFlowTests.swift; sourceTree = "<group>"; };
+		B02B362E0653082CE57EBDCB /* TokenProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenProvider.swift; sourceTree = "<group>"; };
+		B11335F1CCCEF90B43A80A5E /* BuildIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildIntegrationTests.swift; sourceTree = "<group>"; };
+		B2F156027BFC02AE8697C978 /* AddContactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddContactView.swift; sourceTree = "<group>"; };
+		B3B487C38EBD039AE6049C4A /* CameraRecordingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraRecordingTests.swift; sourceTree = "<group>"; };
+		B456CFAA1E16F0B20921D4E2 /* SignupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignupView.swift; sourceTree = "<group>"; };
+		B51A27F7E9D901F7599CAE88 /* RecoveryCodeFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryCodeFormatter.swift; sourceTree = "<group>"; };
+		B6CF694F132AC2C785B210F3 /* UploadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadManager.swift; sourceTree = "<group>"; };
+		BA462E03F6D8A64CD4D21E66 /* SharedVideosView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedVideosView.swift; sourceTree = "<group>"; };
+		C22AD496B85231B185307067 /* UploadQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadQueue.swift; sourceTree = "<group>"; };
+		C338F3BE89D7B2166B3296BB /* VaultManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultManagerTests.swift; sourceTree = "<group>"; };
+		C678671929DA5F2D3D37E7B9 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+		CBBE80C26D44BF2E649C7871 /* TrustedContact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrustedContact.swift; sourceTree = "<group>"; };
+		D1A7058F9107FA4FB5D1317C /* RecoveryCodeEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryCodeEntryView.swift; sourceTree = "<group>"; };
+		D258138AFCAB44DDBF29BF43 /* OnboardingProtocols.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingProtocols.swift; sourceTree = "<group>"; };
+		D3B1CB8EC902E72F263D5A2A /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
+		D6DC915BE3D1E8362D0A3316 /* CameraRollMetadataSpike.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraRollMetadataSpike.swift; sourceTree = "<group>"; };
+		DAD70223CF49F224B213EEB4 /* VideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPlayerView.swift; sourceTree = "<group>"; };
+		DBBC773BA75E9C6FBD6DFCE7 /* ContactStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactStore.swift; sourceTree = "<group>"; };
+		DC2A3F0BC28B83CF2A120B3E /* ChunkUploadTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkUploadTask.swift; sourceTree = "<group>"; };
+		DD04067CDCC4068AC7C8FE00 /* OnboardingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingViewModel.swift; sourceTree = "<group>"; };
+		E00D3577520D6E4E6CC7145D /* KeychainDataTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainDataTests.swift; sourceTree = "<group>"; };
+		E79B723B16FDCCC1478ED50C /* witness_core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = witness_core.swift; sourceTree = "<group>"; };
+		EA62FE51E73B7ED377BF425D /* RecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordView.swift; sourceTree = "<group>"; };
+		ED5CB27BC80042BB4809BA85 /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
+		F4DB44CED6EF860FC27A48D6 /* OnboardingServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingServices.swift; sourceTree = "<group>"; };
+		FAFB94F6A800D53CBCD4D48B /* CameraManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraManager.swift; sourceTree = "<group>"; };
+		FB295958C780479AB0F87B6B /* CryptoVaultIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoVaultIntegrationTests.swift; sourceTree = "<group>"; };
+		FE348D3D2183F42EA3FA0140 /* SharedVideosViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedVideosViewModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		967EEEE48B237A347CCCED18 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B4344B4A4190A8F5FB1E240A /* witness_coreFFI.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0B8887F941380EDD17B29FC3 /* Recovery */ = {
+			isa = PBXGroup;
+			children = (
+				D1A7058F9107FA4FB5D1317C /* RecoveryCodeEntryView.swift */,
+				A6FF2909F79BC372AE0B9649 /* RecoveryCodeEntryViewModel.swift */,
+			);
+			path = Recovery;
+			sourceTree = "<group>";
+		};
+		1ACFE8E8FD5270650FA40A88 /* Upload */ = {
+			isa = PBXGroup;
+			children = (
+				422D96839A91376F0E320C9D /* ChunkStateStore.swift */,
+				DC2A3F0BC28B83CF2A120B3E /* ChunkUploadTask.swift */,
+				B6CF694F132AC2C785B210F3 /* UploadManager.swift */,
+				C22AD496B85231B185307067 /* UploadQueue.swift */,
+				03AD5DC0766A25C3F9FA0F6C /* UploadTypes.swift */,
+			);
+			path = Upload;
+			sourceTree = "<group>";
+		};
+		32312CD67DB2FA7AC0D324E5 /* Recording */ = {
+			isa = PBXGroup;
+			children = (
+				20192AA0D1241F5AC2FD402E /* ChunkProcessor.swift */,
+				30226984F4B4BB382460EA06 /* DeviceSigner.swift */,
+				7A4860B30DC47C049D66F9CC /* ProvenanceBuilder.swift */,
+				280495EC11DB422CCDDC7074 /* RecordingSession.swift */,
+			);
+			path = Recording;
+			sourceTree = "<group>";
+		};
+		530F0C0541E031F4E051CB75 /* Contacts */ = {
+			isa = PBXGroup;
+			children = (
+				B2F156027BFC02AE8697C978 /* AddContactView.swift */,
+				190731259025DDC861C92B2B /* AddContactViewModel.swift */,
+				898143E87F62DA71774DFFCA /* ClaimInviteView.swift */,
+				0E27D39333B9A6390CB1605C /* ClaimInviteViewModel.swift */,
+				0A24097C8D3424BFBD3A5D68 /* ContactListView.swift */,
+				952BC493E3E6382AC3F1525D /* ContactListViewModel.swift */,
+				4642E0D20457E85A706FA709 /* ContactsAPIClient.swift */,
+				DBBC773BA75E9C6FBD6DFCE7 /* ContactStore.swift */,
+				BA462E03F6D8A64CD4D21E66 /* SharedVideosView.swift */,
+				FE348D3D2183F42EA3FA0140 /* SharedVideosViewModel.swift */,
+				CBBE80C26D44BF2E649C7871 /* TrustedContact.swift */,
+			);
+			path = Contacts;
+			sourceTree = "<group>";
+		};
+		56239505920DC61A85F4CEF5 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				C678671929DA5F2D3D37E7B9 /* APIClient.swift */,
+				70002C4E288A480E0A11356E /* KeychainManager.swift */,
+				D3B1CB8EC902E72F263D5A2A /* NetworkMonitor.swift */,
+				0BCE032591E54B7145166652 /* Protocols.swift */,
+				74165936DD3C5EF9655046F0 /* TokenManager.swift */,
+				B02B362E0653082CE57EBDCB /* TokenProvider.swift */,
+				78F5895B9A6BBDFA437A9A89 /* VaultManager.swift */,
+				935C71C2A37109CF43209B1F /* VideoService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		5D26D896382E9B55A14C1DDF /* Witness */ = {
+			isa = PBXGroup;
+			children = (
+				3867F22ADF96373A6D01F275 /* ContentView.swift */,
+				1F8997FA9760B115038B506E /* WitnessApp.swift */,
+				D81FB5B2C6C036B84F93DE3C /* Auth */,
+				C4D4E5D68FC261A2E6706AA8 /* Camera */,
+				530F0C0541E031F4E051CB75 /* Contacts */,
+				99444A94FC4A8D4F1C6899E2 /* Extensions */,
+				BC0FD38EEBC42A4F79FD2C1A /* Generated */,
+				B0E59EB2F608686D9B608D9A /* Onboarding */,
+				32312CD67DB2FA7AC0D324E5 /* Recording */,
+				0B8887F941380EDD17B29FC3 /* Recovery */,
+				56239505920DC61A85F4CEF5 /* Services */,
+				1ACFE8E8FD5270650FA40A88 /* Upload */,
+				E5D0B3B21DAD768A076C21B3 /* Viewer */,
+			);
+			path = Witness;
+			sourceTree = "<group>";
+		};
+		832A716E3AE2AA71F950BBAB /* WitnessTests */ = {
+			isa = PBXGroup;
+			children = (
+				2800A9C24C2926F481A820DC /* AddContactViewModelTests.swift */,
+				5B2CF1C6CD155B6E8F386D87 /* APIClientResponseTests.swift */,
+				3137A5C727C38DA74C9FE735 /* AppDependenciesTests.swift */,
+				85E51F5372E7FD30CEE1CCFE /* AppRouteTests.swift */,
+				AD10FDD167F6385B0CE1FB3D /* AuthFlowTests.swift */,
+				767B70B74C903AAE6AD204FA /* AuthViewModelTests.swift */,
+				8BF4C88C60299A39BB11B4B2 /* Base64URLTests.swift */,
+				B11335F1CCCEF90B43A80A5E /* BuildIntegrationTests.swift */,
+				B3B487C38EBD039AE6049C4A /* CameraRecordingTests.swift */,
+				D6DC915BE3D1E8362D0A3316 /* CameraRollMetadataSpike.swift */,
+				8D42E664BDD7ECDC6A5F7F94 /* ChunkStateStoreTests.swift */,
+				6D6EB91BA870610CCA60C83B /* ClaimInviteTests.swift */,
+				A6F346EFF2615A76D7A54360 /* ContactListViewModelTests.swift */,
+				6194B055320E8EDAE57E7C0A /* ContactsAPIClientTests.swift */,
+				74554106DDD8374F0655059C /* ContactStoreTests.swift */,
+				FB295958C780479AB0F87B6B /* CryptoVaultIntegrationTests.swift */,
+				E00D3577520D6E4E6CC7145D /* KeychainDataTests.swift */,
+				18EA5377D5DEA3927448D9C6 /* NetworkMonitorTests.swift */,
+				4D2245A91121DFC148F2F95A /* OnboardingTests.swift */,
+				6E59FBCEEA8ED5667752EA3A /* RecoveryAPITests.swift */,
+				A8A1ED8CF00F2517E060B8A6 /* RecoveryCodeEntryTests.swift */,
+				424D443FCD287358DCF76127 /* SharedVideosTests.swift */,
+				8C86846B64678C5D5A71A506 /* SharingFlowIntegrationTests.swift */,
+				4AD8424BA448B227FA4CEC56 /* TokenProviderTests.swift */,
+				4077F889032DF1A59679495D /* UploadPipelineTests.swift */,
+				C338F3BE89D7B2166B3296BB /* VaultManagerTests.swift */,
+				1567F125E8F1781F84FCF451 /* VideoPlaybackTests.swift */,
+				4B3ECE56AF802B921BFA3F5B /* VideoServiceTests.swift */,
+				556BE1D6126E921F838A40C2 /* WrappedKeyTests.swift */,
+			);
+			path = WitnessTests;
+			sourceTree = "<group>";
+		};
+		8355A98CE88B93018DD2A824 = {
+			isa = PBXGroup;
+			children = (
+				5D26D896382E9B55A14C1DDF /* Witness */,
+				832A716E3AE2AA71F950BBAB /* WitnessTests */,
+				DC08A84F6B0410C86E130CE5 /* Frameworks */,
+				98639BA6528D395635163C41 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		98639BA6528D395635163C41 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				003C9498EA506F48F2E4ECF9 /* Witness.app */,
+				0E7F44B24D67E6093141226E /* WitnessTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		99444A94FC4A8D4F1C6899E2 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				60A9DD220C25286DAEC7B393 /* Data+Base64URL.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		B0E59EB2F608686D9B608D9A /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				D258138AFCAB44DDBF29BF43 /* OnboardingProtocols.swift */,
+				F4DB44CED6EF860FC27A48D6 /* OnboardingServices.swift */,
+				5331547AE5CEB90BE37C76B4 /* OnboardingView.swift */,
+				DD04067CDCC4068AC7C8FE00 /* OnboardingViewModel.swift */,
+				57DE1B53BC8433F8C3E93F5F /* PermissionsView.swift */,
+				742D8AFAABEF82E4EAE21454 /* PINSetupView.swift */,
+				1004B7C2A9C8BDBA263E63FC /* PINValidator.swift */,
+				B51A27F7E9D901F7599CAE88 /* RecoveryCodeFormatter.swift */,
+				142A72B1227907BDC97AFEB3 /* RecoveryCodeView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		BC0FD38EEBC42A4F79FD2C1A /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				E79B723B16FDCCC1478ED50C /* witness_core.swift */,
+			);
+			path = Generated;
+			sourceTree = "<group>";
+		};
+		C4D4E5D68FC261A2E6706AA8 /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				FAFB94F6A800D53CBCD4D48B /* CameraManager.swift */,
+				97335F61A98BF9F6D8A50082 /* CameraPreviewView.swift */,
+				EA62FE51E73B7ED377BF425D /* RecordView.swift */,
+			);
+			path = Camera;
+			sourceTree = "<group>";
+		};
+		D81FB5B2C6C036B84F93DE3C /* Auth */ = {
+			isa = PBXGroup;
+			children = (
+				ED5CB27BC80042BB4809BA85 /* AuthViewModel.swift */,
+				1C4C138C9B9BE4C6C4234BE1 /* LoginView.swift */,
+				B456CFAA1E16F0B20921D4E2 /* SignupView.swift */,
+			);
+			path = Auth;
+			sourceTree = "<group>";
+		};
+		DC08A84F6B0410C86E130CE5 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				2DD2D9F2DE0B927432438800 /* witness_coreFFI.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		E5D0B3B21DAD768A076C21B3 /* Viewer */ = {
+			isa = PBXGroup;
+			children = (
+				41BBC71CEB0F398473ED8198 /* VideoListView.swift */,
+				06D29B80A728F8C554A16C7F /* VideoListViewModel.swift */,
+				DAD70223CF49F224B213EEB4 /* VideoPlayerView.swift */,
+				4CA520E67D3AC3F4E4541F56 /* VideoPlayerViewModel.swift */,
+			);
+			path = Viewer;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8926EE529F16A78EF6D2B226 /* Witness */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2F2E6B6EA3D2685FCD451820 /* Build configuration list for PBXNativeTarget "Witness" */;
+			buildPhases = (
+				CF9EDFD30239A27D3D680A1A /* Sources */,
+				967EEEE48B237A347CCCED18 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Witness;
+			packageProductDependencies = (
+			);
+			productName = Witness;
+			productReference = 003C9498EA506F48F2E4ECF9 /* Witness.app */;
+			productType = "com.apple.product-type.application";
+		};
+		89D6D0C06414FF70DF7E7EC1 /* WitnessTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 95875EB0D47B7202B1448FCD /* Build configuration list for PBXNativeTarget "WitnessTests" */;
+			buildPhases = (
+				B8F7D09C160F9C405867E232 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				37A5D70D1D3D1A386443AE14 /* PBXTargetDependency */,
+			);
+			name = WitnessTests;
+			packageProductDependencies = (
+			);
+			productName = WitnessTests;
+			productReference = 0E7F44B24D67E6093141226E /* WitnessTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5DE08BFC18210C8548FE82D8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					8926EE529F16A78EF6D2B226 = {
+						DevelopmentTeam = YOUR_APPLE_TEAM_ID;
+					};
+				};
+			};
+			buildConfigurationList = 7EF346C71AE527C30003F330 /* Build configuration list for PBXProject "Witness" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 8355A98CE88B93018DD2A824;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8926EE529F16A78EF6D2B226 /* Witness */,
+				89D6D0C06414FF70DF7E7EC1 /* WitnessTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B8F7D09C160F9C405867E232 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				51E1B9E1B3D7063E5451B2D9 /* APIClientResponseTests.swift in Sources */,
+				8EDA292381C02B1DDFA113D3 /* AddContactViewModelTests.swift in Sources */,
+				CC5EA28BDCE9F703CAE78123 /* AppDependenciesTests.swift in Sources */,
+				B86B098F67443F2944AF574D /* AppRouteTests.swift in Sources */,
+				BBA195591EF900B851F0CB12 /* AuthFlowTests.swift in Sources */,
+				2B7796F619677F3406713105 /* AuthViewModelTests.swift in Sources */,
+				23B6AAB58FC16028E9CF8B41 /* Base64URLTests.swift in Sources */,
+				6E8E7EA0E53ACA203F835C39 /* BuildIntegrationTests.swift in Sources */,
+				207103F231AD928D35A89715 /* CameraRecordingTests.swift in Sources */,
+				3777A96D5D9E92CF1EC9787F /* CameraRollMetadataSpike.swift in Sources */,
+				C78822FC86BBBB275AF11918 /* ChunkStateStoreTests.swift in Sources */,
+				4F5C2F867627F4B78005B39D /* ClaimInviteTests.swift in Sources */,
+				CA96B8AF6313FD5C19637ECA /* ContactListViewModelTests.swift in Sources */,
+				96B4FCF4308944B994BB86A8 /* ContactStoreTests.swift in Sources */,
+				F4BDF0EE30B2AD5ADADCC267 /* ContactsAPIClientTests.swift in Sources */,
+				DC6B117266435DEE642AD788 /* CryptoVaultIntegrationTests.swift in Sources */,
+				9728BDC5C26732F533073FB5 /* KeychainDataTests.swift in Sources */,
+				26215153FB928C59D4CFE0B1 /* NetworkMonitorTests.swift in Sources */,
+				638AD950CBC18AA08BF8570D /* OnboardingTests.swift in Sources */,
+				AAE899CF6F4A431625EADF78 /* RecoveryAPITests.swift in Sources */,
+				3A162946FA3FAFB5ED619EB2 /* RecoveryCodeEntryTests.swift in Sources */,
+				50C89E149048DC633D28BF30 /* SharedVideosTests.swift in Sources */,
+				E477A4682C8723879B6B10DD /* SharingFlowIntegrationTests.swift in Sources */,
+				FDC1B6E1150E8F437A70C1A9 /* TokenProviderTests.swift in Sources */,
+				ED2654212CF5D34677950B23 /* UploadPipelineTests.swift in Sources */,
+				09EC4F3FF993349BF2B4D3AC /* VaultManagerTests.swift in Sources */,
+				1D1117CC1778EC50E91E3DD8 /* VideoPlaybackTests.swift in Sources */,
+				176F92A4EC2B219E2EDACAD3 /* VideoServiceTests.swift in Sources */,
+				D86FA349CEC4E4E12BB0D35F /* WrappedKeyTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CF9EDFD30239A27D3D680A1A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				509D2C36C2917F5DEB3B5A0B /* APIClient.swift in Sources */,
+				6F56320CD1C4789515F0C8BA /* AddContactView.swift in Sources */,
+				B1C9EA7FB261E911AD4E60D6 /* AddContactViewModel.swift in Sources */,
+				003B7A547E32A8A47DCE7871 /* AuthViewModel.swift in Sources */,
+				DAD4484FBE08677207696C8F /* CameraManager.swift in Sources */,
+				E7F6FCC6B4C767DCD341E558 /* CameraPreviewView.swift in Sources */,
+				516E5EC4431D86F743A7669B /* ChunkProcessor.swift in Sources */,
+				44CB7C046329BC6A6D10DFB0 /* ChunkStateStore.swift in Sources */,
+				61F859031001A3E59A795983 /* ChunkUploadTask.swift in Sources */,
+				D850D4C348ED9C864B6FF018 /* ClaimInviteView.swift in Sources */,
+				B0F79B32E92B8DEED6B5C18B /* ClaimInviteViewModel.swift in Sources */,
+				E6A4E93A8FCDD571DC2E49C8 /* ContactListView.swift in Sources */,
+				0E25B7CC0C13C0C33696847F /* ContactListViewModel.swift in Sources */,
+				2E53C0F4E49D3AAC1FD2171B /* ContactStore.swift in Sources */,
+				753654D51326058A05CE2D67 /* ContactsAPIClient.swift in Sources */,
+				018621C0CDF793E091D459D0 /* ContentView.swift in Sources */,
+				71BD952EB2B3E50A21657246 /* Data+Base64URL.swift in Sources */,
+				CA4FE81F76787480B3A2CD3A /* DeviceSigner.swift in Sources */,
+				DDADCEA1F189F61713F7D3E1 /* KeychainManager.swift in Sources */,
+				3F0C467226ACE23659C3C575 /* LoginView.swift in Sources */,
+				DE676F898B1D3714FBC825CC /* NetworkMonitor.swift in Sources */,
+				6B31CE8CA642CA9B2F07C2C2 /* OnboardingProtocols.swift in Sources */,
+				9583CBAAE8D216D026B2763E /* OnboardingServices.swift in Sources */,
+				30A8F8236F7D8AEBE31FBC6B /* OnboardingView.swift in Sources */,
+				FEDB1A91F6CAA17DE6EA6A41 /* OnboardingViewModel.swift in Sources */,
+				25A050DD5902E2C60E6F5DE1 /* PINSetupView.swift in Sources */,
+				9791D940748BAD751ACCAC31 /* PINValidator.swift in Sources */,
+				1A5DDC1EAFAF0AF3C02F5EAA /* PermissionsView.swift in Sources */,
+				8A82D7A0CD280B82F1D04B66 /* Protocols.swift in Sources */,
+				56A5B4197334B6A7D5CA9A01 /* ProvenanceBuilder.swift in Sources */,
+				E83A24DA2C88174B1B3BBDB1 /* RecordView.swift in Sources */,
+				164201AD96749F4A88E3DE00 /* RecordingSession.swift in Sources */,
+				DCAAA22048BC40C69496A415 /* RecoveryCodeEntryView.swift in Sources */,
+				62345818CA7F47664F595A9D /* RecoveryCodeEntryViewModel.swift in Sources */,
+				D1B4313CC663B74D7E3A3861 /* RecoveryCodeFormatter.swift in Sources */,
+				5FF1E49D2727B9E3B4D92B5D /* RecoveryCodeView.swift in Sources */,
+				731AA5936927B3E003AF0FBC /* SharedVideosView.swift in Sources */,
+				7A17E0B80E377A455B45D382 /* SharedVideosViewModel.swift in Sources */,
+				5BC0964442A19A6100C65498 /* SignupView.swift in Sources */,
+				DB67E8C42FB1682365E28FA1 /* TokenManager.swift in Sources */,
+				1FC049A2D7FCCA25ED16695D /* TokenProvider.swift in Sources */,
+				43A32F9A084A5AAFF86B6257 /* TrustedContact.swift in Sources */,
+				1ACF3206EF33A7C6AE41D6EC /* UploadManager.swift in Sources */,
+				E53FB8D843E42F095333C957 /* UploadQueue.swift in Sources */,
+				4BDA9610B361D759ED6559B2 /* UploadTypes.swift in Sources */,
+				CE615BC0AAC414368B35DC0F /* VaultManager.swift in Sources */,
+				C094C73B0FDF615E68A3C219 /* VideoListView.swift in Sources */,
+				25EB1AE549DB51F750D206E2 /* VideoListViewModel.swift in Sources */,
+				0A9DB7010737AE1C19573CDF /* VideoPlayerView.swift in Sources */,
+				0918C536C292F51C3F2F7DE5 /* VideoPlayerViewModel.swift in Sources */,
+				69DBFE6905511A0B67284FB5 /* VideoService.swift in Sources */,
+				93522736B95291B0F8DC9DA2 /* WitnessApp.swift in Sources */,
+				2EC16E11D546D6EADCF09E5B /* witness_core.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		37A5D70D1D3D1A386443AE14 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8926EE529F16A78EF6D2B226 /* Witness */;
+			targetProxy = 72B8109D2D8211858D3119AB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		079DEFD810EA130FD3E2FC6C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YOUR_APPLE_TEAM_ID;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"build\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_GENERATION_CLASS = "";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Witness needs permission to save exported recordings to your photo library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Witness needs access to your photo library to export recordings.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.witness.app;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		42E228111FCADAE792CCA7E3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5;
+			};
+			name = Debug;
+		};
+		6BE00688608E6A517B949EB9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.witness.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Witness.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Witness";
+			};
+			name = Release;
+		};
+		794B8F7E60D93C3390A6E791 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.witness.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Witness.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Witness";
+			};
+			name = Debug;
+		};
+		A99EF3E3E26716F2AD788D18 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5;
+			};
+			name = Release;
+		};
+		D49A5F99B58D96D88A566395 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YOUR_APPLE_TEAM_ID;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"\"build\"",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_GENERATION_CLASS = "";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Witness needs permission to save exported recordings to your photo library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Witness needs access to your photo library to export recordings.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = org.witness.app;
+				SDKROOT = iphoneos;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2F2E6B6EA3D2685FCD451820 /* Build configuration list for PBXNativeTarget "Witness" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D49A5F99B58D96D88A566395 /* Debug */,
+				079DEFD810EA130FD3E2FC6C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7EF346C71AE527C30003F330 /* Build configuration list for PBXProject "Witness" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				42E228111FCADAE792CCA7E3 /* Debug */,
+				A99EF3E3E26716F2AD788D18 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		95875EB0D47B7202B1448FCD /* Build configuration list for PBXNativeTarget "WitnessTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				794B8F7E60D93C3390A6E791 /* Debug */,
+				6BE00688608E6A517B949EB9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5DE08BFC18210C8548FE82D8 /* Project object */;
+}

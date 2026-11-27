@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Connect Confluence — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Confluence</h2>
+
+  <p>Create a Confluence page for each Jotto survey response.</p>
+
+  {% if integration and integration.config.access_token %}
+  <p><span class="status-badge connected">Connected to {{ integration.config.site_name or 'Confluence' }}</span></p>
+
+  <form method="POST" action="/integrations/confluence">
+    {% if spaces is not none %}
+    <label for="space_id">Space:</label>
+    <select id="space_id" name="space_id">
+      <option value="">— Select a space —</option>
+      {% for space in spaces %}
+      <option value="{{ space.id }}" {% if integration.config.space_id == space.id|string %}selected{% endif %}>{{ space.name }} ({{ space.key }})</option>
+      {% endfor %}
+    </select>
+    {% else %}
+    <label for="space_id">Space ID:</label>
+    <input type="text" id="space_id" name="space_id" value="{{ integration.config.space_id or '' }}" placeholder="Numeric space ID">
+    {% endif %}
+    <button type="submit" class="btn">Save Space</button>
+  </form>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/confluence/start" class="btn">Reconnect Confluence</a>
+    <form method="POST" action="/integrations/confluence/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Atlassian account to automatically create Confluence pages from survey responses.</p>
+  <p style="color: #666; font-size: 0.9em;">Requires Confluence API scopes added to your Atlassian OAuth app.</p>
+  <a href="/oauth/confluence/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Connect Confluence</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

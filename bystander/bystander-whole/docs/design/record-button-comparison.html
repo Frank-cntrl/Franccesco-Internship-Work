@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witness — Record Button: Our Design vs Industry Standard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0C0A09;
+  --surface: #1C1917;
+  --elevated: #292524;
+  --border: #44403C;
+  --text-1: #FAFAF9;
+  --text-2: #A8A29E;
+  --text-3: #78716C;
+  --brand: #14B8A6;
+  --rec: #EF4444;
+  --rec-dark: #DC2626;
+  --rec-glow: rgba(239, 68, 68, 0.3);
+  --secured: #10B981;
+  --font-display: 'Literata', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-body); background: var(--bg); color: var(--text-1); line-height: 1.5; }
+
+.page { max-width: 1500px; margin: 0 auto; padding: 48px 32px; }
+
+h1 { font-family: var(--font-display); font-size: 2rem; font-weight: 500; margin-bottom: 8px; }
+h2 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; margin-bottom: 16px; color: var(--text-2); }
+.subtitle { color: var(--text-2); font-size: 1rem; margin-bottom: 48px; max-width: 720px; }
+
+/* Section divider */
+.section-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 56px 0;
+}
+
+/* ============================================================
+   REFERENCE BUTTONS — TOP ROW
+   ============================================================ */
+.ref-section { margin-bottom: 0; }
+
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 24px;
+}
+@media (max-width: 1100px) { .ref-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px) { .ref-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.ref-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.ref-card-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.ref-card-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ref-states {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.ref-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ref-state-label {
+  font-size: 0.5625rem;
+  font-family: var(--font-mono);
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+
+.ref-note {
+  font-size: 0.75rem;
+  color: var(--text-3);
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   OUR BUTTONS — BOTTOM SECTION
+   ============================================================ */
+.our-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+@media (max-width: 900px) { .our-grid { grid-template-columns: 1fr; } }
+
+.our-col { display: flex; flex-direction: column; align-items: center; }
+
+.our-header {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.our-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  margin-bottom: 8px;
+  background: var(--elevated);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+
+.our-title {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.our-desc {
+  font-size: 0.875rem;
+  color: var(--text-3);
+}
+
+/* States row */
+.states-row {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.state-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.state-label {
+  font-size: 0.6875rem;
+  font-family: var(--font-mono);
+  color: var(--text-3);
+}
+
+/* Phone frames */
+.phone {
+  width: 300px;
+  height: 650px;
+  background: var(--bg);
+  border-radius: 36px;
+  border: 3px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  margin-bottom: 24px;
+}
+
+.phone .sbar {
+  height: 48px;
+  padding: 12px 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.sbar-right { display: flex; align-items: center; gap: 6px; }
+
+.phone .content {
+  height: calc(100% - 48px - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+.phone .bnav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 20px;
+}
+
+.bnav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-3);
+  font-size: 0.5625rem;
+  font-weight: 500;
+}
+.bnav-item.active { color: var(--text-1); }
+
+.pill-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--secured);
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+.pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--secured); }
+
+.hw-hint { font-family: var(--font-mono); font-size: 0.5625rem; color: var(--text-3); text-align: center; }
+
+/* Tradeoffs */
+.tradeoffs {
+  width: 100%;
+  max-width: 420px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.tradeoffs h4 {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.pro, .con {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  padding-left: 16px;
+  position: relative;
+  margin-bottom: 3px;
+  color: var(--text-2);
+}
+.pro::before { content: "+"; position: absolute; left: 0; color: var(--secured); font-weight: 600; }
+.con::before { content: "−"; position: absolute; left: 0; color: var(--rec); font-weight: 600; }
+
+.divider { height: 1px; background: var(--border); margin: 10px 0; }
+
+/* Animations */
+@keyframes rec-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.3)); }
+  50% { filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.5)); }
+}
+
+.lock-overlay { position: relative; display: inline-block; }
+
+/* Universal pattern callout */
+.universal-callout {
+  max-width: 800px;
+  margin: 0 auto 48px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+.universal-callout p {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.universal-callout strong { color: var(--text-1); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Record Button: Ours vs Industry Standard</h1>
+  <p class="subtitle">
+    What the top camera apps do, then our design (eye inside circle at 96dp) compared side-by-side with iOS Camera.
+  </p>
+
+  <!-- ============================================================
+       SECTION 1: INDUSTRY REFERENCE
+       ============================================================ -->
+  <div class="ref-section">
+    <h2>How They All Do It</h2>
+
+    <div class="ref-grid">
+
+      <!-- iOS Camera -->
+      <div class="ref-card">
+        <div class="ref-card-name">iOS Camera</div>
+        <div class="ref-states">
+          <div class="ref-state">
+            <!-- Photo idle: white ring + gap + white fill -->
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke="white" stroke-width="4"/>
+              <circle cx="50" cy="50" r="38" fill="white"/>
+            </svg>
+            <div class="ref-state-label">Photo</div>
+          </div>
+          <div class="ref-state">
+            <!-- Video idle: white ring + gap + red fill -->
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke="white" stroke-width="4"/>
+              <circle cx="50" cy="50" r="38" fill="#EF4444"/>
+            </svg>
+            <div class="ref-state-label">Video</div>
+          </div>
+          <div class="ref-state">
+            <!-- Recording: white ring + red rounded square -->
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke="white" stroke-width="4"/>
+              <rect x="32" y="32" width="36" height="36" rx="8" fill="#EF4444"/>
+            </svg>
+            <div class="ref-state-label">Recording</div>
+          </div>
+        </div>
+        <div class="ref-note">Ring + gap + fill. Circle→square when recording.</div>
+      </div>
+
+      <!-- Google Pixel -->
+      <div class="ref-card">
+        <div class="ref-card-name">Pixel Camera</div>
+        <div class="ref-states">
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="40" fill="white"/>
+            </svg>
+            <div class="ref-state-label">Photo</div>
+          </div>
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="40" fill="#EF4444"/>
+            </svg>
+            <div class="ref-state-label">Video</div>
+          </div>
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="40" fill="#DC2626"/>
+              <rect x="35" y="35" width="30" height="30" rx="6" fill="white"/>
+            </svg>
+            <div class="ref-state-label">Recording</div>
+          </div>
+        </div>
+        <div class="ref-note">Minimal. No outer ring. Just a filled circle.</div>
+      </div>
+
+      <!-- Samsung -->
+      <div class="ref-card">
+        <div class="ref-card-name">Samsung Camera</div>
+        <div class="ref-states">
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+              <circle cx="50" cy="50" r="38" fill="white"/>
+            </svg>
+            <div class="ref-state-label">Photo</div>
+          </div>
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+              <circle cx="50" cy="50" r="38" fill="white"/>
+              <circle cx="50" cy="50" r="14" fill="#EF4444"/>
+            </svg>
+            <div class="ref-state-label">Video</div>
+          </div>
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+              <rect x="32" y="32" width="36" height="36" rx="8" fill="#EF4444"/>
+            </svg>
+            <div class="ref-state-label">Recording</div>
+          </div>
+        </div>
+        <div class="ref-note">iOS-like. Red dot inside white for video mode.</div>
+      </div>
+
+      <!-- Instagram -->
+      <div class="ref-card">
+        <div class="ref-card-name">Instagram</div>
+        <div class="ref-states">
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke="white" stroke-width="3"/>
+              <circle cx="50" cy="50" r="38" fill="white"/>
+            </svg>
+            <div class="ref-state-label">Idle</div>
+          </div>
+          <div class="ref-state">
+            <!-- Recording: progress ring fills around outer edge -->
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
+              <circle cx="50" cy="50" r="46" stroke="#E1306C" stroke-width="4" stroke-dasharray="289" stroke-dashoffset="96" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="38" fill="white"/>
+            </svg>
+            <div class="ref-state-label">Recording</div>
+          </div>
+        </div>
+        <div class="ref-note">Pink progress ring fills around outer edge.</div>
+      </div>
+
+      <!-- Snapchat -->
+      <div class="ref-card">
+        <div class="ref-card-name">Snapchat</div>
+        <div class="ref-states">
+          <div class="ref-state">
+            <!-- Hollow circle — outlined only -->
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="40" stroke="white" stroke-width="6"/>
+            </svg>
+            <div class="ref-state-label">Idle</div>
+          </div>
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.3)" stroke-width="6"/>
+              <circle cx="50" cy="50" r="40" stroke="#EF4444" stroke-width="6" stroke-dasharray="251" stroke-dashoffset="75" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            </svg>
+            <div class="ref-state-label">Recording</div>
+          </div>
+        </div>
+        <div class="ref-note">Only hollow button. Red ring fills clockwise.</div>
+      </div>
+
+      <!-- TikTok -->
+      <div class="ref-card">
+        <div class="ref-card-name">TikTok</div>
+        <div class="ref-states">
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="44" stroke="#EF4444" stroke-width="6"/>
+              <circle cx="50" cy="50" r="34" fill="white"/>
+            </svg>
+            <div class="ref-state-label">Idle</div>
+          </div>
+          <div class="ref-state">
+            <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="44" stroke="rgba(239,68,68,0.3)" stroke-width="6"/>
+              <circle cx="50" cy="50" r="44" stroke="#EF4444" stroke-width="6" stroke-dasharray="276" stroke-dashoffset="83" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="34" fill="#EF4444"/>
+            </svg>
+            <div class="ref-state-label">Recording</div>
+          </div>
+        </div>
+        <div class="ref-note">Always red ring. Video-first platform.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Universal pattern -->
+  <div class="universal-callout" style="margin-top: 32px;">
+    <p><strong>Universal:</strong> Every app uses a circle. White = idle/photo. Red = video/recording.
+    State change via inner shape (circle→square) or outer ring (progress fill).
+    Bottom-center, 60-80pt, high contrast on dark background. Zero exceptions.</p>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <!-- ============================================================
+       SECTION 2: OUR TWO APPROACHES
+       ============================================================ -->
+  <h2 style="text-align: center;">Our Button States</h2>
+  <p style="text-align: center; color: var(--text-3); font-size: 0.875rem; margin-bottom: 40px;">
+    Eye inside circle at 96dp. Four states: ready, recording, uploading, error.
+  </p>
+
+  <!-- STATES CLOSE-UP -->
+  <div class="our-grid" style="margin-bottom: 56px;">
+
+    <!-- APPROACH 1: Eye Inside Circle -->
+    <div class="our-col">
+      <div class="our-header">
+        <div class="our-tag" style="background: rgba(20, 184, 166, 0.15); color: var(--brand); border-color: rgba(20, 184, 166, 0.3);">OURS — 96dp</div>
+        <div class="our-title">Eye Inside Circle</div>
+        <div class="our-desc">Standard circle, 33% larger. Eye outline + pupil inside.</div>
+      </div>
+
+      <!-- Size note -->
+      <div style="text-align: center; margin-bottom: 16px;">
+        <span style="font-family: var(--font-mono); font-size: 0.6875rem; color: var(--text-3);">96dp — 33% larger than iOS Camera (72pt)</span>
+      </div>
+
+      <div class="states-row">
+        <div class="state-item">
+          <svg width="130" height="130" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="46" stroke="rgba(250,250,249,0.08)" stroke-width="3"/>
+            <circle cx="50" cy="50" r="40" fill="#EF4444"/>
+            <!-- Existing eye icon, translated to center in button -->
+            <g transform="translate(10 26)">
+              <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="white" stroke-width="2.5" fill="none"/>
+              <circle cx="40" cy="24" r="8" stroke="white" stroke-width="2" fill="none"/>
+              <circle cx="40" cy="24" r="3" fill="white"/>
+            </g>
+          </svg>
+          <div class="state-label">Ready</div>
+        </div>
+
+        <div class="state-item">
+          <svg width="130" height="130" viewBox="0 0 100 100" fill="none" style="animation: glow-pulse 1.5s ease-in-out infinite;">
+            <circle cx="50" cy="50" r="46" stroke="#EF4444" stroke-width="3" opacity="0.6"/>
+            <circle cx="50" cy="50" r="40" fill="#991B1B"/>
+            <!-- Recording: stop square, no eye -->
+            <rect x="34" y="34" width="32" height="32" rx="5" fill="white" style="animation: rec-pulse 1s ease-in-out infinite;"/>
+          </svg>
+          <div class="state-label">Recording</div>
+        </div>
+
+        <div class="state-item">
+          <svg width="130" height="130" viewBox="0 0 100 100" fill="none">
+            <circle cx="50" cy="50" r="46" stroke="var(--border)" stroke-width="3"/>
+            <circle cx="50" cy="50" r="46" stroke="#10B981" stroke-width="3" stroke-dasharray="289" stroke-dashoffset="87" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            <circle cx="50" cy="50" r="40" fill="var(--elevated)"/>
+            <!-- Muted eye icon -->
+            <g transform="translate(10 26)">
+              <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="var(--text-3)" stroke-width="2.5" fill="none"/>
+              <circle cx="40" cy="24" r="8" stroke="var(--text-3)" stroke-width="2" fill="none"/>
+              <circle cx="40" cy="24" r="3" fill="var(--text-2)"/>
+            </g>
+          </svg>
+          <div class="state-label">Uploading (70%)</div>
+        </div>
+
+        <div class="state-item">
+          <svg width="130" height="130" viewBox="0 0 100 100" fill="none" style="filter: drop-shadow(0 0 16px rgba(239,68,68,0.2));">
+            <circle cx="50" cy="50" r="46" stroke="rgba(239,68,68,0.25)" stroke-width="3"/>
+            <circle cx="50" cy="50" r="40" fill="var(--elevated)"/>
+            <line x1="38" y1="38" x2="62" y2="62" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+            <line x1="62" y1="38" x2="38" y2="62" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div class="state-label">Error</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ============================================================
+       FULL PHONE MOCKUPS
+       ============================================================ -->
+  <h2 style="text-align: center;">On Screen</h2>
+  <p style="text-align: center; color: var(--text-3); font-size: 0.875rem; margin-bottom: 32px;">
+    Minimal layout (Option A from previous round). Eye at bottom-center, nothing else.
+  </p>
+
+  <div class="our-grid" style="margin-bottom: 48px;">
+
+    <!-- Phone 1: Eye Inside Circle -->
+    <div class="our-col">
+      <div class="phone">
+        <div class="sbar">
+          <span>9:41</span>
+          <div class="sbar-right">
+            <svg width="14" height="10" viewBox="0 0 16 12" fill="#FAFAF9"><rect x="0" y="5" width="3" height="7" rx="0.5"/><rect x="4.5" y="3" width="3" height="9" rx="0.5"/><rect x="9" y="1" width="3" height="11" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/></svg>
+            <svg width="20" height="10" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" opacity="0.3"/><rect x="1.5" y="1.5" width="15" height="9" rx="1.5" fill="#FAFAF9"/></svg>
+          </div>
+        </div>
+        <div class="content">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 0;">
+            <svg width="24" height="14" viewBox="0 0 80 48" fill="none">
+              <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+              <circle cx="40" cy="24" r="8" stroke="#FAFAF9" stroke-width="2" fill="none"/>
+              <circle cx="40" cy="24" r="3" fill="#FAFAF9"/>
+            </svg>
+            <span class="pill-ready"><span class="pill-dot"></span> Ready</span>
+          </div>
+          <div style="flex: 1;"></div>
+          <div style="display: flex; flex-direction: column; align-items: center; padding-bottom: 8px;">
+            <svg width="140" height="140" viewBox="0 0 100 100" fill="none" style="filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.3));">
+              <circle cx="50" cy="50" r="46" stroke="rgba(250,250,249,0.08)" stroke-width="3"/>
+              <circle cx="50" cy="50" r="40" fill="#EF4444"/>
+              <!-- Existing eye icon, centered in button -->
+              <g transform="translate(10 26)">
+                <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="white" stroke-width="2.5" fill="none"/>
+                <circle cx="40" cy="24" r="8" stroke="white" stroke-width="2" fill="none"/>
+                <circle cx="40" cy="24" r="3" fill="white"/>
+              </g>
+            </svg>
+            <div style="font-size: 0.6875rem; color: var(--text-3); margin-top: 6px;">Tap to record</div>
+            <div class="hw-hint" style="margin-top: 2px;">or press volume button</div>
+          </div>
+        </div>
+        <div class="bnav">
+          <div class="bnav-item active">
+            <svg width="14" height="10" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1C6.5 1 2 8 2 8s4.5 7 10 7 10-7 10-7S17.5 1 12 1Z"/><circle cx="12" cy="8" r="3" fill="currentColor" stroke="none"/></svg>
+            <span>Record</span>
+          </div>
+          <div class="bnav-item">
+            <div class="lock-overlay">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+              <svg width="7" height="7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="position: absolute; bottom: -1px; right: -3px;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </div>
+            <span>Library</span>
+          </div>
+          <div class="bnav-item">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            <span>Settings</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <h4>Pros</h4>
+        <div class="pro">Instantly reads as record — matches iOS/Samsung/Pixel pattern</div>
+        <div class="pro">Circle = standard touch target, well-tested ergonomics</div>
+        <div class="pro">Upload progress ring maps to full circle (very visible)</div>
+        <div class="pro">Eye detail adds brand identity inside a familiar shape</div>
+        <div class="divider"></div>
+        <h4>Cons</h4>
+        <div class="con">Eye is small inside the circle — fine detail may be lost</div>
+        <div class="con">Looks more like "camera app with a custom icon" than its own thing</div>
+        <div class="con">Less distinctive from a distance — reads as red circle first</div>
+      </div>
+    </div>
+
+    <!-- Phone 2: iOS Camera Reference (72pt standard) -->
+    <div class="our-col">
+      <div class="phone">
+        <div class="sbar">
+          <span>9:41</span>
+          <div class="sbar-right">
+            <svg width="14" height="10" viewBox="0 0 16 12" fill="#FAFAF9"><rect x="0" y="5" width="3" height="7" rx="0.5"/><rect x="4.5" y="3" width="3" height="9" rx="0.5"/><rect x="9" y="1" width="3" height="11" rx="0.5"/><rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/></svg>
+            <svg width="20" height="10" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" opacity="0.3"/><rect x="1.5" y="1.5" width="15" height="9" rx="1.5" fill="#FAFAF9"/></svg>
+          </div>
+        </div>
+        <div class="content">
+          <!-- Camera viewfinder background -->
+          <div style="flex: 1; background: linear-gradient(170deg, #1a1a2e 0%, #16213e 30%, #0d1117 60%, #0a0a0a 100%); position: relative;">
+            <div style="position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.3) 100%);"></div>
+            <!-- Top bar: flash, camera mode -->
+            <div style="position: absolute; top: 8px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(250,250,249,0.6)" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span style="font-size: 0.6875rem; color: rgba(250,250,249,0.5); font-weight: 500;">VIDEO</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(250,250,249,0.6)" stroke-width="1.5"><path d="M20 7l-4-4-4 4"/><path d="M16 3v10"/><path d="M4 17l4 4 4-4"/><path d="M8 21V11"/></svg>
+            </div>
+          </div>
+          <!-- Bottom: iOS-style record button at 72pt -->
+          <div style="background: rgba(0,0,0,0.85); padding: 16px 0 12px; display: flex; flex-direction: column; align-items: center;">
+            <svg width="90" height="90" viewBox="0 0 100 100" fill="none">
+              <circle cx="50" cy="50" r="46" stroke="white" stroke-width="4"/>
+              <circle cx="50" cy="50" r="38" fill="#EF4444"/>
+            </svg>
+            <div style="font-size: 0.625rem; color: rgba(250,250,249,0.35); margin-top: 4px;">72pt — iOS standard</div>
+          </div>
+        </div>
+        <div class="bnav" style="background: rgba(0,0,0,0.85); border-top: 1px solid rgba(255,255,255,0.1);">
+          <div class="bnav-item" style="color: rgba(250,250,249,0.5);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/></svg>
+            <span>Photo</span>
+          </div>
+          <div class="bnav-item active" style="color: #F5C518;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>Video</span>
+          </div>
+          <div class="bnav-item" style="color: rgba(250,250,249,0.5);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5"/></svg>
+            <span>Slo-Mo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tradeoffs">
+        <h4>iOS Camera Reference</h4>
+        <div class="note">72pt button — industry standard size</div>
+        <div class="note">White ring + gap + solid red fill</div>
+        <div class="note">No icon inside — color alone conveys state</div>
+        <div class="note">Camera viewfinder always active behind button</div>
+        <div class="divider"></div>
+        <h4>Our Differences</h4>
+        <div class="pro">33% larger button (96dp) — easier to hit under stress</div>
+        <div class="pro">Eye icon adds brand identity without losing function</div>
+        <div class="pro">Recording state uses large stop square (same as iOS)</div>
+        <div class="con">Our button has more detail (eye) where iOS is just color</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Summary -->
+  <div class="universal-callout">
+    <p style="margin-bottom: 12px;">
+      <strong>Decision: Eye inside circle at 96dp.</strong> Follows the universal circle convention (every camera app above). 33% larger than iOS standard for stress usability. Eye icon provides brand identity inside a proven shape.
+    </p>
+    <p>
+      <strong>Eye IS the button</strong> remains an aspiration for Beta/MVP — requires more design iteration to get the shape right as a tap target.
+    </p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,238 @@
+name: Snyk Security Scan
+
+# TIER 1: PR Blocking - all vulnerabilities block merges
+# Zero tolerance policy: AI can fix issues quickly, no reason to let anything through
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+  workflow_dispatch:
+    # Manual trigger for ad-hoc scans
+  schedule:
+    # Run daily at 3 AM UTC to catch newly disclosed vulnerabilities
+    - cron: '0 3 * * *'
+
+# Prevent concurrent runs on the same branch
+concurrency:
+  group: snyk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  snyk-npm:
+    name: Snyk npm (backend)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'witness-validation/backend/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: witness-validation/backend
+        run: npm ci
+
+      - name: Run Snyk test (npm)
+        uses: snyk/actions/node@master
+        continue-on-error: true  # Don't fail yet - we upload results first
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: >
+            --file=witness-validation/backend/package.json
+            --severity-threshold=low
+            --sarif-file-output=snyk-npm.sarif
+
+      - name: Upload npm SARIF to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: snyk-npm.sarif
+          category: snyk-npm
+
+      - name: Run Snyk test (strict - fail on any vulnerability)
+        uses: snyk/actions/node@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          # Zero tolerance: fail on ANY vulnerability (low and above)
+          args: >
+            --file=witness-validation/backend/package.json
+            --severity-threshold=low
+
+      - name: Generate detailed report (on failure)
+        if: failure()
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          echo "## Snyk npm Vulnerability Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Vulnerabilities were found in npm dependencies (zero tolerance policy)." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Remediation" >> $GITHUB_STEP_SUMMARY
+          echo "Run \`snyk wizard\` locally to generate upgrade recommendations:" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`bash" >> $GITHUB_STEP_SUMMARY
+          echo "cd witness-validation/backend" >> $GITHUB_STEP_SUMMARY
+          echo "npx snyk wizard" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+  snyk-gradle:
+    name: Snyk Gradle (Android)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Generate Gradle dependency lock file
+        working-directory: witness-validation
+        run: |
+          # Resolve dependencies to ensure Snyk can analyze them
+          ./gradlew dependencies --configuration releaseRuntimeClasspath || true
+
+      - name: Run Snyk test (Gradle)
+        uses: snyk/actions/gradle@master
+        continue-on-error: true  # Don't fail yet - we upload results first
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: >
+            --file=witness-validation/build.gradle.kts
+            --severity-threshold=low
+            --sarif-file-output=snyk-gradle.sarif
+            --all-sub-projects
+
+      - name: Upload Gradle SARIF to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: snyk-gradle.sarif
+          category: snyk-gradle
+
+      - name: Run Snyk test (strict - fail on any vulnerability)
+        uses: snyk/actions/gradle@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          # Zero tolerance: fail on ANY vulnerability (low and above)
+          args: >
+            --file=witness-validation/build.gradle.kts
+            --severity-threshold=low
+            --all-sub-projects
+
+      - name: Generate detailed report (on failure)
+        if: failure()
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          echo "## Snyk Gradle Vulnerability Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Vulnerabilities were found in Gradle dependencies (zero tolerance policy)." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Remediation" >> $GITHUB_STEP_SUMMARY
+          echo "Review the dependency versions in \`witness-validation/app/build.gradle.kts\`" >> $GITHUB_STEP_SUMMARY
+          echo "and update to patched versions." >> $GITHUB_STEP_SUMMARY
+
+  snyk-code:
+    name: Snyk Code (SAST)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Snyk Code test
+        uses: snyk/actions/node@master
+        continue-on-error: true  # Don't fail yet - we upload results first
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: code test
+          args: >
+            --sarif-file-output=snyk-code.sarif
+            witness-validation/
+
+      - name: Upload Code SARIF to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: snyk-code.sarif
+          category: snyk-code
+
+      - name: Run Snyk Code test (strict - fail on any finding)
+        uses: snyk/actions/node@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          # Zero tolerance: fail on ANY code vulnerability
+          command: code test
+          args: witness-validation/
+
+  snyk-monitor:
+    name: Snyk Monitor (continuous)
+    runs-on: ubuntu-latest
+    # Only run on main branch pushes (not PRs) to avoid duplicate monitoring
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [snyk-npm, snyk-gradle]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'witness-validation/backend/package-lock.json'
+
+      - name: Install npm dependencies
+        working-directory: witness-validation/backend
+        run: npm ci
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Monitor npm project
+        uses: snyk/actions/node@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: monitor
+          args: >
+            --file=witness-validation/backend/package.json
+            --project-name=witness-backend
+
+      - name: Monitor Gradle project
+        uses: snyk/actions/gradle@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: monitor
+          args: >
+            --file=witness-validation/build.gradle.kts
+            --project-name=witness-android
+            --all-sub-projects

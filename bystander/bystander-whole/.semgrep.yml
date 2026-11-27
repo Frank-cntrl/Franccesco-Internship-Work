@@ -1,0 +1,486 @@
+# Semgrep Configuration for Witness Project
+# Static Application Security Testing (SAST) rules
+#
+# This configuration combines Semgrep registry rulesets with custom rules
+# specifically tailored for the Witness codebase.
+#
+# Usage:
+#   semgrep --config .semgrep.yml witness-validation/
+#
+# Or with all recommended rulesets:
+#   semgrep --config auto --config .semgrep.yml witness-validation/
+
+rules:
+  # ============================================
+  # OWASP Top 10 Coverage
+  # ============================================
+
+  # A01:2021 - Broken Access Control
+  - id: missing-auth-check
+    languages: [typescript]
+    message: "Route handler may be missing authentication check. Ensure authMiddleware is applied to protected routes."
+    severity: WARNING
+    patterns:
+      - pattern: |
+          app.$METHOD($PATH, async (c) => { ... })
+      - pattern-not: |
+          app.$METHOD($PATH, authMiddleware, async (c) => { ... })
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(post|put|delete|patch)$
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: ^'/videos|^'/emergency|^'/auth/logout|^'/auth/change-password|^'/auth/account
+    paths:
+      include:
+        - "*/src/index.ts"
+        - "*/src/routes/*.ts"
+
+  # A02:2021 - Cryptographic Failures
+  - id: weak-crypto-algorithm
+    languages: [typescript, javascript]
+    message: "Avoid weak cryptographic algorithms. Use AES-256-GCM, SHA-256+, or Ed25519."
+    severity: ERROR
+    pattern-either:
+      - pattern: crypto.createCipher("des", ...)
+      - pattern: crypto.createCipher("des-ede", ...)
+      - pattern: crypto.createCipher("rc4", ...)
+      - pattern: crypto.createCipher("aes-128-ecb", ...)
+      - pattern: crypto.createHash("md5")
+      - pattern: crypto.createHash("sha1")
+      - pattern: |
+          "md5"
+      - pattern: |
+          "sha1"
+
+  - id: weak-crypto-kotlin
+    languages: [kotlin, java]
+    message: "Avoid weak cryptographic algorithms. Use AES/GCM/NoPadding, SHA-256+, or Ed25519."
+    severity: ERROR
+    pattern-either:
+      - pattern: Cipher.getInstance("DES")
+      - pattern: Cipher.getInstance("DES/...")
+      - pattern: Cipher.getInstance("AES/ECB/...")
+      - pattern: Cipher.getInstance("RC4")
+      - pattern: MessageDigest.getInstance("MD5")
+      - pattern: MessageDigest.getInstance("SHA-1")
+      - pattern: MessageDigest.getInstance("SHA1")
+
+  - id: hardcoded-crypto-key
+    languages: [typescript, javascript, kotlin, java]
+    message: "Hardcoded cryptographic key detected. Keys should be generated securely at runtime or retrieved from secure storage."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $KEY = "AAAAAAAAAAAAAAAA..."
+          - pattern: |
+              $KEY = ByteArray($SIZE).also { ... }
+          - pattern: |
+              secretKey = "..."
+          - pattern: |
+              apiKey = "..."
+          - pattern: |
+              encryptionKey = "..."
+      - pattern-not: |
+          $KEY = ByteArray($SIZE).also { secureRandom.nextBytes(it) }
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/__tests__/**"
+        - "**/node_modules/**"
+
+  # A03:2021 - Injection
+  - id: sql-injection-ts
+    languages: [typescript, javascript]
+    message: "Potential SQL injection. Use parameterized queries with .bind() instead of string concatenation."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $DB.prepare(`... ${$VAR} ...`)
+          - pattern: |
+              $DB.prepare("..." + $VAR + "...")
+          - pattern: |
+              $DB.exec(`... ${$VAR} ...`)
+      - pattern-not: |
+          $DB.prepare($QUERY).bind(...)
+
+  - id: sql-injection-kotlin
+    languages: [kotlin, java]
+    message: "Potential SQL injection. Use parameterized queries with Room @Query parameters or rawQuery with selectionArgs."
+    severity: ERROR
+    pattern-either:
+      - pattern: |
+          db.execSQL("..." + $VAR + "...")
+      - pattern: |
+          db.rawQuery("..." + $VAR + "...", null)
+      - pattern: |
+          "SELECT ... WHERE ... = '$VAR'"
+      - pattern: |
+          "DELETE FROM ... WHERE ... = '$VAR'"
+
+  - id: command-injection
+    languages: [typescript, javascript]
+    message: "Potential command injection. Avoid passing user input to shell commands."
+    severity: ERROR
+    pattern-either:
+      - pattern: child_process.exec($CMD, ...)
+      - pattern: child_process.execSync($CMD, ...)
+      - pattern: require("child_process").exec(...)
+      - pattern: import("child_process").then(cp => cp.exec(...))
+
+  - id: path-traversal
+    languages: [typescript, javascript]
+    message: "Potential path traversal vulnerability. Validate and sanitize file paths."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: fs.readFileSync($PATH, ...)
+          - pattern: fs.readFile($PATH, ...)
+          - pattern: fs.writeFileSync($PATH, ...)
+          - pattern: fs.writeFile($PATH, ...)
+      - pattern-not-inside: |
+          if (path.normalize($PATH).startsWith(...)) { ... }
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: .*req\.(params|query|body).*
+
+  # A04:2021 - Insecure Design
+  - id: missing-rate-limit
+    languages: [typescript]
+    message: "Authentication endpoint may be missing rate limiting. Apply rateLimitLogin() or rateLimitSignup() middleware."
+    severity: WARNING
+    patterns:
+      - pattern: |
+          auth.post('/login', async (c) => { ... })
+      - pattern-not: |
+          auth.post('/login', rateLimitLogin(), async (c) => { ... })
+
+  # A05:2021 - Security Misconfiguration
+  - id: cors-allow-all
+    languages: [typescript, javascript]
+    message: "CORS allows all origins. This may expose the API to cross-origin attacks in production."
+    severity: WARNING
+    pattern-either:
+      - pattern: |
+          cors({ origin: '*' })
+      - pattern: |
+          cors({ origin: true })
+      - pattern: |
+          res.setHeader('Access-Control-Allow-Origin', '*')
+
+  - id: debug-enabled-production
+    languages: [typescript, javascript, kotlin, java]
+    message: "Debug/verbose logging may expose sensitive information in production."
+    severity: WARNING
+    pattern-either:
+      - pattern: console.log($SENSITIVE, ...)
+      - pattern: Log.d($TAG, $SENSITIVE, ...)
+      - pattern: Log.v($TAG, $SENSITIVE, ...)
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/__tests__/**"
+
+  # A06:2021 - Vulnerable Components (handled by npm audit in CI)
+
+  # A07:2021 - Identification and Authentication Failures
+  - id: password-in-logs
+    languages: [typescript, javascript, kotlin, java]
+    message: "Never log passwords or authentication tokens."
+    severity: ERROR
+    pattern-either:
+      - pattern: console.log(..., $PASSWORD, ...)
+      - pattern: console.log(..., password, ...)
+      - pattern: console.log(..., "password", ...)
+      - pattern: Log.$METHOD($TAG, ..., password, ...)
+      - pattern: Log.$METHOD($TAG, ..., $PASSWORD, ...)
+    metavariable-regex:
+      metavariable: $PASSWORD
+      regex: .*(password|token|secret|key|credential).*
+
+  - id: weak-password-requirements
+    languages: [typescript, javascript]
+    message: "Password validation appears to use weak requirements. Enforce minimum length and complexity."
+    severity: WARNING
+    patterns:
+      - pattern: |
+          password.length < $MIN
+      - metavariable-comparison:
+          metavariable: $MIN
+          comparison: $MIN < 8
+
+  # A08:2021 - Software and Data Integrity Failures
+  - id: missing-signature-verification
+    languages: [typescript]
+    message: "Chunk upload may be missing signature verification. Verify Ed25519 signature before accepting data."
+    severity: ERROR
+    patterns:
+      - pattern: |
+          c.env.CHUNKS_BUCKET.put($KEY, $DATA, ...)
+      - pattern-not-inside: |
+          if (!signatureValid) { ... }
+          ...
+          c.env.CHUNKS_BUCKET.put($KEY, $DATA, ...)
+
+  # A09:2021 - Security Logging and Monitoring Failures
+  - id: missing-auth-failure-logging
+    languages: [typescript, javascript]
+    message: "Authentication failure may not be logged for security monitoring."
+    severity: INFO
+    patterns:
+      - pattern: |
+          return c.json({ error: 'Invalid credentials' }, 401)
+      - pattern-not-inside: |
+          recordFailedLogin(...)
+          ...
+          return c.json({ error: 'Invalid credentials' }, 401)
+
+  # A10:2021 - Server-Side Request Forgery (SSRF)
+  - id: ssrf-vulnerability
+    languages: [typescript, javascript]
+    message: "Potential SSRF vulnerability. Validate and sanitize URLs before making requests."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: fetch($URL, ...)
+          - pattern: axios.get($URL, ...)
+          - pattern: axios.post($URL, ...)
+      - metavariable-regex:
+          metavariable: $URL
+          regex: .*req\.(params|query|body).*
+
+  # ============================================
+  # Android/Kotlin Specific Security Rules
+  # ============================================
+
+  - id: insecure-random-android
+    languages: [kotlin, java]
+    message: "Use SecureRandom instead of Random for cryptographic purposes."
+    severity: ERROR
+    pattern-either:
+      - pattern: java.util.Random()
+      - pattern: kotlin.random.Random
+    paths:
+      include:
+        - "**/crypto/**"
+        - "**/auth/**"
+        - "**/security/**"
+
+  - id: android-exported-component
+    languages: [xml]
+    message: "Exported component without permission may be accessible by other apps."
+    severity: WARNING
+    patterns:
+      - pattern: |
+          <$COMPONENT android:exported="true" ... />
+      - pattern-not: |
+          <$COMPONENT android:exported="true" android:permission="..." ... />
+    metavariable-regex:
+      metavariable: $COMPONENT
+      regex: (activity|service|receiver|provider)
+
+  - id: cleartext-traffic-android
+    languages: [xml]
+    message: "Cleartext HTTP traffic is allowed. Use HTTPS only in production."
+    severity: WARNING
+    pattern: |
+      <application ... android:usesCleartextTraffic="true" ... />
+
+  - id: android-webview-js-enabled
+    languages: [kotlin, java]
+    message: "WebView with JavaScript enabled may be vulnerable to XSS if loading untrusted content."
+    severity: WARNING
+    pattern: |
+      $WEBVIEW.settings.javaScriptEnabled = true
+
+  - id: android-backup-enabled
+    languages: [xml]
+    message: "App backup is enabled. Ensure sensitive data is excluded from backup."
+    severity: INFO
+    pattern: |
+      <application ... android:allowBackup="true" ... />
+
+  - id: insecure-key-storage-android
+    languages: [kotlin, java]
+    message: "Keys stored in SharedPreferences are not secure. Use Android Keystore."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $PREFS.edit().putString(..., $KEY, ...)
+          - pattern: |
+              $PREFS.getString(..., $KEY)
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: .*(key|secret|password|token).*
+    paths:
+      exclude:
+        - "**/test/**"
+
+  # ============================================
+  # TypeScript/Node Specific Security Rules
+  # ============================================
+
+  - id: eval-usage
+    languages: [typescript, javascript]
+    message: "Avoid eval() and similar functions that execute arbitrary code."
+    severity: ERROR
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: setTimeout($CODE, ...)
+      - pattern: setInterval($CODE, ...)
+    metavariable-regex:
+      metavariable: $CODE
+      regex: .*\$.*
+
+  - id: prototype-pollution
+    languages: [typescript, javascript]
+    message: "Potential prototype pollution vulnerability. Validate object keys before assignment."
+    severity: ERROR
+    pattern-either:
+      - pattern: |
+          $OBJ[$KEY] = $VALUE
+      - pattern: |
+          Object.assign($TARGET, $SOURCE)
+    metavariable-regex:
+      metavariable: $KEY
+      regex: .*req\.(params|query|body).*
+
+  - id: jwt-none-algorithm
+    languages: [typescript, javascript]
+    message: "JWT with 'none' algorithm is insecure. Always specify a secure algorithm."
+    severity: ERROR
+    pattern-either:
+      - pattern: |
+          jwt.sign(..., { algorithm: 'none' })
+      - pattern: |
+          jwt.verify(..., { algorithms: ['none', ...] })
+
+  - id: timing-attack-comparison
+    languages: [typescript, javascript]
+    message: "Use constant-time comparison for sensitive values to prevent timing attacks."
+    severity: WARNING
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $TOKEN === $INPUT
+          - pattern: |
+              $TOKEN == $INPUT
+          - pattern: |
+              $SECRET === $INPUT
+      - metavariable-regex:
+          metavariable: $TOKEN
+          regex: .*(token|secret|key|password|hash).*
+
+  # ============================================
+  # Hardcoded Secrets Detection
+  # ============================================
+
+  - id: hardcoded-jwt-secret
+    languages: [typescript, javascript]
+    message: "Hardcoded JWT secret detected. Use environment variables."
+    severity: ERROR
+    pattern-either:
+      - pattern: |
+          jwt.sign(..., "...", ...)
+      - pattern: |
+          jwt.verify(..., "...", ...)
+      - pattern: |
+          JWT_SECRET = "..."
+      - pattern: |
+          jwtSecret = "..."
+
+  - id: hardcoded-api-key
+    languages: [typescript, javascript, kotlin, java]
+    message: "Potential hardcoded API key or secret. Use environment variables or secure storage."
+    severity: ERROR
+    pattern-regex: |
+      (api[_-]?key|api[_-]?secret|auth[_-]?token|access[_-]?token|bearer)\s*[:=]\s*["'][a-zA-Z0-9_\-]{16,}["']
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/__tests__/**"
+        - "**/node_modules/**"
+
+  - id: hardcoded-password
+    languages: [typescript, javascript, kotlin, java]
+    message: "Hardcoded password detected. Use environment variables or secure storage."
+    severity: ERROR
+    pattern-regex: |
+      (password|passwd|pwd)\s*[:=]\s*["'][^"']{4,}["']
+    paths:
+      exclude:
+        - "**/test/**"
+        - "**/__tests__/**"
+        - "**/node_modules/**"
+
+  # ============================================
+  # XSS Prevention
+  # ============================================
+
+  - id: xss-innerHTML
+    languages: [typescript, javascript]
+    message: "Setting innerHTML with user input may lead to XSS. Use textContent or sanitize input."
+    severity: ERROR
+    patterns:
+      - pattern: |
+          $ELEMENT.innerHTML = $INPUT
+      - metavariable-regex:
+          metavariable: $INPUT
+          regex: .*req\.(params|query|body).*
+
+  - id: xss-document-write
+    languages: [typescript, javascript]
+    message: "document.write() with user input may lead to XSS."
+    severity: ERROR
+    pattern: document.write(...)
+
+  # ============================================
+  # Witness-Specific Security Rules
+  # ============================================
+
+  - id: witness-unencrypted-video-storage
+    languages: [kotlin, java]
+    message: "Video data should be encrypted before storage. Use ChunkEncryptor."
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: |
+              FileOutputStream($PATH).write($DATA)
+          - pattern: |
+              File($PATH).writeBytes($DATA)
+      - pattern-not-inside: |
+          ChunkEncryptor.encrypt(...)
+    paths:
+      include:
+        - "**/recording/**"
+        - "**/camera/**"
+        - "**/upload/**"
+
+  - id: witness-key-not-cleared
+    languages: [kotlin]
+    message: "Cryptographic keys should be cleared from memory after use. Call clearKeys() or fill with zeros."
+    severity: WARNING
+    patterns:
+      - pattern: |
+          val $KEY = $MANAGER.generateVideoKey()
+          ...
+      - pattern-not: |
+          val $KEY = $MANAGER.generateVideoKey()
+          ...
+          $MANAGER.clearKeys()
+
+  - id: witness-missing-signature
+    languages: [kotlin]
+    message: "Chunks should be signed before upload for provenance. Use KeyManager.sign()."
+    severity: ERROR
+    patterns:
+      - pattern: |
+          $UPLOADER.uploadChunk($CHUNK, ...)
+      - pattern-not-inside: |
+          val $SIG = $MANAGER.sign(...)
+          ...
+          $UPLOADER.uploadChunk($CHUNK, ...)

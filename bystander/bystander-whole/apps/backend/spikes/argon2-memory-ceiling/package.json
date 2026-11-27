@@ -1,0 +1,22 @@
+{
+  "name": "argon2-memory-ceiling-spike",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Spike: determine practical Argon2id memory ceiling on Cloudflare Workers",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy",
+    "test:local": "wrangler dev --local --port 8790",
+    "cleanup": "wrangler delete"
+  },
+  "dependencies": {
+    "argon2-wasm-edge": "^1.0.23"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240117.0",
+    "wrangler": "^4.61.1",
+    "typescript": "^5.3.3"
+  }
+}

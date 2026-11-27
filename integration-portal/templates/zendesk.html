@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Connect Zendesk — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Zendesk</h2>
+
+  <p>Create a Zendesk ticket for each Jotto survey response.</p>
+
+  {% if integration and integration.config.access_token %}
+  <p><span class="status-badge connected">Connected to {{ integration.config.subdomain or 'Zendesk' }}.zendesk.com</span></p>
+  <p>New survey responses will create Zendesk tickets automatically.</p>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/zendesk/start" class="btn">Reconnect Zendesk</a>
+    <form method="POST" action="/integrations/zendesk/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Zendesk account to automatically create tickets from survey responses.</p>
+  <a href="/oauth/zendesk/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Connect Zendesk</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

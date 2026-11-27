@@ -1,0 +1,301 @@
+name: Nightly Security Scan
+
+# TIER 2: Deep security analysis - runs nightly, not on every PR
+# These tools are thorough but slow. Results create GitHub issues.
+
+on:
+  schedule:
+    # Run every night at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    # Allow manual trigger for on-demand scans
+
+concurrency:
+  group: nightly-security
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
+  issues: write
+
+jobs:
+  # ============================================================
+  # SpotBugs + FindSecBugs (Kotlin/Java bytecode analysis)
+  # ============================================================
+  spotbugs:
+    runs-on: ubuntu-latest
+    name: SpotBugs Security Analysis
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Grant execute permission for gradlew
+        working-directory: witness-validation
+        run: chmod +x gradlew
+
+      - name: Build debug classes (required for SpotBugs)
+        working-directory: witness-validation
+        run: ./gradlew compileDebugKotlin compileDebugJavaWithJavac --no-daemon
+
+      - name: Run SpotBugs with FindSecBugs
+        working-directory: witness-validation
+        run: ./gradlew spotbugsDebug --no-daemon
+        continue-on-error: true
+
+      - name: Generate SpotBugs summary
+        if: always()
+        run: |
+          echo "## SpotBugs Security Analysis (Nightly)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          SPOTBUGS_XML="witness-validation/app/build/reports/spotbugs/spotbugsDebug.xml"
+          if [ -f "$SPOTBUGS_XML" ]; then
+            TOTAL=$(grep -c '<BugInstance' "$SPOTBUGS_XML" 2>/dev/null || echo "0")
+            SECURITY=$(grep -c 'category="SECURITY"' "$SPOTBUGS_XML" 2>/dev/null || echo "0")
+
+            echo "| Category | Count |" >> $GITHUB_STEP_SUMMARY
+            echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Security | $SECURITY |" >> $GITHUB_STEP_SUMMARY
+            echo "| **Total** | **$TOTAL** |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload SpotBugs reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotbugs-nightly
+          path: |
+            witness-validation/app/build/reports/spotbugs/*.html
+            witness-validation/app/build/reports/spotbugs/*.xml
+          retention-days: 30
+
+  # ============================================================
+  # Semgrep SAST
+  # ============================================================
+  semgrep:
+    runs-on: ubuntu-latest
+    name: Semgrep SAST
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Semgrep
+        run: pip install semgrep
+
+      - name: Run Semgrep comprehensive scan
+        run: |
+          semgrep scan \
+            --config auto \
+            --config p/owasp-top-ten \
+            --config p/security-audit \
+            --config p/secrets \
+            --config .semgrep.yml \
+            --sarif \
+            --output semgrep-results.sarif \
+            witness-validation/ \
+          || true
+
+      - name: Upload SARIF to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: semgrep-results.sarif
+          category: semgrep-nightly
+
+      - name: Generate summary
+        if: always()
+        run: |
+          echo "## Semgrep SAST (Nightly)" >> $GITHUB_STEP_SUMMARY
+          echo "Results uploaded to GitHub Security tab." >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload Semgrep reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-nightly
+          path: semgrep-results.sarif
+          retention-days: 30
+
+  # ============================================================
+  # CodeQL Semantic Analysis
+  # ============================================================
+  codeql-kotlin:
+    runs-on: ubuntu-latest
+    name: CodeQL Kotlin Analysis
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          queries: security-extended
+
+      - name: Build Android app
+        working-directory: witness-validation
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:compileDebugKotlin --no-daemon --no-build-cache
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java-kotlin/nightly"
+
+  codeql-typescript:
+    runs-on: ubuntu-latest
+    name: CodeQL TypeScript Analysis
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'witness-validation/backend/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: witness-validation/backend
+        run: npm ci
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:javascript-typescript/nightly"
+
+  # ============================================================
+  # Snyk Dependency Scanning
+  # ============================================================
+  snyk:
+    runs-on: ubuntu-latest
+    name: Snyk Vulnerability Scan
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'witness-validation/backend/package-lock.json'
+
+      - name: Install npm dependencies
+        working-directory: witness-validation/backend
+        run: npm ci
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Run Snyk npm scan
+        uses: snyk/actions/node@master
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: >
+            --file=witness-validation/backend/package.json
+            --sarif-file-output=snyk-npm.sarif
+
+      - name: Run Snyk Gradle scan
+        uses: snyk/actions/gradle@master
+        continue-on-error: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: >
+            --file=witness-validation/build.gradle.kts
+            --sarif-file-output=snyk-gradle.sarif
+            --all-sub-projects
+
+      - name: Upload npm SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: snyk-npm.sarif
+          category: snyk-npm-nightly
+        continue-on-error: true
+
+      - name: Upload Gradle SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: snyk-gradle.sarif
+          category: snyk-gradle-nightly
+        continue-on-error: true
+
+      - name: Generate summary
+        if: always()
+        run: |
+          echo "## Snyk Dependency Scan (Nightly)" >> $GITHUB_STEP_SUMMARY
+          echo "Results uploaded to GitHub Security tab." >> $GITHUB_STEP_SUMMARY
+
+  # ============================================================
+  # Summary Job
+  # ============================================================
+  summary:
+    runs-on: ubuntu-latest
+    name: Nightly Security Summary
+    needs: [spotbugs, semgrep, codeql-kotlin, codeql-typescript, snyk]
+    if: always()
+
+    steps:
+      - name: Generate nightly summary
+        run: |
+          echo "## Nightly Security Scan Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Tool | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| SpotBugs | ${{ needs.spotbugs.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Semgrep | ${{ needs.semgrep.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| CodeQL Kotlin | ${{ needs.codeql-kotlin.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| CodeQL TypeScript | ${{ needs.codeql-typescript.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Snyk | ${{ needs.snyk.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "View detailed findings in the [Security tab](../../security/code-scanning)" >> $GITHUB_STEP_SUMMARY

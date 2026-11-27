@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witness Architecture Consolidation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --border: #e0e0e0;
+    --text: #1a1a1a;
+    --muted: #666;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h2 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 2.5rem 0 0.75rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--border);
+  }
+
+  h2:first-of-type { border-top: none; padding-top: 0; }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 1.25rem 0 0.5rem;
+  }
+
+  p { margin-bottom: 0.75rem; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+  }
+
+  .card-accent { border-left: 4px solid var(--accent); }
+  .card-green { border-left: 4px solid var(--green); background: var(--green-light); }
+  .card-amber { border-left: 4px solid var(--amber); background: var(--amber-light); }
+  .card-red { border-left: 4px solid var(--red); background: var(--red-light); }
+  .card-purple { border-left: 4px solid var(--purple); background: var(--purple-light); }
+
+  .label {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    margin-bottom: 0.5rem;
+  }
+
+  .label-root { background: var(--accent); color: white; }
+  .label-depends { background: var(--purple); color: white; }
+  .label-context { background: #6b7280; color: white; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th {
+    font-weight: 600;
+    background: var(--bg);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+
+  .option {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0;
+  }
+
+  .option-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .option-body {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .pro { color: var(--green); }
+  .con { color: var(--red); }
+  .neutral { color: var(--amber); }
+
+  .pro::before { content: "+ "; font-weight: 700; }
+  .con::before { content: "- "; font-weight: 700; }
+  .neutral::before { content: "~ "; font-weight: 700; }
+
+  .tradeoff-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  .tradeoff-list li { padding: 0.2rem 0; }
+
+  .mermaid {
+    margin: 1rem 0;
+    text-align: center;
+  }
+
+  .current-state {
+    background: var(--red-light);
+    border: 1px solid #fca5a5;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    margin: 0.75rem 0;
+  }
+
+  .current-state strong { color: var(--red); }
+
+  .section-intro {
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .decision-status {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+
+  .status-open { background: var(--amber-light); color: var(--amber); border: 1px solid var(--amber); }
+  .status-leaning { background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent); }
+  .status-decided { background: var(--green-light); color: var(--green); border: 1px solid var(--green); }
+
+  .key-insight {
+    background: var(--accent-light);
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    margin: 0.75rem 0;
+  }
+
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .toc-title {
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    columns: 2;
+    column-gap: 2rem;
+  }
+
+  .toc-list li {
+    padding: 0.2rem 0;
+    font-size: 0.9rem;
+  }
+
+  .toc-list a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .toc-list a:hover { text-decoration: underline; }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    margin-left: 0.25rem;
+    vertical-align: middle;
+  }
+
+  .tag-root { background: var(--accent-light); color: var(--accent); }
+  .tag-dep { background: var(--purple-light); color: var(--purple); }
+</style>
+</head>
+<body>
+
+<h1>Witness Architecture Consolidation</h1>
+<p class="subtitle">
+  Keys + Provenance: Unified Decision Framework<br>
+  Status: In Discussion &middot; Last updated: 2026-02-07
+</p>
+
+<!-- ============================================================ -->
+<!-- CONTEXT -->
+<!-- ============================================================ -->
+
+<h2>Context</h2>
+
+<p>Witness helps civilians record and preserve evidence of police encounters. The cryptographic architecture must handle:</p>
+
+<div class="card">
+  <table>
+    <tr><th>Requirement</th><th>Why</th></tr>
+    <tr><td>Device loss is a core use case</td><td>Phones get seized at protests, confiscated during stops</td></tr>
+    <tr><td>No brute-forceable material on server</td><td>Nation-state adversaries can subpoena server data</td></tr>
+    <tr><td>No written-down recovery codes</td><td>Homes get searched &mdash; physical backup is a liability</td></tr>
+    <tr><td>Evidence must be verifiable</td><td>Power lies. Footage needs provenance.</td></tr>
+    <tr><td>Users have weak passwords</td><td>Password-derived encryption is a vulnerability</td></tr>
+    <tr><td>Apps only (iOS + Android) for beta</td><td>Web viewer is prototype only; both sides have hardware Keystores</td></tr>
+  </table>
+</div>
+
+<div class="current-state">
+  <strong>Current problem:</strong> The codebase has 12 key types, two parallel sharing systems (legacy AES + X25519),
+  and the security docs describe a different architecture than what's implemented. Key recovery decisions were made
+  prematurely without stress-testing trade-offs. This document consolidates all open decisions into one thread.
+</div>
+
+<!-- ============================================================ -->
+<!-- DECISION MAP -->
+<!-- ============================================================ -->
+
+<h2>Decision Dependency Map</h2>
+
+<p class="section-intro">Decisions are interconnected. This map shows which decisions must be made first.</p>
+
+<div class="mermaid">
+flowchart TD
+    D1["<b>D1:</b> Evidence Standard"]:::root
+    D2["<b>D2:</b> Signing Approach"]
+    D3["<b>D3:</b> Signing Key Survives<br>Device Loss?"]
+    D4["<b>D4:</b> Timestamp Trust"]
+    D5["<b>D5:</b> Password Role"]:::root
+    D6["<b>D6:</b> What Gets Backed Up"]
+    D7["<b>D7:</b> What Survives<br>Device Loss"]
+    D8["<b>D8:</b> Contact Sharing Model"]:::root
+    D9["<b>D9:</b> Multi-Device Sync"]
+    D10["<b>D10:</b> Social Recovery<br>Mechanism"]
+    D11["<b>D11:</b> Revocation Model"]
+    D12["<b>D12:</b> Server Brute-Force<br>Surface"]
+
+    D13["<b>D13:</b> What Gets Signed"]
+    D14["<b>D14:</b> Who Verifies"]
+
+    D1 --> D2
+    D1 --> D4
+    D1 --> D13
+    D1 --> D14
+    D2 --> D3
+    D3 --> D6
+    D5 --> D6
+    D5 --> D12
+    D6 --> D7
+    D6 --> D9
+    D8 --> D10
+    D8 --> D11
+    D8 --> D12
+    D7 --> D10
+    D13 --> D14
+    D14 --> D2
+
+    classDef root fill:#2563eb,color:#fff,stroke:#1d4ed8
+    classDef default fill:#fff,color:#1a1a1a,stroke:#d1d5db
+</div>
+
+<div class="toc">
+  <div class="toc-title">All Decisions</div>
+  <ul class="toc-list">
+    <li><a href="#d1">D1: Evidence Standard</a> <span class="tag tag-root">ROOT</span></li>
+    <li><a href="#d2">D2: Signing Approach</a></li>
+    <li><a href="#d3">D3: Signing Key Survival</a></li>
+    <li><a href="#d4">D4: Timestamp Trust</a></li>
+    <li><a href="#d5">D5: Password Role</a> <span class="tag tag-root">ROOT</span></li>
+    <li><a href="#d6">D6: What Gets Backed Up</a></li>
+    <li><a href="#d7">D7: Device Loss Survival</a></li>
+    <li><a href="#d8">D8: Contact Sharing Model</a> <span class="tag tag-root">ROOT</span></li>
+    <li><a href="#d9">D9: Multi-Device Sync</a></li>
+    <li><a href="#d10">D10: Social Recovery</a></li>
+    <li><a href="#d11">D11: Revocation</a></li>
+    <li><a href="#d12">D12: Server Brute-Force Surface</a></li>
+    <li><a href="#d13">D13: What Gets Signed</a></li>
+    <li><a href="#d14">D14: Who Verifies</a></li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- D1 -->
+<!-- ============================================================ -->
+
+<h2 id="d1">D1: Evidence Standard <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-root">Root Decision</span></p>
+
+<p class="section-intro">What does "evidence holds up" mean for Witness? This determines the entire signing and timestamping architecture.</p>
+
+<div class="option">
+  <div class="option-title">Option A: Personal Record</div>
+  <div class="option-body">User has their video. It exists. No cryptographic proof beyond "I recorded this."</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Simplest. No signing infrastructure needed.</li>
+    <li class="con">No tamper detection. Video could be edited and no one would know.</li>
+    <li class="con">Doesn't serve Witness's mission &mdash; evidence matters because power lies.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Journalist / Social Media Verifiable</div>
+  <div class="option-body">A reporter or organization can verify "these videos came from the same source" and "they haven't been tampered with." Self-generated Ed25519 keys are sufficient.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Proves consistency (same key = same source) and integrity (hash verification).</li>
+    <li class="pro">No external dependencies (CA, TSA). Fully self-contained.</li>
+    <li class="con">Does NOT prove identity. A judge will ask: "Who says this key belongs to this person?"</li>
+    <li class="con">Self-reported timestamps. No independent time proof.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Court Admissible</div>
+  <div class="option-body">A lawyer can present the video with cryptographic proof of who recorded it, when, and that it's unmodified. Requires X.509 certificates, a Certificate Authority, and trusted timestamps (RFC 3161 or blockchain).</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Strongest evidence value. Identity + time + integrity all independently verifiable.</li>
+    <li class="con">Requires CA relationship (cost, infrastructure, identity verification).</li>
+    <li class="con">Certificate management adds complexity (expiry, renewal, revocation).</li>
+    <li class="con">May require real identity verification &mdash; tension with protecting anonymous recorders.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option D: Progressive (B now, design for C later)</div>
+  <div class="option-body">Ship with self-generated Ed25519 for tamper detection and source consistency. Make the signing layer pluggable so C2PA / X.509 can be layered on without changing the encryption architecture.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Ships fast with real tamper detection.</li>
+    <li class="pro">Doesn't over-invest in Ed25519 continuity if C2PA is the destination.</li>
+    <li class="pro">Encryption and signing architectures are decoupled.</li>
+    <li class="neutral">Requires designing the signing interface to be swappable.</li>
+  </ul>
+</div>
+
+<div class="key-insight">
+  <strong>Key question:</strong> C2PA is the emerging industry standard for media provenance. If Witness adopts C2PA later,
+  the signing key changes from self-generated Ed25519 to a CA-issued X.509 certificate. This means Ed25519 continuity
+  across device loss may not matter long-term &mdash; the certificate (not the key) establishes identity.
+</div>
+
+<!-- ============================================================ -->
+<!-- D2 -->
+<!-- ============================================================ -->
+
+<h2 id="d2">D2: Signing Approach <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D1</span></p>
+
+<p class="section-intro">How are videos cryptographically signed to prove integrity and origin?</p>
+
+<div class="option">
+  <div class="option-title">Option A: Ed25519 (current implementation)</div>
+  <div class="option-body">Self-generated keypair, device-bound. Signs SHA-256 hash of each encrypted chunk.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Already implemented. No external dependencies.</li>
+    <li class="pro">Proves consistency (same key across videos) and tamper detection.</li>
+    <li class="con">No trust anchor. Anyone can generate an Ed25519 key and claim to be anyone.</li>
+    <li class="con">Signs encrypted chunks &mdash; verification requires access to encrypted data.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: C2PA / X.509</div>
+  <div class="option-body">Certificate from a Certificate Authority. Part of the Coalition for Content Provenance and Authenticity standard.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Industry standard. Identity, time, and integrity all verifiable by third parties.</li>
+    <li class="pro">Certificates can be re-issued after device loss &mdash; key continuity is the CA's problem.</li>
+    <li class="con">Requires CA relationship, cost, identity verification infrastructure.</li>
+    <li class="con">May conflict with protecting anonymous recorders.</li>
+    <li class="con">Not ready for beta &mdash; significant infrastructure work.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Pluggable (Ed25519 now, C2PA-ready)</div>
+  <div class="option-body">Keep Ed25519 for beta. Design the signing layer as a swappable module so C2PA can replace it later without touching encryption architecture.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Ships now. Upgradeable later.</li>
+    <li class="pro">Signing and encryption are architecturally independent.</li>
+    <li class="neutral">Requires defining a clean signing interface (sign, verify, get-public-key).</li>
+  </ul>
+</div>
+
+<div class="current-state">
+  <strong>Current implementation:</strong> Ed25519 keypair generated per-user (UserKeyManager) and also per-session (KeyManager).
+  Two parallel signing systems exist. Per-session keypair appears to be legacy. ChunkEncryptor accepts an optional signFunction
+  to bridge between them.
+</div>
+
+<!-- ============================================================ -->
+<!-- D3 -->
+<!-- ============================================================ -->
+
+<h2 id="d3">D3: Signing Key Survival <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D2</span></p>
+
+<p class="section-intro">Must the signing key survive device loss, or can it be regenerated?</p>
+
+<div class="mermaid">
+flowchart LR
+    D2A["D2 = Ed25519<br>(long-term)"] --> YES["Must survive<br>Back up Ed25519 seed"]
+    D2B["D2 = C2PA<br>(target)"] --> NO["Can regenerate<br>CA re-issues cert"]
+    D2C["D2 = Pluggable"] --> MAYBE["Nice-to-have<br>Back up if cheap"]
+
+    YES:::green
+    NO:::amber
+    MAYBE:::blue
+
+    classDef green fill:#f0fdf4,stroke:#16a34a,color:#1a1a1a
+    classDef amber fill:#fffbeb,stroke:#d97706,color:#1a1a1a
+    classDef blue fill:#eff6ff,stroke:#2563eb,color:#1a1a1a
+</div>
+
+<table>
+  <tr><th>If D2 =</th><th>Signing key survival</th><th>Implication for backup</th></tr>
+  <tr><td>Ed25519 long-term</td><td>Must survive</td><td>Back up Ed25519 seed (32 bytes) alongside library key</td></tr>
+  <tr><td>C2PA target</td><td>Can regenerate</td><td>CA re-issues certificate. Old key irrelevant.</td></tr>
+  <tr><td>Pluggable</td><td>Nice-to-have</td><td>Back up if easy (32 extra bytes in Block Store), don't redesign around it</td></tr>
+</table>
+
+<div class="key-insight">
+  <strong>Trade-off of backing up Ed25519:</strong> If the seed is in Block Store / iCloud, it's exportable.
+  This weakens non-repudiation ("someone else could have had my key"). But non-repudiation from a self-generated
+  key is already weak &mdash; there's no CA asserting the binding between key and person.
+</div>
+
+<!-- ============================================================ -->
+<!-- D4 -->
+<!-- ============================================================ -->
+
+<h2 id="d4">D4: Timestamp Trust <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D1</span></p>
+
+<p class="section-intro">How do we prove <em>when</em> a video was recorded?</p>
+
+<div class="option">
+  <div class="option-title">Option A: Self-Reported (current)</div>
+  <div class="option-body">Device clock timestamp embedded in encrypted chunk provenance data.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">No network dependency. Works offline.</li>
+    <li class="con">User or adversary can modify device clock before recording.</li>
+    <li class="con">No independent verification of time.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Server-Attested</div>
+  <div class="option-body">Server records upload timestamp. Already happening &mdash; created_at on videos table.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Already implemented. Proves "uploaded at time T."</li>
+    <li class="con">Does NOT prove "recorded at time T" &mdash; upload could be delayed.</li>
+    <li class="con">Server is trusted for timing. Requires trusting us.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: RFC 3161 Timestamp Authority</div>
+  <div class="option-body">Independent third-party TSA signs the hash with a trusted timestamp.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Independently verifiable. "This hash existed at time T" proven by a third party.</li>
+    <li class="con">Requires network during or after recording (must contact TSA).</li>
+    <li class="con">TSA service dependency and potential cost.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option D: Blockchain Anchoring</div>
+  <div class="option-body">Publish merkle root of video hashes periodically to a public chain.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Immutable, decentralized, no single trust dependency.</li>
+    <li class="pro">Batch operation &mdash; no per-video network call.</li>
+    <li class="con">Only proves "before block N" &mdash; coarse granularity.</li>
+    <li class="con">Blockchain transaction costs. Infrastructure complexity.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option E: Progressive (A+B now, design for C/D later)</div>
+  <div class="option-body">Keep self-reported + server-attested. Structure hash format so RFC 3161 or blockchain anchoring can be added without changing the recording pipeline.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Ships now. Two timestamp sources already available.</li>
+    <li class="pro">Upgrade path clear and non-breaking.</li>
+    <li class="neutral">Requires stable hash format specification.</li>
+  </ul>
+</div>
+
+<div class="key-insight">
+  <strong>Interaction with key architecture:</strong> Minimal. Timestamping is about hash publication, not key management.
+  The signing key signs the hash; the timestamp proves when the hash existed. These are independent systems.
+</div>
+
+<!-- ============================================================ -->
+<!-- D5 -->
+<!-- ============================================================ -->
+
+<h2 id="d5">D5: Password Role <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-root">Root Decision</span></p>
+
+<p class="section-intro">Does the password protect key material, or is it only for API authentication?</p>
+
+<div class="mermaid">
+flowchart LR
+    subgraph Current["Current: Password derives keys"]
+        P1["Password"] -->|Argon2id| MK["Master Key"]
+        MK -->|wraps| X1["X25519 private key<br>(on server)"]
+        MK -->|wraps| E1["Ed25519 private key<br>(on server)"]
+        X1 -.->|"Brute-forceable<br>if server compromised"| ATK["Attacker"]
+    end
+
+    subgraph Proposed["Proposed: Password = auth only"]
+        P2["Password"] -->|bcrypt hash| AUTH["API Login"]
+        LK["Library Key<br>(random, backed up)"] -->|wraps| VK["Video Keys"]
+        ID["Identity Keys"] -->|"generated on device<br>in Keystore"| DEV["Device-bound"]
+    end
+
+    style ATK fill:#fef2f2,stroke:#dc2626,color:#dc2626
+    style AUTH fill:#f0fdf4,stroke:#16a34a,color:#1a1a1a
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Auth + Key Derivation (current)</div>
+  <div class="option-body">Argon2id(password) &rarr; master key &rarr; wraps identity keys on server.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">User can recover identity keys on new device by entering password.</li>
+    <li class="con">Password weakness = brute-forceable blobs on server.</li>
+    <li class="con">For this population: weak passwords are common, homes get searched.</li>
+    <li class="con">Creates the only brute-force vector in the entire system.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Auth Only</div>
+  <div class="option-body">Password is bcrypt/argon2id hashed for login verification only. Protects zero key material. Nothing on server is brute-forceable.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Nothing on server is brute-forceable. Nation-state resistant.</li>
+    <li class="pro">Password weakness doesn't compromise key material.</li>
+    <li class="pro">Simpler. Removes MasterKeyManager, RecoveryKeyManager, SessionKeyHolder, Argon2id client-side.</li>
+    <li class="con">Password can't bootstrap key recovery. All recovery must come from Block Store/iCloud or contacts.</li>
+    <li class="con">If both platform backup AND contacts fail, keys are gone regardless of knowing the password.</li>
+  </ul>
+</div>
+
+<div class="current-state">
+  <strong>Current implementation stores on server:</strong>
+  <code>encrypted_private_key</code>, <code>encrypted_signing_private_key</code>,
+  <code>recovery_wrapped_master_key</code>, <code>recovery_key_hash</code>, <code>master_key_salt</code>
+  &mdash; all tied to password-derived encryption. Option B removes all of these.
+</div>
+
+<!-- ============================================================ -->
+<!-- D6 -->
+<!-- ============================================================ -->
+
+<h2 id="d6">D6: What Gets Backed Up <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D3, D5</span></p>
+
+<p class="section-intro">What key material is stored in Block Store (Android) / iCloud Keychain (iOS)?</p>
+
+<table>
+  <tr><th>Option</th><th>Contents</th><th>Size</th><th>What survives device loss</th></tr>
+  <tr>
+    <td><strong>Minimum</strong></td>
+    <td>Library key only</td>
+    <td>32 bytes</td>
+    <td>Video access. Identity keys regenerated.</td>
+  </tr>
+  <tr>
+    <td><strong>+ Signing</strong></td>
+    <td>Library key + Ed25519 seed</td>
+    <td>64 bytes</td>
+    <td>Video access + signing continuity.</td>
+  </tr>
+  <tr>
+    <td><strong>+ Identity</strong></td>
+    <td>Library key + Ed25519 + X25519</td>
+    <td>96 bytes</td>
+    <td>Video access + signing + contact relationships preserved.</td>
+  </tr>
+</table>
+
+<p>Block Store supports up to 4KB per entry (16 entries max). Size is not a constraint for any option.</p>
+
+<div class="key-insight">
+  <strong>If D5 = Auth Only:</strong> Block Store / iCloud Keychain becomes the <em>primary</em> key backup mechanism.
+  It must be silent and automatic &mdash; no user action required. This is the invisible safety net.
+</div>
+
+<!-- ============================================================ -->
+<!-- D7 -->
+<!-- ============================================================ -->
+
+<h2 id="d7">D7: Device Loss Survival <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D3, D6</span></p>
+
+<p class="section-intro">Phone seized at a protest. What does the user need, and where does it come from?</p>
+
+<div class="mermaid">
+flowchart TD
+    LOST["Phone seized /<br>lost / destroyed"] --> NEW["User gets new phone"]
+    NEW --> LOGIN["Log in or<br>reset password via email"]
+    LOGIN --> API["API access restored"]
+    API --> CHECK{"Block Store /<br>iCloud available?"}
+
+    CHECK -->|Yes| AUTO["Library key<br>restored automatically"]
+    AUTO --> ACCESS["Full video access"]
+
+    CHECK -->|No| CONTACT{"Shared with<br>a contact?"}
+    CONTACT -->|Yes| SOCIAL["Contact sends<br>library key"]
+    SOCIAL --> ACCESS
+
+    CONTACT -->|No| DEAD["Videos<br>unrecoverable"]
+
+    style DEAD fill:#fef2f2,stroke:#dc2626,color:#dc2626
+    style ACCESS fill:#f0fdf4,stroke:#16a34a,color:#1a1a1a
+    style AUTO fill:#f0fdf4,stroke:#16a34a,color:#1a1a1a
+</div>
+
+<table>
+  <tr><th>What</th><th>Needed?</th><th>Recovery source</th></tr>
+  <tr><td>API access (login)</td><td>Yes</td><td>Password or email reset</td></tr>
+  <tr><td>Video decryption</td><td>Yes</td><td>Library key (Block Store / iCloud / contact)</td></tr>
+  <tr><td>Signing continuity</td><td>Depends on D3</td><td>Ed25519 backup or regenerate</td></tr>
+  <tr><td>Contact relationships</td><td>Nice-to-have</td><td>X25519 backup or re-establish</td></tr>
+  <tr><td>Recording history</td><td>Yes</td><td>Server has video list + encrypted chunks</td></tr>
+</table>
+
+<div class="card card-red">
+  <strong>The non-negotiable:</strong> The library key must survive device loss. Without it, encrypted chunks on the
+  server are permanently unreadable. Everything else is re-derivable (password), re-generable (keypairs), or already
+  on the server (encrypted chunks).
+</div>
+
+<div class="card card-amber">
+  <strong>The dead end:</strong> A user who never set up Block Store / iCloud AND never shared with a contact
+  loses all their videos permanently. This is the hardest support conversation. The architecture can't eliminate
+  this risk &mdash; only aggressive onboarding nudges can reduce the percentage of users who hit it.
+</div>
+
+<!-- ============================================================ -->
+<!-- D8 -->
+<!-- ============================================================ -->
+
+<h2 id="d8">D8: Contact Sharing Model <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-root">Root Decision</span></p>
+
+<p class="section-intro">How do contacts get access to the user's videos? This is the most consequential architectural decision.</p>
+
+<div class="option">
+  <div class="option-title">Option A: Library Key Sharing</div>
+  <div class="option-body">Contact receives the library key. Uses it to unwrap all video keys via <code>wrapped_library_key</code> on the videos table. This is what the deployed prototype does.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Simple. One key = all videos. Easy to implement and understand.</li>
+    <li class="pro">Recovery is trivial: contact sends back the key they already have.</li>
+    <li class="pro">New videos are automatically accessible (same library key).</li>
+    <li class="con">One compromised contact = ALL videos exposed (past + future).</li>
+    <li class="con">No per-contact isolation. All contacts share the same secret.</li>
+    <li class="con">Revocation requires full key rotation (re-wrap all video keys).</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Per-Contact X25519 Wrapping</div>
+  <div class="option-body">Each contact has their own X25519 keypair (in their device's Keystore). Video keys are wrapped per-contact, per-video using ephemeral ECDH.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Per-contact isolation. Compromising contact A doesn't affect contact B.</li>
+    <li class="pro">Contact's private key is hardware-bound (apps-only = real Keystores).</li>
+    <li class="pro">Revocation is clean: stop wrapping new video keys for that contact.</li>
+    <li class="con">200 videos = 200 wrapped keys per contact. More data, more operations.</li>
+    <li class="con">Videos recorded before contact was added need retroactive wrapping.</li>
+    <li class="con">Recovery is complex: contact can't just "send the key" &mdash; they have per-video keys, not one master key.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Hybrid (per-contact for viewing, library key for recovery)</div>
+  <div class="option-body">
+    Normal operation: contacts view via per-video X25519-wrapped keys (compartmentalized).<br>
+    Recovery: contacts hold the library key wrapped to their X25519 public key. Only unwrap during recovery.
+  </div>
+  <ul class="tradeoff-list">
+    <li class="pro">Best isolation during normal operation.</li>
+    <li class="pro">Recovery still works (contact unwraps library key when needed).</li>
+    <li class="con">Most complex. Two sharing paths to build and maintain.</li>
+    <li class="con">Contact functionally has access to the library key anytime (they can unwrap the blob on the server). Isolation is policy, not cryptographic.</li>
+    <li class="con">Retroactive wrapping still needed for pre-existing videos when contact is added.</li>
+  </ul>
+</div>
+
+<div class="mermaid">
+flowchart LR
+    subgraph A["Option A: Library Key"]
+        UA["User"] -->|"library key"| CA["Contact"]
+        CA -->|"unwrap any video"| VA["All Videos"]
+    end
+
+    subgraph B["Option B: Per-Contact"]
+        UB["User"] -->|"wrap per-video<br>to contact pubkey"| CB["Contact"]
+        CB -->|"unwrap with<br>own private key"| VB["Per-Video<br>Access"]
+    end
+
+    subgraph C["Option C: Hybrid"]
+        UC["User"] -->|"per-video keys<br>(viewing)"| CC["Contact"]
+        UC -->|"wrapped library key<br>(recovery only)"| CC
+        CC -->|"viewing: per-video"| VC["Videos"]
+        CC -.->|"recovery: unwrap<br>library key"| VC
+    end
+</div>
+
+<div class="card card-purple">
+  <strong>The tension:</strong> Per-contact wrapping (B) is better for isolation but makes recovery hard.
+  Library key sharing (A) is simpler and makes recovery trivial but has a larger blast radius.
+  Hybrid (C) tries to get both but the contact still functionally has the library key.
+  <br><br>
+  <strong>The practical question:</strong> In Option C, the library key is on the server wrapped to the
+  contact's X25519 public key. The contact can fetch and unwrap it <em>at any time</em>, not just during recovery.
+  The isolation is server-side access control, not cryptographic. Is that meaningfully better than Option A?
+</div>
+
+<!-- ============================================================ -->
+<!-- D9 -->
+<!-- ============================================================ -->
+
+<h2 id="d9">D9: Multi-Device Sync <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D6</span></p>
+
+<p class="section-intro">Same user, two devices. How does the library key get onto both?</p>
+
+<table>
+  <tr><th>Scenario</th><th>Mechanism</th><th>Status</th></tr>
+  <tr><td>Android &rarr; Android</td><td>Block Store syncs via Google account</td><td>Automatic</td></tr>
+  <tr><td>iOS &rarr; iOS</td><td>iCloud Keychain syncs via Apple ID</td><td>Automatic (future)</td></tr>
+  <tr><td>Android &harr; iOS</td><td>QR code transfer or social recovery</td><td>Manual, one-time</td></tr>
+  <tr><td>De-Googled Android</td><td>Social recovery (contacts) only</td><td>Manual</td></tr>
+</table>
+
+<p>Not a beta blocker. Most beta users are single-device, single-platform.</p>
+
+<!-- ============================================================ -->
+<!-- D10 -->
+<!-- ============================================================ -->
+
+<h2 id="d10">D10: Social Recovery Mechanism <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D7, D8</span></p>
+
+<p class="section-intro">How does a contact help the user recover after device loss?</p>
+
+<div class="mermaid">
+flowchart TD
+    subgraph IfA["If D8 = Option A (Library Key Sharing)"]
+        CA["Contact already<br>has library key"] --> SEND_A["Sends it back<br>via share link"]
+        SEND_A --> DONE_A["User imports,<br>access restored"]
+    end
+
+    subgraph IfB["If D8 = Option B (Per-Contact X25519)"]
+        CB["Contact has per-video<br>wrapped keys only"] --> CANT["Can't send<br>library key"]
+        CANT --> NEED["Needs separate<br>recovery mechanism"]
+        NEED --> WRAP["Library key wrapped<br>to contact's X25519<br>pubkey, stored on server"]
+        WRAP --> UNWRAP["Contact unwraps,<br>sends to user"]
+        UNWRAP --> DONE_B["User imports,<br>access restored"]
+    end
+
+    subgraph IfC["If D8 = Option C (Hybrid)"]
+        CC["Contact has wrapped<br>library key on server"] --> UNWRAP_C["Unwraps with<br>X25519 private key"]
+        UNWRAP_C --> SEND_C["Sends to user<br>via share link"]
+        SEND_C --> DONE_C["User imports,<br>access restored"]
+    end
+
+    style CANT fill:#fef2f2,stroke:#dc2626,color:#1a1a1a
+</div>
+
+<div class="key-insight">
+  <strong>In all options:</strong> The library key must exist and be recoverable. Even Option B (per-contact X25519)
+  requires the library key for user self-recovery. The only question is whether contacts also use it for
+  viewing (A) or only for recovery (B/C).
+</div>
+
+<!-- ============================================================ -->
+<!-- D11 -->
+<!-- ============================================================ -->
+
+<h2 id="d11">D11: Revocation Model <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D8</span></p>
+
+<p class="section-intro">What happens when a contact should no longer have access?</p>
+
+<table>
+  <tr><th>If D8 =</th><th>Revocation mechanism</th><th>Blast radius</th><th>Complexity</th></tr>
+  <tr>
+    <td><strong>A (Library Key)</strong></td>
+    <td>Full key rotation: generate new library key, re-wrap all video keys, re-share with remaining contacts</td>
+    <td>O(n) re-wrapping where n = videos. All contacts must receive new key.</td>
+    <td>High</td>
+  </tr>
+  <tr>
+    <td><strong>B (Per-Contact)</strong></td>
+    <td>Stop wrapping new video keys for revoked contact. Delete their wrapped keys from server.</td>
+    <td>Immediate for new videos. Old wrapped keys deleted. Contact keeps any they already downloaded.</td>
+    <td>Low</td>
+  </tr>
+  <tr>
+    <td><strong>C (Hybrid)</strong></td>
+    <td>Stop per-video wrapping immediately. Rotate library key if contact had access to it (recovery path).</td>
+    <td>Combination of both.</td>
+    <td>Medium</td>
+  </tr>
+</table>
+
+<div class="card card-amber">
+  <strong>For this population:</strong> Revocation matters. An abusive ex who was once a trusted contact must
+  be fully cut off. "Revocation is a future feature" is documented as a known limitation, but for DV survivors
+  it's a safety issue, not a feature request.
+  <br><br>
+  Option B has the cleanest revocation story. Option A requires a key rotation ceremony that touches every video.
+</div>
+
+<!-- ============================================================ -->
+<!-- D12 -->
+<!-- ============================================================ -->
+
+<h2 id="d12">D12: Server Brute-Force Surface <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D5, D8</span></p>
+
+<p class="section-intro">If an adversary gets full server access (subpoena, breach), what can they crack?</p>
+
+<table>
+  <tr><th>Server holds</th><th>Brute-forceable?</th><th>If D5=B (auth only)</th></tr>
+  <tr>
+    <td><code>password_hash</code></td>
+    <td>Gives API access only</td>
+    <td>Same &mdash; API access only</td>
+  </tr>
+  <tr>
+    <td><code>encrypted_private_key</code></td>
+    <td>Yes (password-derived wrapping)</td>
+    <td><strong>Removed</strong></td>
+  </tr>
+  <tr>
+    <td><code>encrypted_signing_private_key</code></td>
+    <td>Yes (password-derived wrapping)</td>
+    <td><strong>Removed</strong></td>
+  </tr>
+  <tr>
+    <td><code>recovery_wrapped_master_key</code></td>
+    <td>Depends on recovery key strength</td>
+    <td><strong>Removed</strong></td>
+  </tr>
+  <tr>
+    <td><code>wrapped_library_key</code> (per video)</td>
+    <td>No (256-bit library key)</td>
+    <td>Same</td>
+  </tr>
+  <tr>
+    <td><code>encrypted_blob</code> (shares)</td>
+    <td>No (256-bit share secret)</td>
+    <td>Same</td>
+  </tr>
+  <tr>
+    <td>Encrypted chunks (R2)</td>
+    <td>No (256-bit video keys)</td>
+    <td>Same</td>
+  </tr>
+</table>
+
+<div class="card card-green">
+  <strong>Target state (D5=B):</strong> Server holds password hashes (for login), encrypted blobs (can't decrypt),
+  and nothing else. An adversary with full server access gets: the ability to log in as users (via hash cracking),
+  metadata about upload times and sizes, and a pile of encrypted data they can never decrypt.
+  <strong>Nothing is brute-forceable.</strong>
+</div>
+
+<!-- ============================================================ -->
+<!-- D13 -->
+<!-- ============================================================ -->
+
+<h2 id="d13">D13: What Gets Signed <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D1</span></p>
+
+<p class="section-intro">What exactly does the signing key sign, and when? This determines what can be verified and by whom.</p>
+
+<div class="current-state">
+  <strong>Current implementation:</strong> Ed25519 signs SHA-256 hashes of <em>encrypted</em> chunks.
+  Provenance data (GPS, device ID, timestamps, sensors) is embedded <em>inside</em> the encrypted payload.
+  This means: to verify a signature, you need the encrypted chunk. To verify provenance, you need to decrypt it.
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Sign Encrypted Chunks (current)</div>
+  <div class="option-body">Sign the SHA-256 hash of each encrypted chunk. Provenance data inside encrypted payload.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Simple. One hash, one signature per chunk.</li>
+    <li class="pro">Proves encrypted data hasn't been tampered with.</li>
+    <li class="con">Verification requires access to encrypted data. A lawyer can't verify without decryption capability.</li>
+    <li class="con">Provenance (GPS, time) is locked inside encryption. Can't prove "where and when" without exposing video content.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Sign Plaintext Hash + Encrypted Hash Separately</div>
+  <div class="option-body">Before encryption: hash the plaintext video data. After encryption: hash the ciphertext. Sign both. Store the plaintext hash publicly (it doesn't reveal video content &mdash; it's a hash).</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Third parties can verify "this ciphertext matches this plaintext hash" after decryption.</li>
+    <li class="pro">Plaintext hash can be published without exposing content.</li>
+    <li class="con">Two hashes per chunk. More data, more complexity.</li>
+    <li class="con">Plaintext hash alone doesn't prove much without decryption to check it.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Sign Provenance Metadata Separately</div>
+  <div class="option-body">Provenance data (GPS, timestamp, device info, sensor data) is signed and stored separately from the encrypted video. Anyone with the public key can verify provenance without decrypting.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">A journalist or lawyer can verify "this was recorded at this time and place" without decrypting the video.</li>
+    <li class="pro">Provenance is independently verifiable.</li>
+    <li class="pro">Aligns with C2PA model (metadata and assertions are separate from content).</li>
+    <li class="con">Provenance metadata is now visible to the server. GPS coordinates, timestamps = sensitive information.</li>
+    <li class="con">Need to bind provenance to video cryptographically (prove "this metadata belongs to this video").</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option D: Layered Signing</div>
+  <div class="option-body">
+    Layer 1: Sign encrypted chunk hash (tamper detection &mdash; current behavior).<br>
+    Layer 2: Sign a provenance manifest per video (metadata summary, signed separately, verifiable without decryption).<br>
+    Layer 3 (future): C2PA Content Credentials wrapping both layers.
+  </div>
+  <ul class="tradeoff-list">
+    <li class="pro">Each layer serves a different audience (server, contacts, third parties).</li>
+    <li class="pro">Layer 1 ships now. Layer 2 adds independent verification. Layer 3 adds industry standard.</li>
+    <li class="con">Most complex. Three signing operations.</li>
+    <li class="neutral">But layers 2 and 3 are additive &mdash; they don't change layer 1.</li>
+  </ul>
+</div>
+
+<div class="key-insight">
+  <strong>The core tension:</strong> Provenance data (GPS, time) is currently encrypted for privacy. Making it
+  independently verifiable means making it visible. These goals conflict:
+  <br><br>
+  <strong>"Prove where and when this was recorded"</strong> requires exposing location and time.<br>
+  <strong>"Protect the recorder's location data"</strong> requires encrypting location and time.
+  <br><br>
+  The user may need to choose: keep provenance private (default) or publish it for verification (explicit opt-in, e.g., when sharing with a lawyer).
+</div>
+
+<!-- ============================================================ -->
+<!-- D14 -->
+<!-- ============================================================ -->
+
+<h2 id="d14">D14: Who Verifies <span class="decision-status status-open">Open</span></h2>
+<p><span class="label label-depends">Depends on D1, D13</span></p>
+
+<p class="section-intro">Who needs to verify signatures, and what do they need to do it?</p>
+
+<div class="mermaid">
+flowchart TD
+    SIG["Signed Video"] --> SERVER["Server<br><em>Has public key from upload</em>"]
+    SIG --> CONTACT["Trusted Contact<br><em>Has public key via sharing</em>"]
+    SIG --> THIRD["Third Party<br>(lawyer, journalist, court)"]
+
+    SERVER -->|"Can verify"| CHECK1["Tamper detection<br>on upload"]
+    CONTACT -->|"Can verify"| CHECK2["Tamper detection<br>on viewing"]
+    THIRD -->|"Needs"| TRUST["Trust anchor:<br>Who says this key<br>belongs to this person?"]
+
+    TRUST --> CA["Option: CA certificate<br>(C2PA / X.509)"]
+    TRUST --> DIR["Option: Public key directory<br>(Witness-operated)"]
+    TRUST --> NONE["Option: No trust anchor<br>(self-generated keys)"]
+
+    style THIRD fill:#fffbeb,stroke:#d97706,color:#1a1a1a
+    style TRUST fill:#fef2f2,stroke:#dc2626,color:#1a1a1a
+</div>
+
+<table>
+  <tr><th>Verifier</th><th>What they need</th><th>What they can verify</th><th>Trust anchor needed?</th></tr>
+  <tr>
+    <td><strong>Server</strong></td>
+    <td>Public key (sent at upload)</td>
+    <td>Encrypted chunks haven't been tampered with since upload</td>
+    <td>No &mdash; server trusts the upload session</td>
+  </tr>
+  <tr>
+    <td><strong>Trusted contact</strong></td>
+    <td>Public key (via sharing metadata) + decryption key</td>
+    <td>Video is authentic and unmodified</td>
+    <td>No &mdash; trust established through personal relationship</td>
+  </tr>
+  <tr>
+    <td><strong>Journalist</strong></td>
+    <td>Public key + decrypted video + provenance</td>
+    <td>Consistency ("same source") + integrity ("unmodified")</td>
+    <td>Partial &mdash; journalist makes editorial judgment</td>
+  </tr>
+  <tr>
+    <td><strong>Court / lawyer</strong></td>
+    <td>Public key + certificate chain + timestamp proof + decrypted video</td>
+    <td>Identity ("who recorded") + time ("when") + integrity ("unmodified")</td>
+    <td>Yes &mdash; needs CA, TSA, chain of custody</td>
+  </tr>
+</table>
+
+<div class="option">
+  <div class="option-title">Option A: Self-Generated Keys Only (current)</div>
+  <div class="option-body">Ed25519 public key stored on server and shared with contacts. No external trust anchor.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Works for server and contact verification today.</li>
+    <li class="con">Third parties have no reason to trust the key-to-identity binding.</li>
+    <li class="con">"Someone generated a key and signed something" is not evidence of identity.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Witness-Operated Key Directory</div>
+  <div class="option-body">Witness maintains a public directory mapping verified users to their signing public keys. Third parties query the directory.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Provides a trust anchor without requiring a CA.</li>
+    <li class="pro">Witness can verify identity during registration (email, phone, ID).</li>
+    <li class="con">Witness becomes a single point of trust. "Trust us" isn't great for a tool designed to not trust institutions.</li>
+    <li class="con">Privacy concern: public directory of Witness users = target list.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: CA-Issued Certificates (C2PA path)</div>
+  <div class="option-body">Users get X.509 certificates from a Certificate Authority. Certificates bind identity to signing key. Part of C2PA standard.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Industry-standard trust anchor. Courts and organizations understand certificates.</li>
+    <li class="pro">Identity verification is the CA's job, not ours.</li>
+    <li class="con">Cost and infrastructure (CA relationship, certificate lifecycle management).</li>
+    <li class="con">Identity verification may conflict with protecting anonymous recorders.</li>
+    <li class="con">Not ready for beta.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option D: Progressive (A now, design for B or C later)</div>
+  <div class="option-body">Ship with self-generated Ed25519. Store public keys on server. Design the verification interface so a key directory (B) or CA certificates (C) can be added later without changing the encryption or signing code.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Ships now. Covers server + contact verification.</li>
+    <li class="pro">Third-party verification can be layered on.</li>
+    <li class="neutral">Requires defining a clean verification interface.</li>
+  </ul>
+</div>
+
+<div class="card card-purple">
+  <strong>The identity vs. anonymity tension:</strong> Strong provenance requires proving identity ("the team recorded this").
+  But some Witness users need anonymity ("an unknown person recorded this, and it hasn't been tampered with").
+  <br><br>
+  These are fundamentally different guarantees:
+  <ul style="margin-top: 0.5rem">
+    <li><strong>Integrity:</strong> "This video hasn't been modified" &mdash; self-generated keys are sufficient</li>
+    <li><strong>Consistency:</strong> "The same device recorded these 50 videos" &mdash; self-generated keys are sufficient</li>
+    <li><strong>Identity:</strong> "This specific person recorded this" &mdash; requires a trust anchor (CA, directory)</li>
+  </ul>
+  <br>
+  Witness may need to support both modes: identified (for users willing to be known) and anonymous (for users who need protection). This affects whether C2PA certificates are required or optional.
+</div>
+
+<!-- ============================================================ -->
+<!-- RESULTING KEY HIERARCHY -->
+<!-- ============================================================ -->
+
+<h2>Resulting Key Hierarchy (After Decisions)</h2>
+
+<p class="section-intro">This section shows what the key hierarchy looks like under different decision combinations.</p>
+
+<h3>If D5=B, D8=A (Auth only + Library key sharing)</h3>
+<p>The simplest model. 5 key types.</p>
+
+<div class="mermaid">
+flowchart TD
+    LK["Library Key<br><em>256-bit random</em><br>Backed up: Block Store / iCloud"]
+    VK["Video Keys<br><em>256-bit random, per recording</em>"]
+    CK["Chunk Keys<br><em>HKDF-SHA256 derived</em>"]
+    X25["X25519 Keypair<br><em>Device-generated, in Keystore</em>"]
+    ED["Ed25519 Keypair<br><em>Device-generated, in Keystore</em>"]
+    PW["Password<br><em>API login only</em>"]
+
+    LK -->|wraps| VK
+    VK -->|HKDF| CK
+    CK -->|"AES-256-GCM"| CHUNKS["Encrypted Chunks"]
+    ED -->|signs| HASHES["Chunk Hashes"]
+    PW -->|"bcrypt verify"| API["API Access"]
+    LK -->|"shared with contacts"| CONTACTS["Contacts"]
+
+    style LK fill:#eff6ff,stroke:#2563eb,color:#1a1a1a
+    style PW fill:#f5f3ff,stroke:#7c3aed,color:#1a1a1a
+    style CHUNKS fill:#f0fdf4,stroke:#16a34a,color:#1a1a1a
+</div>
+
+<h3>If D5=B, D8=C (Auth only + Hybrid sharing)</h3>
+<p>More isolation. 6 key types.</p>
+
+<div class="mermaid">
+flowchart TD
+    LK["Library Key<br><em>256-bit random</em><br>Backed up: Block Store / iCloud<br>Recovery only"]
+    VK["Video Keys<br><em>256-bit random, per recording</em>"]
+    CK["Chunk Keys<br><em>HKDF-SHA256 derived</em>"]
+    X25["X25519 Keypair<br><em>Device-generated, in Keystore</em>"]
+    CX["Contact X25519<br><em>Per contact, in their Keystore</em>"]
+    ED["Ed25519 Keypair<br><em>Device-generated, in Keystore</em>"]
+    PW["Password<br><em>API login only</em>"]
+
+    LK -->|wraps| VK
+    VK -->|HKDF| CK
+    CK -->|"AES-256-GCM"| CHUNKS["Encrypted Chunks"]
+    VK -->|"ECIES wrap<br>per contact"| CX
+    LK -->|"wrapped to<br>contact pubkey<br>(recovery)"| CX
+    ED -->|signs| HASHES["Chunk Hashes"]
+    PW -->|"bcrypt verify"| API["API Access"]
+
+    style LK fill:#eff6ff,stroke:#2563eb,color:#1a1a1a
+    style PW fill:#f5f3ff,stroke:#7c3aed,color:#1a1a1a
+    style CX fill:#fffbeb,stroke:#d97706,color:#1a1a1a
+    style CHUNKS fill:#f0fdf4,stroke:#16a34a,color:#1a1a1a
+</div>
+
+<!-- ============================================================ -->
+<!-- WHAT GETS DELETED -->
+<!-- ============================================================ -->
+
+<h2>What Gets Deleted (If D5=B)</h2>
+
+<p class="section-intro">Removing password-derived key material eliminates these from the codebase:</p>
+
+<div class="card">
+  <table>
+    <tr><th>Component</th><th>Type</th><th>Why it's removed</th></tr>
+    <tr><td><code>MasterKeyManager.kt</code></td><td>Android</td><td>No more Argon2id client-side derivation</td></tr>
+    <tr><td><code>RecoveryKeyManager.kt</code></td><td>Android</td><td>No recovery key (homes get searched)</td></tr>
+    <tr><td><code>SessionKeyHolder.kt</code></td><td>Android</td><td>No session master key to hold</td></tr>
+    <tr><td><code>encrypted_private_key</code> column</td><td>Backend</td><td>Identity keys not stored on server</td></tr>
+    <tr><td><code>encrypted_signing_private_key</code> column</td><td>Backend</td><td>Identity keys not stored on server</td></tr>
+    <tr><td><code>recovery_wrapped_master_key</code> column</td><td>Backend</td><td>No recovery key mechanism</td></tr>
+    <tr><td><code>recovery_key_hash</code> column</td><td>Backend</td><td>No recovery key mechanism</td></tr>
+    <tr><td><code>master_key_salt</code> column</td><td>Backend</td><td>No client-side key derivation</td></tr>
+    <tr><td><code>/auth/recover</code> endpoint</td><td>Backend</td><td>Recovery via contacts, not recovery key</td></tr>
+    <tr><td>Legacy AES contact sharing</td><td>Android + Web</td><td>Replaced by X25519 or library key</td></tr>
+    <tr><td>Per-session Ed25519 keypair</td><td>Android</td><td>Consolidated to per-user keypair</td></tr>
+  </table>
+</div>
+
+<!-- ============================================================ -->
+<!-- POPULATION-SPECIFIC RISKS -->
+<!-- ============================================================ -->
+
+<h2>Population-Specific Risks</h2>
+
+<p class="section-intro">Architecture decisions affect different user populations differently.</p>
+
+<div class="card card-red">
+  <h3>DV Survivors</h3>
+  <p><strong>Risk:</strong> Abusive ex was a trusted contact. Has library key or per-contact access.</p>
+  <table>
+    <tr><th>If D8 =</th><th>What happens</th></tr>
+    <tr><td>A (Library Key)</td><td>Ex has the library key forever. Must rotate to revoke. All videos exposed until rotation.</td></tr>
+    <tr><td>B (Per-Contact)</td><td>Stop wrapping for ex. Delete their wrapped keys. Ex loses access to new videos immediately. Old downloaded videos retained.</td></tr>
+    <tr><td>C (Hybrid)</td><td>Stop per-video wrapping. Rotate library key if ex had recovery access.</td></tr>
+  </table>
+  <p><strong>Option B is safest for DV survivors.</strong></p>
+</div>
+
+<div class="card card-amber">
+  <h3>Solo Activists (No Trusted Contacts)</h3>
+  <p><strong>Risk:</strong> No one to share with. Block Store is the only recovery path.</p>
+  <table>
+    <tr><th>Has Google</th><th>Recovery path</th></tr>
+    <tr><td>Yes</td><td>Block Store (silent, automatic). They're covered.</td></tr>
+    <tr><td>No (de-Googled)</td><td>No recovery path at all. Videos lost on device loss.</td></tr>
+  </table>
+  <p><strong>Gap for de-Googled solo users.</strong> No architectural fix &mdash; only institutional partnerships (legal aid orgs as contacts) or future offline backup options.</p>
+</div>
+
+<div class="card card-amber">
+  <h3>Detained / Arrested Users</h3>
+  <p><strong>Risk:</strong> Phone seized. May not have internet for days/weeks. Need someone else to access evidence.</p>
+  <p>In all options, encrypted chunks are on the server. A trusted contact WITH access can view and download evidence on the user's behalf while the user is in custody. This works regardless of D8 choice.</p>
+  <p><strong>The architecture already handles this well.</strong></p>
+</div>
+
+<!-- ============================================================ -->
+<!-- OPEN FOR DISCUSSION -->
+<!-- ============================================================ -->
+
+<h2>Decisions Summary</h2>
+
+<table>
+  <tr><th>#</th><th>Decision</th><th>Options</th><th>Status</th></tr>
+  <tr><td>D1</td><td>Evidence standard</td><td>Personal / Journalist / Court / Progressive</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D2</td><td>Signing approach</td><td>Ed25519 / C2PA / Pluggable</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D3</td><td>Signing key survives device loss?</td><td>Yes / No / Nice-to-have</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D4</td><td>Timestamp trust</td><td>Self-reported / Server / RFC 3161 / Blockchain / Progressive</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D5</td><td>Password role</td><td>Auth+keys / Auth only</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D6</td><td>What gets backed up</td><td>32B / 64B / 96B</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D7</td><td>What survives device loss</td><td>Library key + ?</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D8</td><td>Contact sharing model</td><td>Library key / Per-contact / Hybrid</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D9</td><td>Multi-device sync</td><td>Block Store / QR / Server</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D10</td><td>Social recovery mechanism</td><td>Send library key / Unwrap from server</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D11</td><td>Revocation model</td><td>Key rotation / Stop wrapping / Both</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D12</td><td>Server brute-force surface</td><td>Current (has vectors) / Target (nothing)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D13</td><td>What gets signed</td><td>Encrypted hash / Plaintext hash / Provenance separate / Layered</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D14</td><td>Who verifies</td><td>Self-generated / Key directory / CA certificates / Progressive</td><td><span class="decision-status status-open">Open</span></td></tr>
+</table>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    flowchart: {
+      useMaxWidth: true,
+      htmlLabels: true,
+      curve: 'basis'
+    },
+    themeVariables: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
+      fontSize: '13px'
+    }
+  });
+</script>
+
+</body>
+</html>

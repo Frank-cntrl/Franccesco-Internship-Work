@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Connect Salesforce — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Salesforce</h2>
+
+  <p>Create a Salesforce Task for each Jotto survey response.</p>
+
+  {% if integration and integration.config.access_token %}
+  <p><span class="status-badge connected">Connected to Salesforce</span></p>
+  <p>Instance: <strong>{{ integration.config.instance_url or 'Unknown' }}</strong></p>
+  <p>New survey responses will create Tasks automatically.</p>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/salesforce/start" class="btn">Reconnect Salesforce</a>
+    <form method="POST" action="/integrations/salesforce/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Salesforce account to automatically create Tasks from survey responses.</p>
+  <a href="/oauth/salesforce/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Connect Salesforce</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

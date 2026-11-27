@@ -1,0 +1,57 @@
+name: Witness
+options:
+  bundleIdPrefix: org.witness
+  deploymentTarget:
+    iOS: "15.0"
+  xcodeVersion: "16.4"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+
+targets:
+  Witness:
+    type: application
+    platform: iOS
+    sources:
+      - path: Witness
+        excludes:
+          - "**/.DS_Store"
+    dependencies:
+      - framework: build/witness_coreFFI.xcframework
+        embed: false
+    settings:
+      base:
+        DEVELOPMENT_TEAM: YOUR_APPLE_TEAM_ID
+        PRODUCT_BUNDLE_IDENTIFIER: org.witness.app
+        INFOPLIST_GENERATION_CLASS: ""
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: "YES"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Witness needs access to your photo library to export recordings."
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "Witness needs permission to save exported recordings to your photo library."
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait"
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+
+  WitnessTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: WitnessTests
+        excludes:
+          - "**/.DS_Store"
+          - "**/*.md"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.witness.app.tests
+        GENERATE_INFOPLIST_FILE: "YES"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Witness.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Witness"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+    dependencies:
+      - target: Witness

@@ -1,0 +1,18 @@
+# npm audit ignore file for Witness backend
+#
+# Format: vulnerability ID (found in npm audit JSON output)
+# Example: 1234567
+#
+# To use this file, add the following to package.json scripts:
+#   "audit": "npm audit --audit-level=high --json | grep -v 'severity.*high' || npm audit --audit-level=high"
+#
+# Or use npm-audit-ignore package:
+#   npm install --save-dev npm-audit-ignore
+#   npx npm-audit-ignore
+#
+# Documented known issues:
+# - Issue ID: [description]
+#   Reason: [why we're accepting this risk]
+#   Mitigation: [what we're doing about it]
+#   Review date: [when to revisit]
+#

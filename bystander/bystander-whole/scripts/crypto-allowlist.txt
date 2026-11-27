@@ -1,0 +1,21 @@
+# Witness Rust workspace — approved dependency allowlist
+# Protected by guard-files hook. Changes require the team approval.
+#
+# Production crypto
+aes-gcm
+hkdf
+sha2
+ed25519-dalek
+p256
+ecdsa
+x25519-dalek
+zeroize
+# Runtime utilities
+rand
+uniffi
+thiserror
+serde
+serde_json
+hex
+# Dev/test only
+proptest

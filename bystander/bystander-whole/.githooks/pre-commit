@@ -1,0 +1,62 @@
+#!/bin/bash
+# Pre-commit hook: Catch secrets and format Kotlin before commit
+# Install: git config core.hooksPath .githooks
+
+set -e
+
+echo "🔍 Running pre-commit checks..."
+
+# ============================================================
+# Gitleaks - Block secrets from being committed
+# ============================================================
+echo "Checking for secrets with gitleaks..."
+
+if command -v gitleaks &> /dev/null; then
+    gitleaks protect --staged --verbose
+    if [ $? -ne 0 ]; then
+        echo "❌ Gitleaks found secrets in staged files!"
+        echo "Remove secrets before committing."
+        exit 1
+    fi
+    echo "✅ No secrets detected"
+else
+    echo "⚠️  gitleaks not installed. Install with: brew install gitleaks (macOS) or download from GitHub"
+    echo "   Skipping secret detection..."
+fi
+
+# ============================================================
+# ktlint - Auto-format Kotlin files
+# ============================================================
+echo "Formatting Kotlin files with ktlint..."
+
+# Check if we're in the witness-validation directory or can find gradlew
+GRADLE_DIR=""
+if [ -f "witness-validation/gradlew" ]; then
+    GRADLE_DIR="witness-validation"
+elif [ -f "gradlew" ]; then
+    GRADLE_DIR="."
+fi
+
+if [ -n "$GRADLE_DIR" ]; then
+    # Get list of staged Kotlin files
+    STAGED_KT_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.kt$' || true)
+
+    if [ -n "$STAGED_KT_FILES" ]; then
+        echo "Found staged Kotlin files, running ktlintFormat..."
+
+        cd "$GRADLE_DIR"
+        ./gradlew ktlintFormat --no-daemon -q 2>/dev/null || true
+        cd - > /dev/null
+
+        # Re-add formatted files
+        echo "$STAGED_KT_FILES" | xargs -r git add
+        echo "✅ Kotlin files formatted and re-staged"
+    else
+        echo "✅ No Kotlin files staged"
+    fi
+else
+    echo "⚠️  Could not find gradlew. Skipping ktlint..."
+fi
+
+echo ""
+echo "✅ Pre-commit checks passed!"

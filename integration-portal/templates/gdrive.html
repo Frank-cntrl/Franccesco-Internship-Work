@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Connect Google Drive — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Google Drive</h2>
+
+  {% if not integration or not integration.config.get('refresh_token') %}
+  <p>You'll be redirected to Google to authorize access to your Drive</p>
+  <a href="/oauth/google/start" class="btn btn-success" style="text-decoration: none; display: inline-block;">Connect with Google</a>
+
+  {% else %}
+  <p><span class="status-badge connected">Connected to Google Drive</span></p>
+
+  <form method="POST" action="/integrations/google-drive">
+    {% if folders is not none %}
+    <label for="folder_id">Archive Folder</label>
+    <select id="folder_id" name="folder_id">
+      <option value="">— Select a folder —</option>
+      {% for folder in folders %}
+      <option value="{{ folder.id }}" {% if integration.config.folder_id == folder.id %}selected{% endif %}>{{ folder.name }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+    <button type="submit" class="btn">Save Folder</button>
+  </form>
+
+  <hr style="margin: 16px 0; border: none; border-top: 1px solid #eee;">
+
+  <form method="POST" action="/integrations/google-drive/create-folder">
+    <label for="new_folder_name">Or create a new folder:</label>
+    <div style="display: flex; gap: 8px;">
+      <input type="text" id="new_folder_name" name="new_folder_name" placeholder="e.g. Jotto Responses" style="margin-bottom: 0;">
+      <button type="submit" class="btn btn-success" style="white-space: nowrap;">Create & Use</button>
+    </div>
+  </form>
+
+  <form method="POST" action="/integrations/google_drive/delete" style="margin-top: 16px;">
+    <button type="submit" class="btn btn-danger">Disconnect</button>
+  </form>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

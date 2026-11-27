@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+dist
+.git
+.superpowers
+android
+ios
+.env
+.env.local

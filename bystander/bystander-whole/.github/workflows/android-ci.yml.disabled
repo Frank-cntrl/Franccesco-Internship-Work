@@ -1,0 +1,362 @@
+name: Android CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'witness-validation/app/**'
+      - 'witness-validation/*.gradle.kts'
+      - 'witness-validation/gradle/**'
+      - '.github/workflows/android-ci.yml'
+  pull_request:
+    paths:
+      - 'witness-validation/app/**'
+      - 'witness-validation/*.gradle.kts'
+      - 'witness-validation/gradle/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Build & Test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Grant execute permission for gradlew
+        working-directory: witness-validation
+        run: chmod +x gradlew
+
+      - name: Run unit tests
+        working-directory: witness-validation
+        run: ./gradlew test --no-daemon
+
+      - name: Build debug APK
+        working-directory: witness-validation
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: witness-validation/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results
+          path: witness-validation/app/build/reports/tests/
+          retention-days: 14
+
+  lint:
+    runs-on: ubuntu-latest
+    name: Android Lint
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Grant execute permission for gradlew
+        working-directory: witness-validation
+        run: chmod +x gradlew
+
+      - name: Run Android Lint
+        working-directory: witness-validation
+        run: ./gradlew lint --no-daemon
+
+      - name: Generate lint summary
+        if: always()
+        run: |
+          echo "## Android Lint Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          LINT_XML="witness-validation/app/build/reports/lint-results-debug.xml"
+          if [ -f "$LINT_XML" ]; then
+            # Count issues by severity
+            ERRORS=$(grep -c 'severity="Error"' "$LINT_XML" 2>/dev/null || echo "0")
+            WARNINGS=$(grep -c 'severity="Warning"' "$LINT_XML" 2>/dev/null || echo "0")
+
+            echo "| Severity | Count |" >> $GITHUB_STEP_SUMMARY
+            echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Errors | $ERRORS |" >> $GITHUB_STEP_SUMMARY
+            echo "| Warnings | $WARNINGS |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Lint report not found" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: |
+            witness-validation/app/build/reports/lint-results*.html
+            witness-validation/app/build/reports/lint-results*.xml
+          retention-days: 14
+
+      - name: Check for lint errors
+        working-directory: witness-validation
+        run: |
+          LINT_XML="app/build/reports/lint-results-debug.xml"
+          if [ -f "$LINT_XML" ]; then
+            ERRORS=$(grep -c 'severity="Error"' "$LINT_XML" 2>/dev/null || echo "0")
+            if [ "$ERRORS" -gt 0 ]; then
+              echo "::error::Android Lint found $ERRORS errors"
+              exit 1
+            fi
+          fi
+
+  # NOTE: SpotBugs moved to nightly-security.yml for faster PR feedback
+  # Deep bytecode analysis runs nightly, not on every PR
+
+  ktlint:
+    runs-on: ubuntu-latest
+    name: Kotlin Code Style (ktlint)
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Grant execute permission for gradlew
+        working-directory: witness-validation
+        run: chmod +x gradlew
+
+      - name: Run ktlint check
+        working-directory: witness-validation
+        run: ./gradlew ktlintCheck --no-daemon
+        continue-on-error: true
+
+      - name: Generate ktlint summary
+        if: always()
+        run: |
+          echo "## ktlint Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          KTLINT_REPORT="witness-validation/app/build/reports/ktlint/ktlintMainSourceSetCheck/ktlintMainSourceSetCheck.txt"
+          if [ -f "$KTLINT_REPORT" ]; then
+            ISSUES=$(wc -l < "$KTLINT_REPORT" 2>/dev/null || echo "0")
+            echo "| Metric | Count |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Style Issues | $ISSUES |" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Run \`./gradlew ktlintFormat\` to auto-fix most issues." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "ktlint report not found or no issues detected." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload ktlint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ktlint-reports
+          path: |
+            witness-validation/app/build/reports/ktlint/**/*.html
+            witness-validation/app/build/reports/ktlint/**/*.sarif
+          retention-days: 14
+
+  detekt:
+    runs-on: ubuntu-latest
+    name: Detekt Kotlin Analysis
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Grant execute permission for gradlew
+        working-directory: witness-validation
+        run: chmod +x gradlew
+
+      - name: Run Detekt
+        working-directory: witness-validation
+        run: ./gradlew detekt --no-daemon
+        continue-on-error: true
+
+      - name: Generate Detekt summary
+        if: always()
+        run: |
+          echo "## Detekt Kotlin Analysis" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Detekt catches Kotlin-specific issues:" >> $GITHUB_STEP_SUMMARY
+          echo "- Coroutine misuse (GlobalScope, missing cancellation)" >> $GITHUB_STEP_SUMMARY
+          echo "- Complexity metrics (long methods, deep nesting)" >> $GITHUB_STEP_SUMMARY
+          echo "- Exception handling (swallowed exceptions)" >> $GITHUB_STEP_SUMMARY
+          echo "- Potential bugs (unsafe casts, null safety)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          DETEKT_XML="witness-validation/app/build/reports/detekt/detekt.xml"
+          if [ -f "$DETEKT_XML" ]; then
+            # Count issues by severity
+            ERRORS=$(grep -c 'severity="error"' "$DETEKT_XML" 2>/dev/null || echo "0")
+            WARNINGS=$(grep -c 'severity="warning"' "$DETEKT_XML" 2>/dev/null || echo "0")
+            INFO=$(grep -c 'severity="info"' "$DETEKT_XML" 2>/dev/null || echo "0")
+            TOTAL=$((ERRORS + WARNINGS + INFO))
+
+            echo "| Severity | Count |" >> $GITHUB_STEP_SUMMARY
+            echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Errors | $ERRORS |" >> $GITHUB_STEP_SUMMARY
+            echo "| Warnings | $WARNINGS |" >> $GITHUB_STEP_SUMMARY
+            echo "| Info | $INFO |" >> $GITHUB_STEP_SUMMARY
+            echo "| **Total** | **$TOTAL** |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Detekt report not found - analysis may have passed with no issues" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload Detekt reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detekt-reports
+          path: |
+            witness-validation/app/build/reports/detekt/detekt.html
+            witness-validation/app/build/reports/detekt/detekt.xml
+            witness-validation/app/build/reports/detekt/detekt.sarif
+          retention-days: 14
+
+      - name: Upload SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: witness-validation/app/build/reports/detekt/detekt.sarif
+          category: detekt
+        continue-on-error: true
+
+  test-coverage:
+    runs-on: ubuntu-latest
+    name: Test Coverage
+    needs: build
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          cache-read-only: true
+
+      - name: Grant execute permission for gradlew
+        working-directory: witness-validation
+        run: chmod +x gradlew
+
+      - name: Run tests with coverage
+        working-directory: witness-validation
+        run: ./gradlew testDebugUnitTest jacocoTestReport --no-daemon
+
+      - name: Verify coverage thresholds
+        working-directory: witness-validation
+        run: ./gradlew jacocoCoverageVerification --no-daemon
+        continue-on-error: true
+
+      - name: Generate coverage summary
+        if: always()
+        run: |
+          echo "## Test Coverage" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          JACOCO_XML="witness-validation/app/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml"
+          if [ -f "$JACOCO_XML" ]; then
+            # Extract coverage metrics from JaCoCo XML
+            INSTRUCTION_COVERED=$(grep -oP 'type="INSTRUCTION" missed="\d+" covered="\K\d+' "$JACOCO_XML" | head -1 || echo "0")
+            INSTRUCTION_MISSED=$(grep -oP 'type="INSTRUCTION" missed="\K\d+' "$JACOCO_XML" | head -1 || echo "0")
+            BRANCH_COVERED=$(grep -oP 'type="BRANCH" missed="\d+" covered="\K\d+' "$JACOCO_XML" | head -1 || echo "0")
+            BRANCH_MISSED=$(grep -oP 'type="BRANCH" missed="\K\d+' "$JACOCO_XML" | head -1 || echo "0")
+            LINE_COVERED=$(grep -oP 'type="LINE" missed="\d+" covered="\K\d+' "$JACOCO_XML" | head -1 || echo "0")
+            LINE_MISSED=$(grep -oP 'type="LINE" missed="\K\d+' "$JACOCO_XML" | head -1 || echo "0")
+
+            # Calculate percentages
+            INSTRUCTION_TOTAL=$((INSTRUCTION_COVERED + INSTRUCTION_MISSED))
+            BRANCH_TOTAL=$((BRANCH_COVERED + BRANCH_MISSED))
+            LINE_TOTAL=$((LINE_COVERED + LINE_MISSED))
+
+            if [ "$INSTRUCTION_TOTAL" -gt 0 ]; then
+              INSTRUCTION_PCT=$((INSTRUCTION_COVERED * 100 / INSTRUCTION_TOTAL))
+            else
+              INSTRUCTION_PCT=0
+            fi
+
+            if [ "$BRANCH_TOTAL" -gt 0 ]; then
+              BRANCH_PCT=$((BRANCH_COVERED * 100 / BRANCH_TOTAL))
+            else
+              BRANCH_PCT=0
+            fi
+
+            if [ "$LINE_TOTAL" -gt 0 ]; then
+              LINE_PCT=$((LINE_COVERED * 100 / LINE_TOTAL))
+            else
+              LINE_PCT=0
+            fi
+
+            echo "| Metric | Coverage | Threshold |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|----------|-----------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Instructions | ${INSTRUCTION_PCT}% | 60% |" >> $GITHUB_STEP_SUMMARY
+            echo "| Branches | ${BRANCH_PCT}% | 60% |" >> $GITHUB_STEP_SUMMARY
+            echo "| Lines | ${LINE_PCT}% | 60% |" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Critical packages (crypto, auth, upload) require 70% line coverage." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "JaCoCo coverage report not found." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-coverage-report
+          path: |
+            witness-validation/app/build/reports/jacoco/
+            witness-validation/app/build/reports/tests/
+          retention-days: 14

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Connect Intercom — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Intercom</h2>
+
+  <p>Add a note to the respondent's Intercom contact for each survey response.</p>
+
+  {% if integration and integration.config.access_token %}
+  <p><span class="status-badge connected">Connected to Intercom</span></p>
+  {% if integration.config.admin_name %}
+  <p>Admin: <strong>{{ integration.config.admin_name }}</strong></p>
+  {% endif %}
+  <p>New survey responses will create contact notes automatically.</p>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/intercom/start" class="btn">Reconnect Intercom</a>
+    <form method="POST" action="/integrations/intercom/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Intercom account to automatically log survey responses as contact notes.</p>
+  <a href="/oauth/intercom/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Connect Intercom</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

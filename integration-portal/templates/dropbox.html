@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Connect Dropbox — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Dropbox</h2>
+
+  {% if integration and integration.config.access_token %}
+  <p><span class="status-badge connected">Connected to Dropbox</span></p>
+
+  <form method="POST" action="/integrations/dropbox">
+    <label for="folder_path">Archive folder path in Dropbox:</label>
+    <input type="text" id="folder_path" name="folder_path" value="{{ integration.config.folder_path or '/Jotto' }}" placeholder="/Jotto">
+    <button type="submit" class="btn">Save Folder</button>
+  </form>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/dropbox/start" class="btn">Reconnect Dropbox</a>
+    <form method="POST" action="/integrations/dropbox/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Dropbox account to archive recordings and transcripts automatically.</p>
+  <a href="/oauth/dropbox/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Connect Dropbox</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

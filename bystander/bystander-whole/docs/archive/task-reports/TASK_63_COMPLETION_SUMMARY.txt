@@ -1,0 +1,263 @@
+================================================================================
+TASK #63: REMOVE DEPRECATED SOCIAL GRAPH TABLES FROM SCHEMA
+================================================================================
+
+COMPLETION DATE: 2026-02-02
+STATUS: ANALYSIS COMPLETE - MIGRATION PREPARED - CODE CHANGES REQUIRED
+
+================================================================================
+FINDINGS
+================================================================================
+
+DEPRECATED TABLES IDENTIFIED:
+✓ invites       - Pending contact invitations
+✓ contacts      - Contact relationships (user_id -> contact_user_id)
+✓ shares        - Video shares to contact user IDs
+
+SECURITY RATIONALE:
+- Old design: Server stored full social graph → exposed under subpoena
+- New design: Anonymous inbox system → cannot reveal contact identities
+- Privacy requirement: Eliminate ability to prove "Alice shared with Bob"
+
+================================================================================
+CODEBASE USAGE ANALYSIS
+================================================================================
+
+TABLE: invites
+Status: ✓ SAFE TO DROP - No code references found
+
+TABLE: contacts
+Status: ⚠ CANNOT DROP YET - 1 code reference found
+  Location: backend/src/index.ts, line 410-414
+  Purpose: Validate contact relationship before allowing share
+  Impact: POST /videos/:videoId/share endpoint uses this check
+
+TABLE: shares
+Status: ⚠ CANNOT DROP YET - 4 code references found
+  Location 1: backend/src/index.ts, line 284
+    Query: SELECT 1 FROM shares WHERE video_id = v.id AND contact_user_id = ?
+    Purpose: Check if user has video access via legacy share
+    Endpoint: GET /videos/:videoId
+
+  Location 2: backend/src/index.ts, line 344
+    Query: SELECT 1 FROM shares WHERE video_id = v.id AND contact_user_id = ?
+    Purpose: Check access for chunk download
+    Endpoint: GET /videos/:videoId/chunks/:chunkIndex
+
+  Location 3: backend/src/index.ts, line 426-432
+    Operation: INSERT INTO shares (id, video_id, contact_user_id, wrapped_key, created_at)
+    Purpose: Create legacy video share
+    Endpoint: POST /videos/:videoId/share (DEPRECATED in comments)
+
+  Location 4: backend/src/index.ts, line 536-539
+    Query: SELECT FROM shares s JOIN videos v WHERE s.contact_user_id = ?
+    Purpose: List videos shared with current user
+    Endpoint: GET /shared
+
+IMPACT: Cannot safely drop tables until all code references removed
+
+================================================================================
+FILES CREATED/MODIFIED
+================================================================================
+
+CREATED:
+  ✓ migrations/005_remove_deprecated_social_graph.sql
+    - DROP TABLE shares
+    - DROP TABLE contacts
+    - DROP TABLE invites
+    - Includes comprehensive comments on privacy rationale
+
+MODIFIED:
+  ✓ schema.sql
+    - Updated version from 2.0.0 to 2.1.0
+    - Replaced deprecated tables section with reference to migration 005
+    - Added note: "Deprecated social graph tables (invites, contacts, shares)
+      removed in migration 005"
+
+DOCUMENTATION CREATED:
+  ✓ DEPRECATED_TABLES_CLEANUP_REPORT.md
+    - Comprehensive analysis of tables and code usage
+    - Privacy design evolution explanation
+    - Phase 1, 2, 3 migration strategy
+    - Pre-migration checklist
+    - Testing recommendations
+
+  ✓ witness-validation/backend/DEPRECATED_TABLES_CLEANUP_CHECKLIST.md
+    - Detailed code changes required
+    - Line-by-line changes with before/after code
+    - Four specific changes needed in backend/src/index.ts
+    - Testing and deployment checklist
+
+  ✓ TASK_63_COMPLETION_SUMMARY.txt (this file)
+
+================================================================================
+CODE CHANGES REQUIRED (BLOCKING DEPLOYMENT)
+================================================================================
+
+BEFORE migration 005 can be deployed, update backend/src/index.ts:
+
+CHANGE 1: Remove deprecated POST /videos/:videoId/share endpoint
+  - Lines 379-435
+  - Either delete entirely OR return 410 Gone with deprecation message
+  - Also removes the contacts table validation at lines 410-414
+  - Also removes the shares table insert at lines 426-432
+
+CHANGE 2: Update GET /videos/:videoId (line 284)
+  - Remove: OR EXISTS (SELECT 1 FROM shares s WHERE ...)
+  - Clients should use inbox system instead
+  - Only check v.user_id = ? for ownership
+
+CHANGE 3: Update GET /videos/:videoId/chunks/:chunkIndex (line 344)
+  - Remove: OR EXISTS (SELECT 1 FROM shares s WHERE ...)
+  - Only check v.user_id = ? for ownership
+  - Note: Legacy share recipients will lose access (must migrate)
+
+CHANGE 4: Refactor or remove GET /shared endpoint (lines 523-554)
+  - Current implementation queries shares table
+  - New inbox system doesn't track user ownership of inboxes
+  - Options:
+    a) Remove endpoint (recommended)
+    b) Return empty list with deprecation notice
+    c) Requires architecture change to support
+
+TOTAL CODE IMPACT: ~40 lines of code changes
+
+================================================================================
+REPLACEMENT SYSTEM (ALREADY IMPLEMENTED)
+================================================================================
+
+The new privacy-preserving system is already implemented:
+  ✓ POST /videos/:videoId/share-inboxes
+    - Shares video with anonymous inbox IDs
+    - Wraps encryption key for inbox recipient
+    - Enables emergency alert mechanism
+
+  ✓ GET /inboxes/:inbox_id/videos
+    - Lists videos accessible to inbox
+    - No user identification possible
+
+  ✓ Anonymous inbox system
+    - Inboxes created with random UUIDs
+    - No server knowledge of inbox ownership
+    - X25519 key wrapping for encryption
+
+See: backend/src/routes/inbox.ts
+
+================================================================================
+MIGRATION VALIDATION
+================================================================================
+
+Migration 005 has been created and reviewed:
+  ✓ Correct drop order (shares → contacts → invites)
+  ✓ Correct handling of dependencies
+  ✓ Comprehensive comments explaining privacy rationale
+  ✓ References to DECISION-LOG.md
+
+Migration is SAFE but should only be run AFTER code changes completed.
+
+================================================================================
+DEPLOYMENT ROADMAP
+================================================================================
+
+WEEK 1 - Code Changes (REQUIRED FIRST):
+  1. Remove POST /videos/:videoId/share endpoint
+  2. Update GET /videos/:videoId access check
+  3. Update GET /videos/:videoId/chunks/:chunkIndex access check
+  4. Refactor or remove GET /shared endpoint
+  5. Run full test suite
+  6. Code review
+
+WEEK 2 - Testing:
+  1. Deploy code changes to staging
+  2. Test all video functionality
+  3. Verify no table reference errors
+  4. Test inbox-based sharing end-to-end
+
+WEEK 3 - Data Migration (if needed):
+  1. Audit production for any legacy shares data
+  2. Backup database
+  3. Create migration plan if data exists
+  4. Notify users if any access revoked
+
+WEEK 4 - Schema Migration:
+  1. Apply migration 005 in staging
+  2. Verify application works
+  3. Backup production database
+  4. Apply migration 005 to production
+  5. Monitor logs for any errors
+
+================================================================================
+VERIFICATION CHECKLIST
+================================================================================
+
+PRE-DEPLOYMENT VERIFICATION:
+  [ ] All code references to shares table removed
+  [ ] All code references to contacts table removed
+  [ ] All code references to invites table removed (if any)
+  [ ] POST /videos/:videoId/share endpoint deprecated or removed
+  [ ] GET /shared endpoint refactored or removed
+  [ ] All existing tests passing
+  [ ] New tests for inbox-based sharing passing
+  [ ] Code review approved
+  [ ] Staging environment tested
+
+DEPLOYMENT VERIFICATION:
+  [ ] Migration 005 executes successfully
+  [ ] Database integrity verified (no orphaned records)
+  [ ] Application starts without errors
+  [ ] All API endpoints working
+  [ ] Video upload/share/access flow working
+  [ ] Emergency alerts working
+  [ ] No errors in application logs
+
+POST-DEPLOYMENT VERIFICATION:
+  [ ] Monitor logs for 24 hours
+  [ ] Verify no "table not found" errors
+  [ ] Test video sharing with real clients
+  [ ] Verify backward compatibility messaging
+
+================================================================================
+PRIVACY COMPLIANCE
+================================================================================
+
+This change strengthens privacy posture:
+
+BEFORE (with deprecated tables):
+  ✗ Server can reveal contact relationships under subpoena
+  ✗ Server stores contact names and emails
+  ✗ Social graph centralized and vulnerable
+
+AFTER (with anonymous inbox system):
+  ✓ Server cannot identify contact recipients
+  ✓ No contact names stored server-side
+  ✓ Social graph only exists on user device
+  ✓ Subpoena resistance significantly improved
+  ✓ Supports GDPR, CCPA, and subpoena protection
+
+DECISION LOG REFERENCES:
+  - D12: Initial social graph privacy analysis
+  - D24: Anonymous inbox design
+  - D25: One inbox per contact decision
+  - D26: Inbox creation mechanism
+  - D27: Download tracking privacy
+  - D28: Contact backup encryption
+
+================================================================================
+SUMMARY
+================================================================================
+
+Task Status: ✓ ANALYSIS COMPLETE ✓ MIGRATION CREATED ⚠ BLOCKED ON CODE CHANGES
+
+Next Steps:
+1. Review DEPRECATED_TABLES_CLEANUP_CHECKLIST.md for code changes
+2. Update backend/src/index.ts per checklist
+3. Run test suite
+4. Code review and approval
+5. Deploy code changes to staging/production
+6. Then run migration 005
+
+Timeline: Ready for code changes, estimated 1 week to complete
+
+Contact: the team (project owner) for code review and deployment approval
+
+================================================================================

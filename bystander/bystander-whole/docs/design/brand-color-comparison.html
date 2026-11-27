@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witness — Brand Color Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0C0A09;
+  --surface: #1C1917;
+  --elevated: #292524;
+  --border: #44403C;
+  --border-subtle: #292524;
+  --text-1: #FAFAF9;
+  --text-2: #A8A29E;
+  --text-3: #78716C;
+  --red: #EF4444;
+  --green: #10B981;
+  --amber: #F59E0B;
+}
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { font-family: 'DM Sans', system-ui, sans-serif; background: var(--bg); color: var(--text-1); line-height: 1.5; }
+
+.page { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+header { padding: 48px 0 32px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 48px; }
+header h1 { font-family: 'Literata', Georgia, serif; font-size: 2rem; font-weight: 500; margin-bottom: 8px; }
+header p { color: var(--text-2); max-width: 600px; }
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+@media (max-width: 1000px) { .options-grid { grid-template-columns: 1fr; } }
+
+.option {
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.option:hover { border-color: var(--border); }
+
+.option-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.option-header h2 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.option-tag {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+
+.option-body { padding: 24px; }
+
+/* === PHONE MOCKUP === */
+.phone {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto 20px;
+  aspect-ratio: 375/812;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 32px;
+  overflow: hidden;
+  position: relative;
+}
+
+.phone .p-status {
+  height: 44px;
+  padding: 12px 20px 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.phone .p-content {
+  padding: 0 20px;
+  height: calc(100% - 44px - 52px);
+  display: flex;
+  flex-direction: column;
+}
+
+.phone .p-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0 8px;
+}
+
+.phone .p-ready-pill {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.phone .p-ready-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.phone .p-record-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.phone .p-record-btn {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 3px solid rgba(250,250,249,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.phone .p-record-inner {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--text-1);
+}
+
+.phone .p-hint {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.phone .p-recent {
+  padding-bottom: 8px;
+}
+.phone .p-recent-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.phone .p-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.phone .p-recent-item:last-child { border-bottom: none; }
+.phone .p-recent-thumb {
+  width: 40px;
+  height: 30px;
+  background: var(--elevated);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.phone .p-recent-title { font-size: 0.75rem; font-weight: 500; }
+.phone .p-recent-meta { font-size: 0.625rem; color: var(--text-3); }
+.phone .p-recent-check { width: 14px; height: 14px; margin-left: auto; }
+
+.phone .p-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--bg);
+}
+.phone .p-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.5625rem;
+  font-weight: 500;
+  min-width: 48px;
+}
+
+/* === COMPONENT SAMPLES === */
+.samples { margin-top: 20px; }
+.sample-section { margin-bottom: 16px; }
+.sample-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+
+.sample-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.sample-btn {
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  border: none;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.sample-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.sample-pill {
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sample-pill .sp-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.sample-links { display: flex; gap: 16px; }
+.sample-link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Brand mark container */
+.sample-marks {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.sample-mark-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Swatch row */
+.swatch-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+}
+.swatch {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.swatch-info {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.625rem;
+  color: var(--text-3);
+  margin-top: 4px;
+}
+
+/* Signal color reference */
+.signal-ref {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+.signal-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.6875rem;
+  color: var(--text-3);
+}
+.signal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* Notes */
+.option-notes {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+.option-notes p {
+  font-size: 0.8125rem;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.option-notes strong { color: var(--text-1); }
+
+/* Conflict check */
+.conflict-check {
+  margin-top: 12px;
+}
+.conflict-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.75rem;
+}
+.conflict-swatch {
+  width: 24px;
+  height: 16px;
+  border-radius: 3px;
+}
+.conflict-label { color: var(--text-3); }
+.conflict-verdict { font-weight: 600; }
+.conflict-pass { color: var(--green); }
+.conflict-warn { color: var(--amber); }
+
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>Brand Color Comparison</h1>
+  <p>Three options: current (no accent), teal, and terracotta. Each shown on the home screen, components, and brand mark. Signal colors (red/green/amber) shown for conflict reference.</p>
+</header>
+
+<!-- Signal color reference bar -->
+<div class="signal-ref" style="margin-bottom: 32px;">
+  <span style="font-size: 0.6875rem; color: var(--text-2); font-weight: 600; margin-right: 8px;">Signal colors (never change):</span>
+  <div class="signal-item"><div class="signal-dot" style="background: #EF4444;"></div> Recording / Danger</div>
+  <div class="signal-item"><div class="signal-dot" style="background: #10B981;"></div> Secured</div>
+  <div class="signal-item"><div class="signal-dot" style="background: #F59E0B;"></div> Warning</div>
+</div>
+
+<div class="options-grid">
+
+<!-- ============================================================
+     OPTION A: CURRENT (No accent)
+     ============================================================ -->
+<div class="option">
+  <div class="option-header">
+    <h2>A. No Accent (Current)</h2>
+    <span class="option-tag" style="background: rgba(168,162,158,0.1); color: var(--text-2);">Current</span>
+  </div>
+  <div class="option-body">
+    <div class="phone">
+      <div class="p-status"><span>9:41</span><span style="color: var(--text-3);">&#9679;&#9679;&#9679;</span></div>
+      <div class="p-content">
+        <div class="p-top">
+          <svg width="28" height="17" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#FAFAF9"/></svg>
+          <span class="p-ready-pill" style="background: rgba(16,185,129,0.1); color: #10B981;"><span class="p-ready-dot"></span> Ready</span>
+        </div>
+        <div class="p-record-area">
+          <div class="p-record-btn"><div class="p-record-inner"></div></div>
+          <div class="p-hint">Tap to record</div>
+        </div>
+        <div class="p-recent">
+          <div class="p-recent-label">Recent</div>
+          <div class="p-recent-item">
+            <div class="p-recent-thumb"></div>
+            <div><div class="p-recent-title">Feb 10 · 2:15 PM</div><div class="p-recent-meta">3:24 · Secured</div></div>
+            <svg class="p-recent-check" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div class="p-recent-item">
+            <div class="p-recent-thumb"></div>
+            <div><div class="p-recent-title">Feb 9 · 8:03 PM</div><div class="p-recent-meta">1:47 · Secured</div></div>
+            <svg class="p-recent-check" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="p-nav">
+        <div class="p-nav-item" style="color: var(--text-1);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg>
+          <span>Record</span>
+        </div>
+        <div class="p-nav-item" style="color: var(--text-3);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+          <span>Library</span>
+        </div>
+        <div class="p-nav-item" style="color: var(--text-3);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+          <span>Settings</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="samples">
+      <div class="sample-section">
+        <div class="sample-label">Primary Button</div>
+        <div class="sample-btns">
+          <button class="sample-btn" style="background: #FAFAF9; color: #0C0A09;">Record Again</button>
+          <button class="sample-btn" style="background: transparent; color: #FAFAF9; border: 1px solid #44403C;">View Library</button>
+        </div>
+      </div>
+      <div class="sample-section">
+        <div class="sample-label">Link / Active</div>
+        <div class="sample-links">
+          <a class="sample-link" style="color: #FAFAF9;">Active tab</a>
+          <a class="sample-link" style="color: #78716C;">Inactive tab</a>
+        </div>
+      </div>
+      <div class="sample-section">
+        <div class="sample-label">Brand Mark</div>
+        <div class="sample-marks">
+          <div class="sample-mark-box" style="background: var(--surface); border: 1px solid var(--border-subtle);">
+            <svg width="32" height="19" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#FAFAF9"/></svg>
+          </div>
+          <div class="sample-mark-box" style="background: #FAFAF9;">
+            <svg width="32" height="19" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#0C0A09" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#0C0A09" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#0C0A09"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="option-notes">
+      <p><strong>Identity through absence.</strong> White primary buttons, white active nav, white brand mark. Clean but generic — nothing says "Witness" except the eye mark shape. Swap the mark for any other icon and it could be any dark-mode app.</p>
+    </div>
+
+    <div class="conflict-check">
+      <div class="sample-label">Signal Conflict</div>
+      <div class="conflict-row">
+        <div class="conflict-swatch" style="background: #FAFAF9;"></div>
+        <span class="conflict-label">White vs signals →</span>
+        <span class="conflict-verdict conflict-pass">No conflict</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     OPTION B: TEAL
+     ============================================================ -->
+<div class="option">
+  <div class="option-header">
+    <h2>B. Teal</h2>
+    <span class="option-tag" style="background: rgba(20,184,166,0.1); color: #14B8A6;">Candidate</span>
+  </div>
+  <div class="option-body">
+
+    <!-- Teal variants swatch -->
+    <div style="margin-bottom: 16px;">
+      <div class="sample-label">Teal range</div>
+      <div class="swatch-row">
+        <div>
+          <div class="swatch" style="background: #0D9488;"></div>
+          <div class="swatch-info">#0D9488</div>
+          <div class="swatch-info">Dark</div>
+        </div>
+        <div>
+          <div class="swatch" style="background: #14B8A6;"></div>
+          <div class="swatch-info">#14B8A6</div>
+          <div class="swatch-info">Base</div>
+        </div>
+        <div>
+          <div class="swatch" style="background: #2DD4BF;"></div>
+          <div class="swatch-info">#2DD4BF</div>
+          <div class="swatch-info">Light</div>
+        </div>
+        <div>
+          <div class="swatch" style="background: #5EEAD4;"></div>
+          <div class="swatch-info">#5EEAD4</div>
+          <div class="swatch-info">Bright</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="p-status"><span>9:41</span><span style="color: var(--text-3);">&#9679;&#9679;&#9679;</span></div>
+      <div class="p-content">
+        <div class="p-top">
+          <svg width="28" height="17" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#14B8A6" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#14B8A6" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#14B8A6"/></svg>
+          <span class="p-ready-pill" style="background: rgba(16,185,129,0.1); color: #10B981;"><span class="p-ready-dot"></span> Ready</span>
+        </div>
+        <div class="p-record-area">
+          <div class="p-record-btn"><div class="p-record-inner"></div></div>
+          <div class="p-hint">Tap to record</div>
+        </div>
+        <div class="p-recent">
+          <div class="p-recent-label">Recent</div>
+          <div class="p-recent-item">
+            <div class="p-recent-thumb"></div>
+            <div><div class="p-recent-title">Feb 10 · 2:15 PM</div><div class="p-recent-meta">3:24 · Secured</div></div>
+            <svg class="p-recent-check" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div class="p-recent-item">
+            <div class="p-recent-thumb"></div>
+            <div><div class="p-recent-title">Feb 9 · 8:03 PM</div><div class="p-recent-meta">1:47 · Secured</div></div>
+            <svg class="p-recent-check" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="p-nav">
+        <div class="p-nav-item" style="color: #14B8A6;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg>
+          <span>Record</span>
+        </div>
+        <div class="p-nav-item" style="color: var(--text-3);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+          <span>Library</span>
+        </div>
+        <div class="p-nav-item" style="color: var(--text-3);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+          <span>Settings</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="samples">
+      <div class="sample-section">
+        <div class="sample-label">Primary Button</div>
+        <div class="sample-btns">
+          <button class="sample-btn" style="background: #14B8A6; color: #0C0A09;">Record Again</button>
+          <button class="sample-btn" style="background: transparent; color: #FAFAF9; border: 1px solid #44403C;">View Library</button>
+        </div>
+      </div>
+      <div class="sample-section">
+        <div class="sample-label">Link / Active</div>
+        <div class="sample-links">
+          <a class="sample-link" style="color: #14B8A6;">Active tab</a>
+          <a class="sample-link" style="color: #78716C;">Inactive tab</a>
+        </div>
+      </div>
+      <div class="sample-section">
+        <div class="sample-label">Brand Mark</div>
+        <div class="sample-marks">
+          <div class="sample-mark-box" style="background: var(--surface); border: 1px solid var(--border-subtle);">
+            <svg width="32" height="19" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#14B8A6" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#14B8A6" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#14B8A6"/></svg>
+          </div>
+          <div class="sample-mark-box" style="background: #14B8A6;">
+            <svg width="32" height="19" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#0C0A09" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#0C0A09" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#0C0A09"/></svg>
+          </div>
+          <div class="sample-mark-box" style="background: #FAFAF9;">
+            <svg width="32" height="19" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#14B8A6" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#14B8A6" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#14B8A6"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="option-notes">
+      <p><strong>Clarity, seeing through.</strong> Teal sits between blue and green — distinct from both signal colors. It reads as calm authority without corporate coldness. The eye mark in teal feels like "clear sight." Risk: proximity to secured-green (#10B981) — see conflict check below.</p>
+    </div>
+
+    <div class="conflict-check">
+      <div class="sample-label">Signal Conflict Check</div>
+      <div class="conflict-row">
+        <div class="conflict-swatch" style="background: #14B8A6;"></div>
+        <span class="conflict-label">Teal vs</span>
+        <div class="conflict-swatch" style="background: #EF4444;"></div>
+        <span class="conflict-label">Recording →</span>
+        <span class="conflict-verdict conflict-pass">Clear</span>
+      </div>
+      <div class="conflict-row">
+        <div class="conflict-swatch" style="background: #14B8A6;"></div>
+        <span class="conflict-label">Teal vs</span>
+        <div class="conflict-swatch" style="background: #10B981;"></div>
+        <span class="conflict-label">Secured →</span>
+        <span class="conflict-verdict conflict-warn">Close — distinguishable but related hue</span>
+      </div>
+      <div class="conflict-row">
+        <div class="conflict-swatch" style="background: #14B8A6;"></div>
+        <span class="conflict-label">Teal vs</span>
+        <div class="conflict-swatch" style="background: #F59E0B;"></div>
+        <span class="conflict-label">Warning →</span>
+        <span class="conflict-verdict conflict-pass">Clear</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     OPTION C: TERRACOTTA
+     ============================================================ -->
+<div class="option">
+  <div class="option-header">
+    <h2>C. Terracotta</h2>
+    <span class="option-tag" style="background: rgba(194,114,78,0.15); color: #C2724E;">Candidate</span>
+  </div>
+  <div class="option-body">
+
+    <!-- Terracotta variants swatch -->
+    <div style="margin-bottom: 16px;">
+      <div class="sample-label">Terracotta range</div>
+      <div class="swatch-row">
+        <div>
+          <div class="swatch" style="background: #9A5A3A;"></div>
+          <div class="swatch-info">#9A5A3A</div>
+          <div class="swatch-info">Dark</div>
+        </div>
+        <div>
+          <div class="swatch" style="background: #C2724E;"></div>
+          <div class="swatch-info">#C2724E</div>
+          <div class="swatch-info">Base</div>
+        </div>
+        <div>
+          <div class="swatch" style="background: #D4896A;"></div>
+          <div class="swatch-info">#D4896A</div>
+          <div class="swatch-info">Light</div>
+        </div>
+        <div>
+          <div class="swatch" style="background: #E8A88E;"></div>
+          <div class="swatch-info">#E8A88E</div>
+          <div class="swatch-info">Warm</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="p-status"><span>9:41</span><span style="color: var(--text-3);">&#9679;&#9679;&#9679;</span></div>
+      <div class="p-content">
+        <div class="p-top">
+          <svg width="28" height="17" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#C2724E" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#C2724E" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#C2724E"/></svg>
+          <span class="p-ready-pill" style="background: rgba(16,185,129,0.1); color: #10B981;"><span class="p-ready-dot"></span> Ready</span>
+        </div>
+        <div class="p-record-area">
+          <div class="p-record-btn"><div class="p-record-inner"></div></div>
+          <div class="p-hint">Tap to record</div>
+        </div>
+        <div class="p-recent">
+          <div class="p-recent-label">Recent</div>
+          <div class="p-recent-item">
+            <div class="p-recent-thumb"></div>
+            <div><div class="p-recent-title">Feb 10 · 2:15 PM</div><div class="p-recent-meta">3:24 · Secured</div></div>
+            <svg class="p-recent-check" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <div class="p-recent-item">
+            <div class="p-recent-thumb"></div>
+            <div><div class="p-recent-title">Feb 9 · 8:03 PM</div><div class="p-recent-meta">1:47 · Secured</div></div>
+            <svg class="p-recent-check" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="p-nav">
+        <div class="p-nav-item" style="color: #C2724E;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg>
+          <span>Record</span>
+        </div>
+        <div class="p-nav-item" style="color: var(--text-3);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+          <span>Library</span>
+        </div>
+        <div class="p-nav-item" style="color: var(--text-3);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+          <span>Settings</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="samples">
+      <div class="sample-section">
+        <div class="sample-label">Primary Button</div>
+        <div class="sample-btns">
+          <button class="sample-btn" style="background: #C2724E; color: #FAFAF9;">Record Again</button>
+          <button class="sample-btn" style="background: transparent; color: #FAFAF9; border: 1px solid #44403C;">View Library</button>
+        </div>
+      </div>
+      <div class="sample-section">
+        <div class="sample-label">Link / Active</div>
+        <div class="sample-links">
+          <a class="sample-link" style="color: #D4896A;">Active tab</a>
+          <a class="sample-link" style="color: #78716C;">Inactive tab</a>
+        </div>
+      </div>
+      <div class="sample-section">
+        <div class="sample-label">Brand Mark</div>
+        <div class="sample-marks">
+          <div class="sample-mark-box" style="background: var(--surface); border: 1px solid var(--border-subtle);">
+            <svg width="32" height="19" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#C2724E" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#C2724E" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#C2724E"/></svg>
+          </div>
+          <div class="sample-mark-box" style="background: #C2724E;">
+            <svg width="32" height="19" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#FAFAF9"/></svg>
+          </div>
+          <div class="sample-mark-box" style="background: #FAFAF9;">
+            <svg width="32" height="19" viewBox="0 0 80 48" fill="none"><path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#C2724E" stroke-width="3" fill="none"/><circle cx="40" cy="24" r="10" stroke="#C2724E" stroke-width="2.5" fill="none"/><circle cx="40" cy="24" r="4" fill="#C2724E"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="option-notes">
+      <p><strong>Earthy, grounded, of the people.</strong> Terracotta is warm clay — literally "baked earth." It pairs naturally with the warm stone backgrounds and feels human, not technological. No other app uses this palette. The eye mark in terracotta feels like something carved, not rendered. Risk: proximity to recording-red — see conflict check.</p>
+    </div>
+
+    <div class="conflict-check">
+      <div class="sample-label">Signal Conflict Check</div>
+      <div class="conflict-row">
+        <div class="conflict-swatch" style="background: #C2724E;"></div>
+        <span class="conflict-label">Terracotta vs</span>
+        <div class="conflict-swatch" style="background: #EF4444;"></div>
+        <span class="conflict-label">Recording →</span>
+        <span class="conflict-verdict conflict-warn">Warm family — distinguishable but both warm-toned</span>
+      </div>
+      <div class="conflict-row">
+        <div class="conflict-swatch" style="background: #C2724E;"></div>
+        <span class="conflict-label">Terracotta vs</span>
+        <div class="conflict-swatch" style="background: #10B981;"></div>
+        <span class="conflict-label">Secured →</span>
+        <span class="conflict-verdict conflict-pass">Clear</span>
+      </div>
+      <div class="conflict-row">
+        <div class="conflict-swatch" style="background: #C2724E;"></div>
+        <span class="conflict-label">Terracotta vs</span>
+        <div class="conflict-swatch" style="background: #F59E0B;"></div>
+        <span class="conflict-label">Warning →</span>
+        <span class="conflict-verdict conflict-warn">Adjacent warmth — distinguishable but related</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end options-grid -->
+
+<!-- ============================================================
+     SUMMARY
+     ============================================================ -->
+<div style="margin-top: 48px; padding: 24px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border-subtle);">
+  <div class="sample-label" style="margin-bottom: 12px;">Summary</div>
+  <table style="width: 100%; font-size: 0.875rem; border-collapse: collapse;">
+    <tr style="border-bottom: 1px solid var(--border-subtle);">
+      <th style="text-align: left; padding: 8px 12px; color: var(--text-3); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;">Option</th>
+      <th style="text-align: left; padding: 8px 12px; color: var(--text-3); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;">Memorable</th>
+      <th style="text-align: left; padding: 8px 12px; color: var(--text-3); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;">Signal Conflict</th>
+      <th style="text-align: left; padding: 8px 12px; color: var(--text-3); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;">Personality</th>
+      <th style="text-align: left; padding: 8px 12px; color: var(--text-3); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em;">Risk</th>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border-subtle);">
+      <td style="padding: 8px 12px; color: var(--text-2);">A. No accent</td>
+      <td style="padding: 8px 12px; color: var(--text-3);">Low</td>
+      <td style="padding: 8px 12px; color: var(--green);">None</td>
+      <td style="padding: 8px 12px; color: var(--text-3);">Restrained, invisible</td>
+      <td style="padding: 8px 12px; color: var(--text-3);">Forgettable</td>
+    </tr>
+    <tr style="border-bottom: 1px solid var(--border-subtle);">
+      <td style="padding: 8px 12px; color: var(--text-2);">B. Teal</td>
+      <td style="padding: 8px 12px; color: var(--text-1);">High</td>
+      <td style="padding: 8px 12px; color: var(--amber);">Near secured-green</td>
+      <td style="padding: 8px 12px; color: var(--text-2);">Clarity, calm authority</td>
+      <td style="padding: 8px 12px; color: var(--text-3);">Teal/green confusion at small sizes</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px 12px; color: var(--text-2);">C. Terracotta</td>
+      <td style="padding: 8px 12px; color: var(--text-1);">High</td>
+      <td style="padding: 8px 12px; color: var(--amber);">Near red + amber</td>
+      <td style="padding: 8px 12px; color: var(--text-2);">Earthy, human, grounded</td>
+      <td style="padding: 8px 12px; color: var(--text-3);">Red/terracotta confusion during recording</td>
+    </tr>
+  </table>
+</div>
+
+</div>
+</body>
+</html>

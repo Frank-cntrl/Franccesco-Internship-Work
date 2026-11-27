@@ -1,0 +1,12 @@
+# Spike: Argon2id Memory Ceiling Test
+# This is a TEMPORARY worker for testing only.
+# Delete after spike is complete: npx wrangler delete
+name = "argon2-memory-ceiling-spike"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+# No bindings needed - this is a pure compute test
+
+[dev]
+port = 8790
+local_protocol = "http"

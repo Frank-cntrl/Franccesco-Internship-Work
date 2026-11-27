@@ -1,0 +1,177 @@
+# OWASP ZAP Configuration for Witness Backend API
+# https://www.zaproxy.org/docs/docker/api-scan/
+
+---
+env:
+  contexts:
+    - name: "Witness API"
+      urls:
+        - "https://YOUR_WORKERS_DEV.workers.dev"
+      includePaths:
+        - "https://YOUR_WORKERS_DEV.workers.dev/.*"
+      excludePaths:
+        # Exclude metrics endpoint (internal use)
+        - "https://YOUR_WORKERS_DEV.workers.dev/metrics.*"
+      authentication:
+        method: "script"
+        parameters:
+          script: "auth-script.js"
+      sessionManagement:
+        method: "cookie"
+      users:
+        - name: "test-user"
+          credentials:
+            username: "${ZAP_TEST_USER}"
+            password: "${ZAP_TEST_PASSWORD}"
+
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  # Import OpenAPI specification
+  - type: openapi
+    parameters:
+      apiFile: "openapi.yaml"
+      targetUrl: "https://YOUR_WORKERS_DEV.workers.dev"
+      context: "Witness API"
+
+  # Passive scan (no active attacks)
+  - type: passiveScan-config
+    parameters:
+      maxAlertsPerRule: 10
+      scanOnlyInScope: true
+      maxBodySizeInBytesToScan: 10000
+
+  # Spider the API
+  - type: spider
+    parameters:
+      context: "Witness API"
+      maxDuration: 5
+      maxDepth: 10
+      maxChildren: 10
+
+  # Active scan configuration
+  - type: activeScan
+    parameters:
+      context: "Witness API"
+      policy: "API-Scan"
+      maxRuleDurationInMins: 5
+      maxScanDurationInMins: 30
+      threadPerHost: 5
+      delayInMs: 100
+      scanOnlyInScope: true
+      injectPluginIdHeader: true
+
+  # Report generation
+  - type: report
+    parameters:
+      template: "traditional-html"
+      reportDir: "/zap/reports"
+      reportFile: "witness-api-scan"
+      reportTitle: "Witness API Security Scan"
+      reportDescription: "OWASP ZAP API security scan results"
+    risks:
+      - high
+      - medium
+      - low
+      - info
+
+  - type: report
+    parameters:
+      template: "sarif-json"
+      reportDir: "/zap/reports"
+      reportFile: "witness-api-scan"
+
+  - type: report
+    parameters:
+      template: "traditional-json"
+      reportDir: "/zap/reports"
+      reportFile: "witness-api-scan-full"
+
+# Rule configuration
+alertFilters:
+  # These rules are informational and often false positives for APIs
+  - ruleId: 10015  # Incomplete or No Cache-control and Pragma HTTP Header Set
+    newRisk: "Info"
+  - ruleId: 10021  # X-Content-Type-Options Header Missing
+    newRisk: "Info"
+  - ruleId: 10038  # Content Security Policy Header Not Set
+    newRisk: "Info"
+
+# Active scan policy (which checks to run)
+scanPolicies:
+  - name: "API-Scan"
+    defaultStrength: "Medium"
+    defaultThreshold: "Medium"
+    rules:
+      # SQL Injection
+      - id: 40018
+        strength: "High"
+        threshold: "Low"
+      # Cross-Site Scripting (Reflected)
+      - id: 40012
+        strength: "High"
+        threshold: "Low"
+      # Cross-Site Scripting (Persistent)
+      - id: 40014
+        strength: "High"
+        threshold: "Low"
+      # Server Side Include
+      - id: 40009
+        strength: "Medium"
+        threshold: "Medium"
+      # Remote File Inclusion
+      - id: 7
+        strength: "High"
+        threshold: "Low"
+      # External Redirect
+      - id: 20019
+        strength: "High"
+        threshold: "Low"
+      # CRLF Injection
+      - id: 40003
+        strength: "High"
+        threshold: "Low"
+      # Parameter Tampering
+      - id: 40008
+        strength: "High"
+        threshold: "Low"
+      # Path Traversal
+      - id: 6
+        strength: "High"
+        threshold: "Low"
+      # Remote OS Command Injection
+      - id: 90020
+        strength: "High"
+        threshold: "Low"
+      # XML External Entity Attack
+      - id: 90023
+        strength: "High"
+        threshold: "Low"
+      # Server Side Request Forgery
+      - id: 40046
+        strength: "High"
+        threshold: "Low"
+      # LDAP Injection
+      - id: 40015
+        strength: "Medium"
+        threshold: "Medium"
+      # Buffer Overflow
+      - id: 30001
+        strength: "Medium"
+        threshold: "Medium"
+      # Format String Error
+      - id: 30002
+        strength: "Medium"
+        threshold: "Medium"
+      # Integer Overflow
+      - id: 30003
+        strength: "Medium"
+        threshold: "Medium"
+      # Disable rules that don't apply to REST APIs
+      - id: 40017  # Cross-Site Scripting (DOM Based) - not applicable to APIs
+        enabled: false
+      - id: 40016  # Cross-Site Scripting (Callback) - not applicable to APIs
+        enabled: false

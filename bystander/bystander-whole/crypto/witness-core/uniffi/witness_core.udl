@@ -1,0 +1,19 @@
+// witness_core.udl — UniFFI interface definition (documentation)
+//
+// This UDL file defines the namespace. All types and functions are exported
+// via Rust proc-macros (#[derive(uniffi::Object)], #[uniffi::export], etc.)
+// rather than UDL definitions. The UDL serves as the namespace declaration
+// required by uniffi::setup_scaffolding!() and generate_scaffolding().
+//
+// The actual FFI surface is defined by proc-macro annotations in:
+//   - src/vault.rs    — CryptoVault (Object), CacheBundle (Record)
+//   - src/chunk.rs    — EncryptedChunk (Record), DecryptedChunk (Record)
+//   - src/signing.rs  — SigningAlgorithm (Enum)
+//   - src/error.rs    — WitnessError (Error)
+//   - src/lib.rs      — All free functions (#[uniffi::export])
+//
+// To regenerate bindings:
+//   uniffi-bindgen generate --library target/debug/libwitness_core.dylib --language kotlin
+//   uniffi-bindgen generate --library target/debug/libwitness_core.dylib --language swift
+
+namespace witness_core {};

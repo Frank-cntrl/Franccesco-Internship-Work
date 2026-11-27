@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witness Architecture Decision Briefs</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --border: #e0e0e0;
+    --text: #1a1a1a;
+    --muted: #666;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+  }
+  h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .subtitle {
+    color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem;
+    padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);
+  }
+  h2 {
+    font-size: 1.35rem; font-weight: 700; margin: 2.5rem 0 0.75rem;
+    padding-top: 1.5rem; border-top: 2px solid var(--border);
+  }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+  h3 { font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
+  h4 { font-size: 0.95rem; font-weight: 600; margin: 0.75rem 0 0.4rem; }
+  p { margin-bottom: 0.75rem; }
+  ul { margin: 0.4rem 0 0.75rem 1.25rem; }
+  li { margin-bottom: 0.2rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.25rem 1.5rem; margin: 1rem 0;
+  }
+  .card-accent { border-left: 4px solid var(--accent); }
+  .card-green { border-left: 4px solid var(--green); background: var(--green-light); }
+  .card-amber { border-left: 4px solid var(--amber); background: var(--amber-light); }
+  .card-red { border-left: 4px solid var(--red); background: var(--red-light); }
+  .card-purple { border-left: 4px solid var(--purple); background: var(--purple-light); }
+  .label {
+    display: inline-block; font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.5rem;
+  }
+  .label-root { background: var(--accent); color: white; }
+  .label-depends { background: var(--purple); color: white; }
+  .label-bridge { background: var(--amber); color: white; }
+  .label-crosscut { background: #6b7280; color: white; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem;
+  }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  th {
+    font-weight: 600; background: var(--bg); font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted);
+  }
+  .option {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.75rem 1rem; margin: 0.5rem 0;
+  }
+  .option-title { font-weight: 600; margin-bottom: 0.25rem; }
+  .option-body { font-size: 0.9rem; color: var(--muted); }
+  .pro { color: var(--green); }
+  .con { color: var(--red); }
+  .neutral { color: var(--amber); }
+  .pro::before { content: "+ "; font-weight: 700; }
+  .con::before { content: "- "; font-weight: 700; }
+  .neutral::before { content: "~ "; font-weight: 700; }
+  .tradeoff-list { list-style: none; padding: 0; margin: 0.5rem 0; font-size: 0.9rem; }
+  .tradeoff-list li { padding: 0.2rem 0; }
+  .mermaid { margin: 1rem 0; text-align: center; }
+  .current-state {
+    background: var(--red-light); border: 1px solid #fca5a5;
+    border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.9rem; margin: 0.75rem 0;
+  }
+  .current-state strong { color: var(--red); }
+  .section-intro { font-size: 0.95rem; color: var(--muted); margin-bottom: 1rem; }
+  .decision-status {
+    display: inline-block; font-size: 0.75rem; font-weight: 600;
+    padding: 0.2rem 0.6rem; border-radius: 12px; margin-left: 0.5rem; vertical-align: middle;
+  }
+  .status-open { background: var(--amber-light); color: var(--amber); border: 1px solid var(--amber); }
+  .status-leaning { background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent); }
+  .status-decided { background: var(--green-light); color: var(--green); border: 1px solid var(--green); }
+  .status-proposal { background: var(--purple-light); color: var(--purple); border: 1px solid var(--purple); }
+  .key-insight {
+    background: var(--accent-light); border: 1px solid #bfdbfe;
+    border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.9rem; margin: 0.75rem 0;
+  }
+  .toc {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem 1.5rem; margin: 1.5rem 0;
+  }
+  .toc-title {
+    font-weight: 700; font-size: 0.85rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.5rem;
+  }
+  .toc-list { list-style: none; padding: 0; }
+  .toc-list li { padding: 0.2rem 0; font-size: 0.9rem; }
+  .toc-list a { color: var(--accent); text-decoration: none; }
+  .toc-list a:hover { text-decoration: underline; }
+  .tag {
+    display: inline-block; font-size: 0.65rem; font-weight: 600;
+    padding: 0.1rem 0.4rem; border-radius: 3px; margin-left: 0.25rem; vertical-align: middle;
+  }
+  .tag-root { background: var(--accent-light); color: var(--accent); }
+  .tag-dep { background: var(--purple-light); color: var(--purple); }
+  .tag-crosscut { background: #f3f4f6; color: #6b7280; }
+  details {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; margin: 0.75rem 0; padding: 0 1.25rem;
+  }
+  details[open] { padding-bottom: 1rem; }
+  summary {
+    padding: 0.75rem 0; font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; color: var(--accent);
+  }
+  summary:hover { text-decoration: underline; }
+  .cluster-header {
+    background: var(--accent-light); border: 1px solid #bfdbfe;
+    border-radius: 8px; padding: 1rem 1.5rem; margin: 1rem 0;
+  }
+  .cluster-header h3 { margin-top: 0; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<h1>Witness Architecture Decision Briefs</h1>
+<p class="subtitle">
+  19 Decisions, 7 Audits, Full Context for Each<br>
+  Generated: 2026-02-07 &middot; Status: All decisions OPEN
+</p>
+
+<div class="card card-accent">
+  <h4>How to use this document</h4>
+  <p style="margin-bottom:0.4rem">Each decision includes: plain-language summary, locked constraints, options with tradeoffs, relevant audit findings (collapsible), legal implications (collapsible), and a recommendation. Decisions are grouped into clusters that should be decided together.</p>
+  <p style="margin-bottom:0"><strong>Start with Cluster 1</strong> (D5 + D8) -- these are the two root decisions with the highest adversary impact, and most other decisions depend on them.</p>
+</div>
+
+<h2>Full Dependency Map (D1-D19)</h2>
+
+<div class="mermaid">
+flowchart TD
+    subgraph tier1["Tier 1: Key Management + Sharing"]
+        D5["<b>D5:</b> Password Role"]:::root
+        D8["<b>D8:</b> Contact Sharing"]:::root
+    end
+
+    subgraph evidence["Evidence & Provenance"]
+        D1["<b>D1:</b> Evidence Standard"]:::root
+        D2["<b>D2:</b> Signing Approach"]
+        D3["<b>D3:</b> Signing Key Survival"]
+        D4["<b>D4:</b> Timestamp Trust"]
+        D13["<b>D13:</b> What Gets Signed"]
+        D14["<b>D14:</b> Who Verifies"]
+    end
+
+    subgraph downstream["Downstream / Recovery"]
+        D6["<b>D6:</b> What Gets Backed Up"]
+        D7["<b>D7:</b> Device Loss Survival"]
+        D9["<b>D9:</b> Multi-Device Sync"]
+        D10["<b>D10:</b> Social Recovery"]:::bridge
+        D11["<b>D11:</b> Revocation"]:::bridge
+        D12["<b>D12:</b> Server Brute-Force"]:::bridge
+        D17["<b>D17:</b> Client Key Lifecycle"]
+    end
+
+    subgraph crosscut["Cross-cutting"]
+        D15["<b>D15:</b> Logging Policy"]
+        D16["<b>D16:</b> Transport Security"]
+        D18["<b>D18:</b> Data Retention"]
+        D19["<b>D19:</b> Doc Truth"]
+    end
+
+    D5 --> D6
+    D5 --> D12
+    D5 --> D17
+    D8 --> D10
+    D8 --> D11
+    D8 --> D12
+    D1 --> D2
+    D1 --> D4
+    D1 --> D13
+    D2 --> D3
+    D3 --> D6
+    D6 --> D7
+    D6 --> D9
+    D7 --> D10
+    D13 --> D14
+    D14 --> D2
+
+    classDef root fill:#2563eb,color:#fff,stroke:#1d4ed8
+    classDef bridge fill:#d97706,color:#fff,stroke:#b45309
+    classDef default fill:#fff,color:#1a1a1a,stroke:#d1d5db
+</div>
+
+<div class="toc">
+  <div class="toc-title">Table of Contents</div>
+  <ul class="toc-list">
+    <li><strong>Cluster 1: Key Management + Sharing (decide first)</strong></li>
+    <li>&nbsp;&nbsp;<a href="#d5">D5: Password Role</a> <span class="tag tag-root">ROOT</span></li>
+    <li>&nbsp;&nbsp;<a href="#d8">D8: Contact Sharing Model</a> <span class="tag tag-root">ROOT</span></li>
+    <li>&nbsp;&nbsp;<a href="#d10">D10: Social Recovery</a> <span class="tag tag-dep">BRIDGE</span></li>
+    <li>&nbsp;&nbsp;<a href="#d11">D11: Revocation Model</a> <span class="tag tag-dep">BRIDGE</span></li>
+    <li>&nbsp;&nbsp;<a href="#d12">D12: Server Brute-Force Surface</a> <span class="tag tag-dep">BRIDGE</span></li>
+    <li><strong>Cluster 2: Evidence & Provenance</strong></li>
+    <li>&nbsp;&nbsp;<a href="#d1">D1: Evidence Standard</a> <span class="tag tag-root">ROOT</span></li>
+    <li>&nbsp;&nbsp;<a href="#d2">D2: Signing Approach</a></li>
+    <li>&nbsp;&nbsp;<a href="#d3">D3: Signing Key Survival</a></li>
+    <li>&nbsp;&nbsp;<a href="#d4">D4: Timestamp Trust</a></li>
+    <li>&nbsp;&nbsp;<a href="#d13">D13: What Gets Signed</a></li>
+    <li>&nbsp;&nbsp;<a href="#d14">D14: Who Verifies</a></li>
+    <li><strong>Cluster 3: Downstream / Recovery</strong></li>
+    <li>&nbsp;&nbsp;<a href="#d6">D6: What Gets Backed Up</a></li>
+    <li>&nbsp;&nbsp;<a href="#d7">D7: Device Loss Survival</a></li>
+    <li>&nbsp;&nbsp;<a href="#d9">D9: Multi-Device Sync</a></li>
+    <li>&nbsp;&nbsp;<a href="#d17">D17: Client Key Lifecycle</a></li>
+    <li><strong>Cluster 4: Cross-cutting</strong></li>
+    <li>&nbsp;&nbsp;<a href="#d15">D15: Logging Policy</a></li>
+    <li>&nbsp;&nbsp;<a href="#d16">D16: Transport Security</a></li>
+    <li>&nbsp;&nbsp;<a href="#d18">D18: Data Retention</a></li>
+    <li><strong>Cluster 5: Last</strong></li>
+    <li>&nbsp;&nbsp;<a href="#d19">D19: Documentation Truth</a></li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- CLUSTER 1: KEY MANAGEMENT + SHARING -->
+<!-- ============================================================ -->
+
+<h2>Cluster 1: Key Management & Sharing</h2>
+<p class="section-intro">These two root decisions have the highest adversary impact (D5: 8 STRONG, D8: 5 STRONG from the adversary model audit) and constrain nearly every downstream decision. They share three bridge decisions (D10, D11, D12) and must be decided together.</p>
+
+<!-- D5 -->
+<h3 id="d5">D5: Password Role <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-root">Root Decision</span></p>
+
+<p class="section-intro">Does the user's password protect cryptographic key material, or is it only used for API authentication? This is the single decision with the most adversary impact -- it touches 8 adversary scenarios with STRONG relevance.</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>Users have weak passwords.</strong> This population is not choosing 20-character random passwords. Password-derived encryption is only as strong as the password.</li>
+    <li><strong>No written-down recovery codes.</strong> Homes get searched. Physical backup is a liability for this user base.</li>
+    <li><strong>Apps only for beta.</strong> Both Android and iOS have hardware Keystores, so device-bound keys are viable.</li>
+    <li><strong>Server data is subpoenable.</strong> Anything on the server encrypted with a password-derived key can be compelled + brute-forced offline (audit-legal-constraints: Lavabit precedent, SCA warrant authority).</li>
+  </ul>
+</div>
+
+<div class="current-state">
+  <strong>Current implementation:</strong> PBKDF2-SHA256 (not Argon2id as docs claim) derives a master key from the password. This master key wraps X25519 and Ed25519 private keys, which are stored on the server. The master key is persisted to EncryptedSharedPreferences (contradicting docs claiming "held in memory only"), meaning Cellebrite extraction on an unlocked device gets the master key without needing the password.
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Auth + Key Derivation (current model, fixed)</div>
+  <div class="option-body">Fix PBKDF2 to Argon2id with proper parameters. Password still derives the master key that wraps identity keys on the server. Keep the same architecture but with stronger crypto.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">User can recover identity keys on new device by entering password alone.</li>
+    <li class="pro">Less architectural change from current state.</li>
+    <li class="con">Even with Argon2id, a 6-character password has ~36 bits of entropy. With GPU cracking, that is breakable in days.</li>
+    <li class="con">Creates the ONLY brute-force vector in the entire system. Every other key is 256-bit random.</li>
+    <li class="con">Legal: server-held password-wrapped blobs can be compelled via warrant + brute-forced offline. Law enforcement doesn't need the password -- they need the blob and time.</li>
+    <li class="con">Cellebrite finding (Android audit NEW-1): master key persists to disk, available without password on unlocked device.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Auth Only (password protects zero key material)</div>
+  <div class="option-body">Password is hashed (bcrypt or Argon2id) for login verification only. All key material lives in hardware Keystores on-device and is backed up via Block Store / iCloud Keychain. Nothing on the server is brute-forceable.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Nothing on server is brute-forceable. Nation-state adversary with full server access gets encrypted blobs they can never decrypt.</li>
+    <li class="pro">Password weakness doesn't compromise key material -- only API access.</li>
+    <li class="pro">Simplifies codebase: removes MasterKeyManager, RecoveryKeyManager, SessionKeyHolder, client-side Argon2id, 5 server columns, /auth/recover endpoint.</li>
+    <li class="pro">Legal: strongest "can't produce what we don't have" defense (Signal precedent). No password-wrapped keys to compel.</li>
+    <li class="con">Recovery depends entirely on Block Store/iCloud + contacts. If both fail, keys are permanently lost.</li>
+    <li class="con">De-Googled Android users with no contacts have zero recovery path.</li>
+    <li class="neutral">Password reset becomes trivial (just reset auth) but does not restore key material -- that comes from Block Store or contacts.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (12 findings)</summary>
+  <div class="card">
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li><strong>NEW-1 (CRITICAL):</strong> Master key persists to EncryptedSharedPreferences. App re-open from recents restores master key WITHOUT password. Docs say "held in memory only" -- code contradicts this. Effective security boundary is device lock screen, not user password.</li>
+      <li><strong>NEW-12 (HIGH):</strong> Recovery key wrapping uses SHA-256 (no salt, no iterations) instead of Argon2id -- bypasses key stretching entirely.</li>
+      <li>Argon2id parameters: 19MB/3 iterations/1 parallelism -- below OWASP recommended 64MB.</li>
+    </ul>
+    <h4>From backend codebase audit</h4>
+    <ul>
+      <li><strong>NEW-12 (HIGH):</strong> Password reset doesn't re-wrap Ed25519 signing key. Only X25519 key is updated. After password reset, user cannot sign chunk uploads -- uploading is silently broken.</li>
+      <li><strong>NEW-13 (CRITICAL):</strong> IS_PRODUCTION=false hardcoded. Password validation bypassed, rate limiting disabled. All security controls are off.</li>
+      <li><strong>Confirmed C8:</strong> Rate limiting disabled and uses per-worker memory (not durable).</li>
+    </ul>
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>S1 (compound scenario):</strong> Protest arrest + forensic extraction + timestamp correlation. If Cellebrite succeeds on unlocked device, master key obtained without password.</li>
+      <li><strong>S3:</strong> ICE + phone seizure + database cross-reference. Server-side PII encryption keys compellable.</li>
+      <li><strong>C9 (capability):</strong> Forced biometric unlock. Biometric is compellable (US), passcode is not -- but master key persists to disk regardless.</li>
+      <li><strong>E5:</strong> UK: 2-5yr imprisonment for refusing to decrypt. Password-derived keys create a compelled decryption target.</li>
+    </ul>
+    <h4>From documentation audit</h4>
+    <ul>
+      <li><strong>C7 (CRITICAL):</strong> Privacy policy claims bcrypt. SECURITY.md claims Argon2id. Actual implementation: PBKDF2-SHA256. Three documents, three different claims, none correct.</li>
+      <li><strong>R2:</strong> PBKDF2 brute-forceable on server -- known, no resolution path.</li>
+    </ul>
+  </div>
+</details>
+
+<details>
+  <summary>Legal implications</summary>
+  <div class="card">
+    <h4>Subpoena / warrant exposure</h4>
+    <p>Under SCA 18 USC 2703, a warrant compels production of all stored data including <code>encrypted_private_key</code>, <code>encrypted_signing_private_key</code>, and <code>recovery_wrapped_master_key</code>. If these are password-wrapped, law enforcement can brute-force the password offline with no rate limiting.</p>
+    <h4>Lavabit precedent</h4>
+    <p>Courts demanded SSL keys that protected all users. Our per-user password-wrapped keys are better than a single shared secret, but still brute-forceable. Option B eliminates this entire attack surface.</p>
+    <h4>Signal precedent (strongest position)</h4>
+    <p>Signal produces only account creation timestamp and last connection date. With Option B, we similarly cannot produce decryption-capable key material because we never had it.</p>
+    <h4>FTC Section 5</h4>
+    <p>SECURITY.md currently claims stronger protections than exist (Argon2id when it is PBKDF2, "memory only" when keys persist to disk). This is an FTC deception risk regardless of which option we choose -- but Option B eliminates the mismatch by removing the server-side keys entirely.</p>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option B (Auth Only)</h4>
+  <p>The case is overwhelming. Option A creates the only brute-force vector in a system where everything else is 256-bit random. The current implementation has multiple compounding weaknesses (PBKDF2 not Argon2id, key persists to disk, IS_PRODUCTION=false disables rate limiting, password reset breaks signing). Fixing all of these is more work than removing the entire subsystem.</p>
+  <p>Option B eliminates 5 server columns, 3 Android managers, 1 endpoint, and the only brute-forceable material in the system. It aligns with the Signal model and provides the strongest legal defense. The tradeoff -- recovery depends on Block Store/contacts instead of password -- is acceptable because password-based recovery was never actually secure for this population.</p>
+</div>
+
+<!-- D8 -->
+<h3 id="d8">D8: Contact Sharing Model <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-root">Root Decision</span></p>
+
+<p class="section-intro">How do trusted contacts get access to the user's videos? This determines blast radius on contact compromise, revocation capability, and recovery mechanics. Second-highest adversary impact (5 STRONG scenarios).</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>One compromised contact must not equal total compromise.</strong> Scenario S6 from the adversary audit: compromised contact + library key + no forward secrecy = ALL past and future recordings exposed. This is the single highest-impact scenario identified.</li>
+    <li><strong>Revocation matters for this population.</strong> An abusive ex who was once a trusted contact must be fully cut off. For DV survivors this is safety, not a feature request.</li>
+    <li><strong>Apps only for beta.</strong> Both sides have hardware Keystores, so contact's private key can be hardware-bound.</li>
+    <li><strong>Recovery must work.</strong> The library key must be recoverable after device loss. Contacts are one of two recovery paths (alongside Block Store).</li>
+  </ul>
+</div>
+
+<div class="current-state">
+  <strong>Current implementation:</strong> Two parallel sharing systems exist. (1) Legacy AES-256 per-contact via inboxes, (2) X25519 re-encryption for library sharing. Library sharing feature flag is permanently disabled but contact flow creates library shares anyway (Android NEW-7). Shares are useless since video keys are never wrapped with library key. The web viewer stores library keys in localStorage forever with no expiration and no clear mechanism (Web NEW-4, NEW-10).
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Library Key Sharing</div>
+  <div class="option-body">Contact receives the library key directly. Uses it to unwrap all video keys. This is the simplest model and what the prototype partially implements.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Simple. One key = all videos, including future recordings. No per-video wrapping needed.</li>
+    <li class="pro">Recovery is trivial: contact already has the library key, sends it back.</li>
+    <li class="pro">No retroactive wrapping when contact is added to pre-existing videos.</li>
+    <li class="con">One compromised contact = ALL videos exposed (past + future). This is scenario S6.</li>
+    <li class="con">No per-contact isolation. All contacts share the same secret.</li>
+    <li class="con">Revocation requires generating a new library key, re-wrapping ALL video keys, and re-sharing with remaining contacts. O(n) operation where n = total videos.</li>
+    <li class="con">Web viewer finding: library keys stored in localStorage forever, never cleared even on sign-out (Web NEW-4). Revocation is a lie for already-cached keys.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Per-Contact X25519 Wrapping</div>
+  <div class="option-body">Each contact has their own X25519 keypair in their device Keystore. Video keys are individually wrapped to each contact's public key using ephemeral ECDH. Contact's private key is hardware-bound and non-extractable.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Per-contact isolation. Compromising contact A does not affect contact B.</li>
+    <li class="pro">Contact's private key is hardware-bound (apps-only = real Keystores on both sides).</li>
+    <li class="pro">Revocation is clean: stop wrapping new keys for that contact, delete their wrapped keys from server.</li>
+    <li class="pro">Already partially implemented: X25519 per-contact wrapping code exists in the codebase.</li>
+    <li class="con">200 videos = 200 wrapped keys per contact. More data, more server storage, more operations.</li>
+    <li class="con">Adding a new contact to pre-existing videos requires retroactive wrapping of all past video keys.</li>
+    <li class="con">Recovery is complex: contact has per-video keys, not one master key. Need separate recovery mechanism.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Hybrid (per-contact viewing + library key recovery)</div>
+  <div class="option-body">Normal viewing: contacts access via per-video X25519-wrapped keys (compartmentalized). Recovery: contacts also hold the library key wrapped to their X25519 public key. They unwrap it only during recovery.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Best isolation during normal operation (per-contact, per-video).</li>
+    <li class="pro">Recovery still works via library key unwrapping.</li>
+    <li class="con">Most complex: two sharing paths to build and maintain.</li>
+    <li class="con">Isolation is policy, not cryptographic: contact CAN unwrap the library key blob at any time (it is on the server wrapped to their pubkey). The per-video wrapping is a convenience isolation, not a security boundary.</li>
+    <li class="con">Still requires retroactive wrapping for pre-existing videos.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (11 findings)</summary>
+  <div class="card">
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>S6 (highest-impact scenario):</strong> Compromised contact + library key + no forward secrecy + no revocation = total compromise. One contact = all recordings, past and future.</li>
+      <li><strong>S2:</strong> DV abuser discovers app via Family Link, forces unlock, discovers contacts + recordings.</li>
+      <li><strong>G7:</strong> Social engineering targeting contacts. Recovery depends entirely on social trust.</li>
+      <li><strong>C8:</strong> Recovery key interception during social recovery. Library key exposed in transit.</li>
+    </ul>
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li><strong>NEW-7 (MEDIUM):</strong> Library sharing feature flag permanently disabled but contact flow creates library shares. Shares are useless since video keys never wrapped with library key.</li>
+      <li><strong>NEW-8 (MEDIUM):</strong> Two competing X25519 key management systems with different security properties.</li>
+      <li><strong>NEW-3 (HIGH):</strong> InboxKeyStorage never zeros X25519 private keys after use -- memory forensics risk.</li>
+    </ul>
+    <h4>From web viewer audit</h4>
+    <ul>
+      <li><strong>NEW-4 (HIGH):</strong> Library keys survive sign-out. clearLibraryShares() exists but is never called. Server-side revocation is meaningless for already-cached content.</li>
+      <li><strong>NEW-10 (HIGH):</strong> Non-expiring, non-rotatable ShareCredential in localStorage. Permanent bearer token in plaintext.</li>
+    </ul>
+    <h4>From backend codebase audit</h4>
+    <ul>
+      <li><strong>NEW-9 (MEDIUM):</strong> Two parallel sharing systems with no migration path (inbox-based + library-based + share-tokens).</li>
+      <li><strong>NEW-7 (HIGH):</strong> Library share /access endpoint leaks owner email. Violates zero-knowledge claims.</li>
+    </ul>
+  </div>
+</details>
+
+<details>
+  <summary>Legal implications</summary>
+  <div class="card">
+    <h4>Sharing graph exposure</h4>
+    <p>The sharing relationship metadata (who shared with whom) is stored on the server and producible via court order (SCA 2703(d)). Current SECURITY.md claims sharing relationships are opaque -- but backend audit found <code>shares.owner_id</code> exists, contradicting this. Regardless of which sharing model is chosen, the server knows the sharing graph.</p>
+    <h4>Contact compromise + subpoena chain</h4>
+    <p>If a contact is subpoenaed, what they can produce depends on the sharing model. With Option A, the contact has the library key -- which unlocks ALL videos. With Option B, the contact has individual video keys for only the videos shared with them. Option B limits the blast radius of a contact subpoena.</p>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option B (Per-Contact X25519 Wrapping) with library key recovery bolt-on</h4>
+  <p>Option A's blast radius is unacceptable for this population. One compromised contact exposes every recording the user has ever made, with no revocation path that doesn't involve re-wrapping every video. For DV survivors, this is a safety failure.</p>
+  <p>Option C sounds like a best-of-both-worlds but the isolation is policy, not cryptographic -- the contact CAN unwrap the library key at any time. It is complexity without real security gain over Option A for the library key portion.</p>
+  <p>Option B with a separate recovery mechanism is the right answer: per-contact X25519 wrapping for viewing access (hardware-bound, revocable, isolated), plus the library key stored in Block Store / iCloud as the primary recovery path. If social recovery is needed (Block Store fails), wrap the library key to the contact's X25519 public key as a recovery-only blob on the server -- but this is a recovery mechanism, not a sharing mechanism. The contact's normal viewing access is still per-video.</p>
+</div>
+
+<!-- D10 -->
+<h3 id="d10">D10: Social Recovery Mechanism <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-bridge">Bridge Decision</span></p>
+
+<p class="section-intro">When Block Store / iCloud fails and the user loses their device, how does a trusted contact help them recover? This bridges the Key Management (D5) and Sharing (D8) clusters.</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>No written-down recovery codes.</strong> Homes get searched.</li>
+    <li><strong>Library key must be recoverable.</strong> Without it, all videos are permanently lost.</li>
+    <li><strong>Contact may not be technical.</strong> Recovery UX must be simple: "tap a button to help your friend."</li>
+    <li><strong>Transit security matters.</strong> The library key in transit is the most sensitive moment (adversary C8).</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Contact sends library key directly (if D8=A)</div>
+  <div class="option-body">Contact already has the library key from normal sharing. They send it back via an in-app flow.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Simplest. Contact already has what's needed.</li>
+    <li class="con">Only works if D8=A (library key sharing). With D8=B, contact doesn't have the library key for viewing.</li>
+    <li class="con">Library key in transit via share link -- interceptable if link is compromised.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Server-stored recovery blob (wrapped to contact's X25519 pubkey)</div>
+  <div class="option-body">Library key is wrapped to each contact's X25519 public key and stored on the server as a recovery blob. During recovery, contact fetches the blob, unwraps with their hardware-bound private key, and re-wraps to the user's new device public key.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Works with any D8 choice. Contact doesn't need the library key for normal viewing.</li>
+    <li class="pro">Library key never transits in plaintext -- always wrapped.</li>
+    <li class="pro">Uses existing X25519 infrastructure (contacts already have keypairs in Keystores).</li>
+    <li class="con">Contact can unwrap the library key at any time (not just during recovery). Isolation is server-side access control.</li>
+    <li class="con">Requires the user to have added at least one contact AND that contact still has their device.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Threshold recovery (k-of-n contacts)</div>
+  <div class="option-body">Library key is split via Shamir's Secret Sharing. Each contact holds a share. k-of-n shares are needed to reconstruct.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">No single contact can recover the library key alone -- requires collusion.</li>
+    <li class="pro">Strongest protection against single-contact compromise.</li>
+    <li class="con">Requires multiple contacts. Most users will have 1-3. With k=2, n=3, losing one contact makes recovery impossible.</li>
+    <li class="con">Significantly more complex to implement and explain to users.</li>
+    <li class="con">Share distribution and reconstruction UX is hard to get right.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (5 findings)</summary>
+  <div class="card">
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>G7:</strong> Social engineering targeting contacts. Recovery depends entirely on social trust. An adversary who compromises one contact gets recovery capability.</li>
+      <li><strong>C8:</strong> Recovery key interception during social recovery. Library key exposed in transit.</li>
+    </ul>
+    <h4>From user journey audit</h4>
+    <ul>
+      <li><strong>G8 (gap):</strong> No spec for contact onboarding in app-only beta. Recovery requires the contact to have the app installed and set up.</li>
+      <li><strong>Solo activists:</strong> De-Googled users with no contacts have zero recovery path. No architectural fix -- only institutional partnerships.</li>
+    </ul>
+    <h4>From documentation audit</h4>
+    <ul>
+      <li><strong>C1 (CRITICAL):</strong> Six documents describe four different recovery architectures. All will be superseded by this decision.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option B (server-stored recovery blob)</h4>
+  <p>If D8=B (per-contact X25519), Option B is the natural fit: wrap the library key to each contact's X25519 pubkey, store on server. Contact unwraps during recovery. The library key is never in plaintext on the server, never in plaintext in transit, and the contact's private key is hardware-bound.</p>
+  <p>Threshold recovery (Option C) is more secure but the UX complexity and minimum-contact requirement make it impractical for beta. Most users will have 1-2 contacts. Requiring 2-of-3 means one lost contact = unrecoverable.</p>
+  <p>Accept that a single contact CAN theoretically unwrap the library key at any time. Mitigate via: (1) server access control that only serves recovery blobs during a verified recovery flow, (2) audit logging on recovery blob access, (3) user notification when recovery is initiated.</p>
+</div>
+
+<!-- D11 -->
+<h3 id="d11">D11: Revocation Model <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-bridge">Bridge Decision</span></p>
+
+<p class="section-intro">What happens when a trusted contact should no longer have access? For DV survivors, this is a safety requirement. Currently documented as "deferred to post-MVP" -- but the sharing model choice determines how hard revocation is to add later.</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>Revocation must be achievable.</strong> "We'll add it later" is only acceptable if the chosen sharing model doesn't make it architecturally impossible.</li>
+    <li><strong>Already-downloaded content can't be un-downloaded.</strong> True for all options. Revocation prevents future access, not retroactive access to content already decrypted on the contact's device.</li>
+    <li><strong>Web viewer caches keys forever.</strong> Library keys and credentials in localStorage survive sign-out and have no expiration (Web audit NEW-4, NEW-10). Server-side revocation is meaningless for cached keys.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Full key rotation (if D8=A library key sharing)</div>
+  <div class="option-body">Generate new library key, re-wrap ALL video keys with new key, re-share new key with remaining contacts, invalidate old key.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Cryptographically complete revocation for future access.</li>
+    <li class="con">O(n) operation where n = total videos. Expensive for users with many recordings.</li>
+    <li class="con">All remaining contacts must receive the new key -- coordination overhead.</li>
+    <li class="con">Revoked contact retains old library key. If any video key is still wrapped with old key (missed during rotation), access persists.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Stop wrapping + delete (if D8=B per-contact)</div>
+  <div class="option-body">Stop wrapping new video keys for the revoked contact. Delete their wrapped keys from the server. Revoke recovery blob access.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Immediate for new videos. No key rotation needed.</li>
+    <li class="pro">O(1) operation -- just stop wrapping and delete existing wraps.</li>
+    <li class="pro">Other contacts unaffected. No coordination needed.</li>
+    <li class="con">Contact retains any per-video keys already downloaded. Already-cached content still accessible.</li>
+    <li class="neutral">Recovery blob for this contact must also be deleted (if D10=B).</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (4 findings)</summary>
+  <div class="card">
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>S6:</strong> One compromised contact = total compromise. No forward secrecy, no revocation. "Single highest-impact scenario."</li>
+      <li><strong>S2:</strong> DV abuser scenario -- ex who was once a trusted contact must be fully cut off.</li>
+    </ul>
+    <h4>From web viewer audit</h4>
+    <ul>
+      <li><strong>NEW-4:</strong> Library keys survive sign-out. clearLibraryShares() exists but is never called.</li>
+      <li><strong>NEW-10:</strong> ShareCredential never expires. Server-side revocation doesn't clear client-side keys.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option B (stop wrapping + delete)</h4>
+  <p>This only works if D8=B (per-contact wrapping). It is dramatically simpler than full key rotation and provides immediate revocation for future content. Accept that already-downloaded content cannot be un-downloaded -- this is a fundamental limitation of any system where the contact has held the decryption key.</p>
+  <p>For the recovery blob: delete it on revocation. The revoked contact can no longer participate in recovery.</p>
+</div>
+
+<!-- D12 -->
+<h3 id="d12">D12: Server Brute-Force Surface <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-bridge">Bridge Decision</span></p>
+
+<p class="section-intro">If an adversary gets full server access (via subpoena, breach, or insider), what can they crack? This is fully determined by D5 and D8.</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>Server data is compellable.</strong> SCA warrants compel production of all stored data. The question is whether that data is useful.</li>
+    <li><strong>IS_PRODUCTION=false is currently hardcoded</strong> (backend NEW-13). Rate limiting is disabled. Even online brute-force is currently unresisted.</li>
+    <li><strong>SHARING_SECRET exposed to all authenticated users</strong> (backend NEW-1). Email hash protection is negated.</li>
+  </ul>
+</div>
+
+<table>
+  <tr><th>Server holds</th><th>If D5=A (current)</th><th>If D5=B (auth only)</th></tr>
+  <tr><td><code>password_hash</code></td><td>Gives API access</td><td>Same -- API access only</td></tr>
+  <tr><td><code>encrypted_private_key</code></td><td>Brute-forceable (password-derived)</td><td><strong>Removed</strong></td></tr>
+  <tr><td><code>encrypted_signing_private_key</code></td><td>Brute-forceable (password-derived)</td><td><strong>Removed</strong></td></tr>
+  <tr><td><code>recovery_wrapped_master_key</code></td><td>Depends on recovery key strength</td><td><strong>Removed</strong></td></tr>
+  <tr><td><code>wrapped_library_key</code> (per video)</td><td>No (256-bit library key)</td><td>Same</td></tr>
+  <tr><td>Encrypted chunks (R2)</td><td>No (256-bit video keys)</td><td>Same</td></tr>
+  <tr><td>Recovery blobs (if D10=B)</td><td>N/A</td><td>No (wrapped to X25519 pubkey, hardware-bound private key)</td></tr>
+</table>
+
+<details>
+  <summary>Audit findings relevant to this decision (6 findings)</summary>
+  <div class="card">
+    <h4>From backend codebase audit</h4>
+    <ul>
+      <li><strong>NEW-13 (CRITICAL):</strong> IS_PRODUCTION=false. Rate limiting disabled. Password validation bypassed.</li>
+      <li><strong>NEW-1 (HIGH):</strong> SHARING_SECRET exposed via API. Any authenticated user can compute HMAC-SHA256 of any email.</li>
+      <li><strong>Confirmed C8:</strong> Rate limiting uses per-worker memory -- not durable across worker restarts.</li>
+    </ul>
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>A1:</strong> Law enforcement with subpoena/court order. Server data producible.</li>
+      <li><strong>A2:</strong> Compromised server operator. Zero-knowledge boundary defined but not fully implemented.</li>
+      <li><strong>E1:</strong> Cellebrite/GrayKey -- can extract from device, but server-side brute-force is separate attack vector.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: D5=B eliminates all brute-force vectors</h4>
+  <p>With D5=B (auth only), the server holds password hashes (API access only, not key material), encrypted blobs (256-bit keys, uncrackable), and recovery blobs wrapped to hardware-bound X25519 keys (also uncrackable without the device). The brute-force surface is zero. This is the target state.</p>
+  <p>Regardless of D5 choice: fix IS_PRODUCTION immediately. This is a critical vulnerability that makes every other security control moot.</p>
+</div>
+
+<!-- Cluster 1 interactions -->
+<div class="card card-purple">
+  <h4>Cluster 1 Interactions</h4>
+  <p><strong>D5 and D12 are tightly coupled:</strong> D5=B (auth only) directly eliminates all brute-force vectors in D12. If D5=A is chosen, D12 remains the system's weakest link.</p>
+  <p><strong>D8 and D11 are tightly coupled:</strong> D8=A (library key sharing) makes revocation an expensive O(n) key rotation ceremony. D8=B (per-contact) makes revocation a simple delete operation.</p>
+  <p><strong>D8 and D10 interact:</strong> If D8=B (per-contact), recovery cannot simply "send the library key back" because contacts don't have it for normal viewing. Recovery requires a separate mechanism (recovery blob on server, wrapped to contact's pubkey).</p>
+  <p><strong>The coherent package:</strong> D5=B + D8=B + D10=B + D11=B + D12=target. Auth-only password, per-contact X25519 sharing, server-stored recovery blobs, stop-wrapping revocation, zero brute-force surface. Each decision reinforces the others.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CLUSTER 2: EVIDENCE & PROVENANCE -->
+<!-- ============================================================ -->
+
+<h2>Cluster 2: Evidence & Provenance</h2>
+<p class="section-intro">These decisions determine what "evidence holds up" means for Witness and how videos are signed, timestamped, and verified. D1 is the root; D2, D3, D4, D13, D14 flow from it. The C2PA proposal is relevant here but is a PROPOSAL, not decided.</p>
+
+<!-- D1 -->
+<h3 id="d1">D1: Evidence Standard <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-root">Root Decision</span></p>
+
+<p class="section-intro">What does "evidence holds up" mean for Witness? This sets the bar for the entire signing and timestamping architecture. The answer determines how much infrastructure is needed and what guarantees users can make about their recordings.</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>Evidence matters because power lies.</strong> This is a core project value. "Personal record" (Option A) doesn't serve the mission.</li>
+    <li><strong>No evidence export or verification tool exists yet.</strong> User journey gaps G9a (export to standard format) and G9b (independent verification) are unspecced. Whatever standard is chosen must be implementable in these tools.</li>
+    <li><strong>Adversary S5:</strong> Forensic expert tries to discredit evidence in court -- "no Trust List, self-signed cert, no RFC 3161 timestamp." The evidence standard must survive this challenge.</li>
+    <li><strong>C2PA is gaining adoption</strong> (Google Pixel 10 embeds natively since Sept 2025) but the Trust List is not required for cryptographic validity.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Personal Record</div>
+  <div class="option-body">User has their video. No cryptographic proof beyond "I have this file."</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Simplest. No signing infrastructure.</li>
+    <li class="con">No tamper detection. Video could be edited.</li>
+    <li class="con">Doesn't serve the mission. Rejected.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Journalist / Social Media Verifiable</div>
+  <div class="option-body">Self-generated Ed25519 keys prove integrity (not modified) and consistency (same source). A reporter can verify "these videos came from the same device and haven't been tampered with."</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Proves integrity and source consistency. No external dependencies.</li>
+    <li class="pro">Sufficient for journalists making editorial judgments about authenticity.</li>
+    <li class="con">Does not prove identity ("who recorded this?"). No trust anchor.</li>
+    <li class="con">Self-reported timestamps. No independent time proof.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Court Admissible (full)</div>
+  <div class="option-body">X.509 certificates from a CA, RFC 3161 timestamps, full chain of custody. A lawyer can present cryptographic proof of identity, time, and integrity.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Strongest evidence value. Identity + time + integrity all independently verifiable.</li>
+    <li class="con">Requires CA relationship, cost, identity verification -- tension with anonymous recorders.</li>
+    <li class="con">Not ready for beta. Significant infrastructure.</li>
+    <li class="con">No established legal precedent for cryptographic evidence admissibility anyway (adversary S5).</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option D: Progressive (B now, design for C)</div>
+  <div class="option-body">Ship with Ed25519 for tamper detection and source consistency. Design signing layer as pluggable module. Add C2PA / X.509 / RFC 3161 later without changing encryption architecture. The C2PA proposal (self-signed, inside encrypted payload) fits here as an intermediate step.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Ships now with real tamper detection.</li>
+    <li class="pro">Doesn't over-invest in Ed25519 continuity if C2PA is the destination.</li>
+    <li class="pro">C2PA proposal shows a concrete intermediate: self-signed C2PA manifest inside encrypted payload, verifiable after decryption with standard tools.</li>
+    <li class="pro">Hardware attestation (Android Key Attestation) provides device-binding that is STRONGER than Trust List membership for forensic purposes.</li>
+    <li class="neutral">Requires designing clean signing interface to be swappable.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (7 findings)</summary>
+  <div class="card">
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>S5:</strong> Legal proceeding + evidence discrediting. Defense expert challenges: no Trust List, self-signed cert, no RFC 3161 timestamp. "No established legal precedent for admissibility."</li>
+      <li><strong>G8:</strong> Forensic expert adversary -- goal is to discredit evidence, not access data.</li>
+      <li><strong>C4:</strong> Compelled app modification (backdoor update). Affects trust in the signing chain.</li>
+    </ul>
+    <h4>From user journey audit</h4>
+    <ul>
+      <li><strong>G9a (gap):</strong> No evidence export to standard playable format. Attorney needs plain MP4 with provenance sidecar.</li>
+      <li><strong>G9b (gap):</strong> No independent verification tooling. Attorney's forensic expert needs to verify WITHOUT trusting Witness software.</li>
+    </ul>
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li>EdDSA verification: public key comes from server-provided chunk metadata -- no independent verification it belongs to recording device.</li>
+      <li>Hash chain: first chunk has no previous hash (null) -- adversary could replace first chunk without breaking chain.</li>
+    </ul>
+  </div>
+</details>
+
+<details>
+  <summary>C2PA Proposal summary (PROPOSAL -- not decided)</summary>
+  <div class="card">
+    <h4>Self-signed C2PA inside encrypted payload</h4>
+    <p>Embed C2PA manifest inside the encrypted chunk, verifiable after decryption. Self-signed X.509 certificate with private key in StrongBox. "Untrusted" in C2PA means not on Trust List -- it does NOT mean the signature is invalid or content might be fake.</p>
+    <p><strong>Two independent attestation paths:</strong> (1) C2PA manifest proves content signed by hardware-bound key, (2) Android Key Attestation proves key lives in genuine Google-certified hardware. Together, stronger than Trust List membership alone.</p>
+    <p><strong>Overhead:</strong> ~10-20KB per chunk, &lt;50ms signing latency, ~2-3MB SDK size.</p>
+    <p><strong>After decryption:</strong> Content is standard C2PA-compliant. Adobe verification tools, news org pipelines, any C2PA verifier works.</p>
+    <p>See <code>docs/specs/C2PA-PROPOSAL.md</code> for full details.</p>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option D (Progressive) with C2PA proposal as the intermediate step</h4>
+  <p>Ship Ed25519 + hash chain for beta (integrity + consistency). Add self-signed C2PA inside encrypted payload as the next step -- this gets industry-standard provenance metadata at low cost (~20KB/chunk, SDK exists). Design the signing interface to be pluggable so Trust List membership or CA certificates can be layered on later without touching encryption.</p>
+  <p>The combination of self-signed C2PA + Android Hardware Attestation provides a forensically defensible evidence standard that survives scenario S5: "The signature is cryptographically valid, signed by a hardware-bound key in a Google-certified device, and the content hasn't been modified since recording. The 'untrusted signer' label means we're not on an industry list, not that the cryptography is weak."</p>
+</div>
+
+<!-- D2 -->
+<h3 id="d2">D2: Signing Approach <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D1</span></p>
+
+<p class="section-intro">How are videos cryptographically signed? This is directly constrained by the evidence standard chosen in D1.</p>
+
+<div class="current-state">
+  <strong>Current implementation:</strong> Two parallel signing systems. Per-user Ed25519 keypair (UserKeyManager) and per-session Ed25519 keypair (KeyManager). ChunkEncryptor accepts optional signFunction to bridge them. Per-session keypair appears to be legacy.
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Ed25519 only (consolidate current)</div>
+  <div class="option-body">Keep Ed25519, consolidate to one keypair per user. Remove legacy per-session keypair. Sign chunk hashes.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Already implemented. Minimal change.</li>
+    <li class="con">No trust anchor. Self-generated key proves nothing about identity to third parties.</li>
+    <li class="con">Signs encrypted chunks -- verification requires ciphertext access.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Ed25519 + self-signed C2PA (dual layer)</div>
+  <div class="option-body">Keep Ed25519 for ciphertext integrity (existing). Add self-signed C2PA manifest for plaintext provenance inside encrypted payload. Two signature layers serving different purposes.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Ed25519 (outer): proves ciphertext hasn't been tampered with.</li>
+    <li class="pro">C2PA (inner): proves plaintext authenticity, verifiable with standard tools after decryption.</li>
+    <li class="pro">Hardware attestation chains available for both keys.</li>
+    <li class="con">Two signing operations per chunk. More complexity.</li>
+    <li class="neutral">C2PA SDK handles the inner signing. Implementation cost is moderate (SDK exists).</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Pluggable signing interface</div>
+  <div class="option-body">Define a clean signing interface (sign, verify, get-public-key, get-attestation). Ship with Ed25519 implementation. Design so C2PA module can replace or augment it later.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Future-proof. Signing approach can evolve without touching encryption.</li>
+    <li class="pro">If C2PA standard changes or a better option emerges, swap is clean.</li>
+    <li class="con">Interface design requires knowing what C2PA needs (manifest format, assertion types, cert handling).</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (4 findings)</summary>
+  <div class="card">
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li>Two parallel signing systems with different keypairs. Must consolidate regardless of approach chosen.</li>
+      <li>EdDSA public key comes from server metadata -- no independent verification of device binding.</li>
+    </ul>
+    <h4>From backend codebase audit</h4>
+    <ul>
+      <li><strong>NEW-12:</strong> Password reset doesn't re-wrap signing key. With D5=B, this issue disappears (signing key is device-only).</li>
+    </ul>
+    <h4>From C2PA proposal</h4>
+    <ul>
+      <li>c2pa-android SDK available. Uses c2pa-rs (Rust) under the hood. ~2-3MB SDK size. Proven implementation.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option C (pluggable) with Option B as the near-term target</h4>
+  <p>Design the pluggable interface now. Ship beta with Ed25519 only (consolidate to one keypair). Add C2PA as the second module when the Evidence Integrity bundle (#100, #104-106) is implemented. This avoids blocking beta on C2PA SDK integration while ensuring the architecture supports it.</p>
+</div>
+
+<!-- D3 -->
+<h3 id="d3">D3: Signing Key Survival <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D2</span></p>
+
+<p class="section-intro">Must the signing key survive device loss, or can a new one be generated?</p>
+
+<div class="option">
+  <div class="option-title">Option A: Must survive (back up Ed25519 seed)</div>
+  <div class="option-body">Back up the 32-byte Ed25519 seed alongside the library key in Block Store.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Signing continuity: new device can sign with same key, proving it's the same source.</li>
+    <li class="con">Backed-up seed is extractable. Weakens non-repudiation (someone else could have the key).</li>
+    <li class="neutral">Non-repudiation from a self-generated key is already weak -- there is no CA asserting key-to-person binding.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Regenerate (new key on new device)</div>
+  <div class="option-body">Generate fresh Ed25519 keypair on new device. Old key's videos still verifiable with old public key. New videos signed with new key.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Signing key is always device-bound. Never leaves hardware Keystore.</li>
+    <li class="pro">Strongest non-repudiation: key can only exist on one device.</li>
+    <li class="con">Source consistency breaks across devices. "Same person, different key" requires external binding.</li>
+    <li class="neutral">If C2PA is the destination, key continuity matters less -- the certificate (not the key) establishes identity.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Nice-to-have (back up if cheap, don't redesign around it)</div>
+  <div class="option-body">Include Ed25519 seed in Block Store backup (32 extra bytes -- trivial). Don't make any architectural decisions depend on it surviving.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Free option value. 32 bytes is nothing in a 4KB Block Store entry.</li>
+    <li class="pro">Signing continuity is available when Block Store works, graceful degradation when it doesn't.</li>
+    <li class="neutral">If C2PA replaces Ed25519 for provenance, the backed-up seed becomes irrelevant.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (3 findings)</summary>
+  <div class="card">
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>D3 ranked Tier 2</strong> (4 STRONG impacts). Signing key survival matters for evidence continuity.</li>
+    </ul>
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li>Current Ed25519 key is in software (not StrongBox). If D5=B, it moves to Keystore -- but Keystore keys are not exportable, so backing up requires storing the seed separately.</li>
+    </ul>
+    <h4>From C2PA proposal</h4>
+    <ul>
+      <li>If C2PA is adopted, the X.509 certificate is re-issuable. Key continuity becomes the CA's problem, not ours.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option C (nice-to-have)</h4>
+  <p>Include the Ed25519 seed in Block Store backup. It is 32 bytes, costs nothing, and provides signing continuity when available. Don't make any decision depend on it. If C2PA replaces Ed25519 for provenance, the seed becomes irrelevant and can be dropped.</p>
+</div>
+
+<!-- D4 -->
+<h3 id="d4">D4: Timestamp Trust <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D1</span></p>
+
+<p class="section-intro">How do we prove when a video was recorded? Timestamps are independent of key management -- this is about hash publication, not key derivation.</p>
+
+<div class="option">
+  <div class="option-title">Option A: Self-reported + server-attested (current, progressive)</div>
+  <div class="option-body">Device clock timestamp in encrypted provenance data + server upload timestamp (videos.created_at). Two sources, neither independently trusted, but together they bracket the recording time.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Already implemented. No new dependencies.</li>
+    <li class="pro">Works offline (device timestamp captured at recording time).</li>
+    <li class="pro">Server timestamp proves "uploaded by time T" even if device clock is wrong.</li>
+    <li class="con">Neither source is independently trusted by a third party.</li>
+    <li class="con">Upload timestamp correlation is a privacy risk (adversary C5, E4 -- correlate with protest timing).</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Add RFC 3161 Timestamp Authority</div>
+  <div class="option-body">After recording, submit chunk hash to an independent TSA for a signed timestamp. "This hash existed at time T" proven by a third party.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Independently verifiable time proof. Strongest for court use.</li>
+    <li class="con">Requires network during or shortly after recording. Fails fully offline.</li>
+    <li class="con">TSA service dependency and cost.</li>
+    <li class="con">Metadata leakage: TSA sees when hashes are submitted (timing correlation).</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Blockchain anchoring (batch)</div>
+  <div class="option-body">Periodically publish merkle root of all recent chunk hashes to a public chain.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Decentralized, immutable, no single trust dependency.</li>
+    <li class="pro">Batch operation -- no per-video network call during recording.</li>
+    <li class="con">Coarse granularity ("before block N"). Hours, not seconds.</li>
+    <li class="con">Infrastructure complexity and transaction costs.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (3 findings)</summary>
+  <div class="card">
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>C5:</strong> Upload timestamp correlation with external events. Even bucketed timestamps narrow the field.</li>
+      <li><strong>S5:</strong> Forensic expert challenge includes "no RFC 3161 timestamp." Self-reported + server-attested is challengeable.</li>
+    </ul>
+    <h4>From legal audit</h4>
+    <ul>
+      <li>Server upload timestamps are producible via subpoena. They reveal when a user was recording and uploading.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option A for beta, design hash format for RFC 3161 upgrade path</h4>
+  <p>Self-reported + server-attested is sufficient for beta. The two timestamps bracket the recording time and are already implemented. Structure the chunk hash format so an RFC 3161 countersignature can be appended later without changing the recording pipeline. This is additive, not architectural.</p>
+  <p>If C2PA is adopted (D2), the C2PA manifest has a standard timestamp assertion field that can hold either self-reported or TSA timestamps. This further simplifies the upgrade path.</p>
+</div>
+
+<!-- D13 -->
+<h3 id="d13">D13: What Gets Signed <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D1</span></p>
+
+<p class="section-intro">What exactly does the signing key sign, and when? This determines what can be verified and by whom, and directly involves the tension between privacy (encrypting provenance data) and verifiability (making it inspectable).</p>
+
+<div class="current-state">
+  <strong>Current:</strong> Ed25519 signs SHA-256 hashes of encrypted chunks. Provenance data (GPS, device ID, timestamps, sensors) is inside the encrypted payload. To verify provenance, you must decrypt. A lawyer cannot verify "where and when" without accessing the video content.
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Sign encrypted chunks only (current)</div>
+  <div class="option-body">Sign the ciphertext hash. Provenance locked inside encryption.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Simple. Privacy-preserving -- provenance hidden until decryption.</li>
+    <li class="con">Third-party verification requires decryption capability.</li>
+    <li class="con">Cannot prove "where and when" without exposing video content.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Layered signing (ciphertext + plaintext provenance)</div>
+  <div class="option-body">Layer 1: Sign encrypted chunk hash (tamper detection, current behavior). Layer 2: C2PA manifest inside encrypted payload (plaintext provenance, verifiable after decryption). Both layers serve different audiences.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Server/contacts verify Layer 1 without decryption. After decryption, standard C2PA verification works.</li>
+    <li class="pro">Provenance stays encrypted until the user chooses to decrypt and share. Privacy preserved by default.</li>
+    <li class="pro">Aligns with C2PA proposal: manifest inside encrypted payload.</li>
+    <li class="con">Two signing operations per chunk.</li>
+    <li class="neutral">C2PA SDK handles Layer 2. Implementation cost is the SDK integration, not custom crypto.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Separate provenance manifest (unencrypted)</div>
+  <div class="option-body">Provenance metadata signed and stored separately, visible without decrypting video content.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Third parties can verify provenance without decrypting video.</li>
+    <li class="con">Provenance metadata is visible to the server: GPS coordinates, timestamps = sensitive. Producible via subpoena.</li>
+    <li class="con">Directly conflicts with privacy architecture. GPS in plaintext on server is a surveillance gift.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (5 findings)</summary>
+  <div class="card">
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li>Hash chain: first chunk has no previous hash (null). Adversary could replace first chunk without breaking chain.</li>
+      <li>EdDSA public key comes from server metadata -- no independent verification of device binding.</li>
+    </ul>
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>S5:</strong> Evidence discrediting scenario. Multiple points of challenge if provenance is not independently verifiable.</li>
+      <li><strong>C7:</strong> Side-channel on recording activity. Unencrypted provenance metadata would be a new side-channel.</li>
+    </ul>
+    <h4>From legal audit</h4>
+    <ul>
+      <li>Carpenter v. United States: location data is especially sensitive. GPS in plaintext on server would be producible via warrant and potentially via court order.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option B (layered signing)</h4>
+  <p>Sign encrypted chunks for tamper detection (Layer 1, already exists). Add C2PA manifest inside the encrypted payload for plaintext provenance (Layer 2, C2PA proposal). Provenance stays encrypted and private until the user decrypts and shares. After decryption, standard C2PA tools verify authenticity.</p>
+  <p>Option C (unencrypted provenance) is rejected because putting GPS coordinates in plaintext on the server creates a surveillance-useful dataset producible via subpoena. This directly contradicts the project's privacy architecture.</p>
+</div>
+
+<!-- D14 -->
+<h3 id="d14">D14: Who Verifies <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D1, D13</span></p>
+
+<p class="section-intro">Who needs to verify signatures, and what do they need? The identity-vs-anonymity tension lives here: strong provenance requires proving identity, but some users need anonymity.</p>
+
+<div class="option">
+  <div class="option-title">Option A: Self-generated keys only (current)</div>
+  <div class="option-body">Ed25519 public key on server, shared with contacts. No external trust anchor.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Works for server and contact verification today.</li>
+    <li class="con">Third parties have no reason to trust key-to-identity binding.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Self-generated + hardware attestation</div>
+  <div class="option-body">Ed25519 + Android Key Attestation certificate chain. Proves key lives in genuine hardware, but doesn't prove who owns the hardware.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Proves device authenticity (genuine Google-certified hardware).</li>
+    <li class="pro">No external CA needed. Attestation is built into Android Keystore.</li>
+    <li class="pro">Expert witness can testify: "Key is hardware-bound, non-extractable, in a certified device."</li>
+    <li class="con">Still doesn't prove identity. Proves "a real device" not "this specific person."</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option C: Progressive (A/B now, C2PA certificates later)</div>
+  <div class="option-body">Ship with self-generated keys + hardware attestation. Design verification interface for C2PA/X.509 certificates to be added later. Support both anonymous (integrity only) and identified (identity + integrity) modes.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Ships now with meaningful verification (hardware attestation is real).</li>
+    <li class="pro">Supports both anonymous and identified recorders.</li>
+    <li class="pro">Clean upgrade path to C2PA Trust List if/when needed.</li>
+    <li class="neutral">Requires defining verification interface that accommodates both modes.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (3 findings)</summary>
+  <div class="card">
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>S5:</strong> Forensic expert tries to discredit evidence. Hardware attestation gives a concrete, testifiable proof even without C2PA Trust List.</li>
+      <li><strong>G3:</strong> Doxxing groups. Public key directory (rejected option from architecture-consolidation.html) would create a target list of Witness users.</li>
+    </ul>
+    <h4>From C2PA proposal</h4>
+    <ul>
+      <li>Two independent attestation paths (C2PA manifest + Android Key Attestation) is STRONGER than Trust List alone for forensic purposes.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option C (progressive)</h4>
+  <p>Ship with Ed25519 + hardware attestation. This provides meaningful forensic evidence ("hardware-bound key in a certified device, content unmodified") without requiring CA infrastructure. Design the verification interface to support C2PA certificates when they are added. Explicitly support both anonymous and identified modes -- some users need anonymity (DV survivors), others want identification (police accountability activists willing to be known).</p>
+  <p>Reject a Witness-operated key directory (privacy concern: public list of Witness users = target list for adversary G3).</p>
+</div>
+
+<!-- Cluster 2 interactions -->
+<div class="card card-purple">
+  <h4>Cluster 2 Interactions</h4>
+  <p><strong>D1 constrains everything:</strong> If D1=D (progressive), then D2, D4, D13, D14 all follow the progressive pattern: ship with what exists, design for upgrades.</p>
+  <p><strong>D2 and D3 interact:</strong> If C2PA is the destination, signing key survival (D3) matters less -- the certificate is re-issuable by the CA. Back up Ed25519 seed as a nice-to-have, but don't depend on it.</p>
+  <p><strong>D13 and D14 interact with privacy:</strong> Making provenance verifiable (D13) creates a tension with privacy. The resolution is: provenance inside encrypted payload (verifiable after decryption, not before). This keeps GPS/timestamps private until the user explicitly shares decrypted content.</p>
+  <p><strong>C2PA proposal bridges D2, D13, D14:</strong> Self-signed C2PA manifest inside encrypted payload addresses signing (D2), what gets signed (D13), and provides a verification standard (D14) in one package.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CLUSTER 3: DOWNSTREAM / RECOVERY -->
+<!-- ============================================================ -->
+
+<h2>Cluster 3: Downstream / Recovery</h2>
+<p class="section-intro">These decisions depend on Cluster 1 (D5, D8) and parts of Cluster 2 (D3). They are largely determined once the root decisions are made.</p>
+
+<!-- D6 -->
+<h3 id="d6">D6: What Gets Backed Up <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D3, D5</span></p>
+
+<p class="section-intro">What key material goes into Block Store (Android) / iCloud Keychain (iOS)? If D5=B (auth only), Block Store becomes the PRIMARY key backup mechanism -- it must be silent and automatic.</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>Block Store supports 4KB per entry (16 entries).</strong> Size is not a constraint for any option.</li>
+    <li><strong>Block Store is tied to Google account.</strong> De-Googled users have no Block Store. iCloud Keychain is iOS equivalent.</li>
+    <li><strong>Must be automatic.</strong> No user action required. This is the invisible safety net.</li>
+  </ul>
+</div>
+
+<table>
+  <tr><th>Option</th><th>Contents</th><th>Size</th><th>What survives device loss</th></tr>
+  <tr><td><strong>Minimum</strong></td><td>Library key only</td><td>32 bytes</td><td>Video access. Identity keys regenerated.</td></tr>
+  <tr><td><strong>+ Signing</strong></td><td>Library key + Ed25519 seed</td><td>64 bytes</td><td>Video access + signing continuity.</td></tr>
+  <tr><td><strong>+ Identity</strong></td><td>Library key + Ed25519 + X25519 seeds</td><td>96 bytes</td><td>Video access + signing + contact relationships preserved.</td></tr>
+</table>
+
+<div class="card card-accent">
+  <h4>Recommendation: Library key + Ed25519 seed (64 bytes)</h4>
+  <p>If D3=C (nice-to-have), include the Ed25519 seed. If D8=B (per-contact X25519), the contact's X25519 keypair is in THEIR hardware Keystore, not ours -- we don't need to back up their keys. Our own X25519 keypair can be regenerated; contacts re-wrap to the new public key.</p>
+  <p>64 bytes is trivial in a 4KB Block Store entry. Include it.</p>
+</div>
+
+<!-- D7 -->
+<h3 id="d7">D7: Device Loss Survival <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D3, D6</span></p>
+
+<p class="section-intro">Phone seized at a protest. What does the user get back, and how?</p>
+
+<div class="mermaid">
+flowchart TD
+    LOST["Phone seized"] --> NEW["New phone"]
+    NEW --> LOGIN["Login via email/password"]
+    LOGIN --> API["API access restored"]
+    API --> BS{"Block Store?"}
+    BS -->|Yes| AUTO["Library key restored"]
+    AUTO --> REGEN["Regenerate identity keys"]
+    REGEN --> FULL["Full access restored"]
+    BS -->|No| CONTACT{"Has contacts?"}
+    CONTACT -->|Yes| SOCIAL["Contact initiates recovery"]
+    SOCIAL --> FULL
+    CONTACT -->|No| LOST_FOREVER["Videos unrecoverable"]
+
+    style LOST_FOREVER fill:#fef2f2,stroke:#dc2626,color:#dc2626
+    style FULL fill:#f0fdf4,stroke:#16a34a,color:#1a1a1a
+</div>
+
+<table>
+  <tr><th>What</th><th>Needed?</th><th>Recovery source</th></tr>
+  <tr><td>API access</td><td>Yes</td><td>Password or email reset</td></tr>
+  <tr><td>Video decryption (library key)</td><td>Yes</td><td>Block Store or contact recovery blob</td></tr>
+  <tr><td>Signing continuity</td><td>Nice-to-have</td><td>Block Store (if backed up) or regenerate</td></tr>
+  <tr><td>Contact relationships</td><td>Rebuild</td><td>Contacts re-wrap to new X25519 pubkey</td></tr>
+</table>
+
+<div class="card card-red">
+  <h4>The dead end</h4>
+  <p>A user who never set up Block Store / iCloud AND never shared with a contact loses all videos permanently. No architectural fix exists. Only aggressive onboarding nudges reduce the percentage of users who hit this.</p>
+</div>
+
+<div class="card card-accent">
+  <h4>Recommendation: Block Store as primary, social recovery as secondary</h4>
+  <p>With D5=B, the library key in Block Store is the critical backup. Social recovery (D10=B, recovery blob on server) is the fallback. Both paths must be tested and reliable. The onboarding flow must push hard for Block Store setup and adding at least one contact.</p>
+</div>
+
+<!-- D9 -->
+<h3 id="d9">D9: Multi-Device Sync <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D6</span></p>
+
+<p class="section-intro">Same user, two devices. Not a beta blocker -- most beta users are single-device, single-platform.</p>
+
+<table>
+  <tr><th>Scenario</th><th>Mechanism</th><th>Status</th></tr>
+  <tr><td>Android to Android</td><td>Block Store syncs via Google account</td><td>Automatic</td></tr>
+  <tr><td>iOS to iOS</td><td>iCloud Keychain syncs via Apple ID</td><td>Automatic (future)</td></tr>
+  <tr><td>Cross-platform</td><td>QR code transfer or social recovery</td><td>Manual, one-time</td></tr>
+  <tr><td>De-Googled Android</td><td>Social recovery (contacts) only</td><td>Manual</td></tr>
+</table>
+
+<div class="card card-accent">
+  <h4>Recommendation: Defer to post-beta</h4>
+  <p>Block Store handles Android-to-Android automatically. Cross-platform and multi-device are post-beta concerns. Document the mechanism (QR code transfer of library key) but don't build it yet.</p>
+</div>
+
+<!-- D17 -->
+<h3 id="d17">D17: Client-Side Key Lifecycle <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-depends">Depends on D5</span></p>
+
+<p class="section-intro">How are keys stored, zeroed, persisted, and cleared on each client platform? Currently inconsistent across Android, web viewer, and documentation.</p>
+
+<div class="current-state">
+  <strong>Current state:</strong> Android persists master key to disk (contradicts docs). Web viewer stores library keys in localStorage forever. Key zeroing is inconsistent: ChunkEncryptor YES, KeyManager PARTIAL, InboxKeyStorage NO, RecoveryKeyManager uses immutable String (can't zero).
+</div>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>Cellebrite can extract from unlocked devices.</strong> Keys in EncryptedSharedPreferences are accessible.</li>
+    <li><strong>Memory forensics is a real capability.</strong> Keys not zeroed after use remain in RAM (Android NEW-3).</li>
+    <li><strong>Web viewer is prototype only for beta</strong> but key storage practices should be correct regardless.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Keystore-only (if D5=B)</div>
+  <div class="option-body">All long-lived keys in hardware Keystore (non-extractable). Library key in Block Store backup. No keys in SharedPreferences, no keys in localStorage. Derived keys (chunk keys) zeroed immediately after use.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Hardware-bound keys are non-extractable even by Cellebrite (if StrongBox).</li>
+    <li class="pro">No key material persisted to disk outside Keystore.</li>
+    <li class="con">Library key cannot be in Keystore (it must be shareable for recovery). Must be in Block Store and in-memory only.</li>
+    <li class="neutral">Chunk keys are derived via HKDF and used briefly -- zero after each chunk encryption.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Defined tiers with explicit lifecycle</div>
+  <div class="option-body">Tier 1 (hardware): Identity keys (Ed25519, X25519) in Keystore. Tier 2 (backed up): Library key in Block Store, loaded to memory on app start, zeroed on app close. Tier 3 (ephemeral): Chunk keys, session keys -- derived, used, zeroed immediately.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Clear rules per key type. Auditable.</li>
+    <li class="pro">Maps to actual security boundaries (hardware, platform backup, memory).</li>
+    <li class="neutral">Requires implementing consistent zeroing (ByteArray, not String, for all key material).</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (8 findings)</summary>
+  <div class="card">
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li><strong>NEW-1 (CRITICAL):</strong> Master key persisted to EncryptedSharedPreferences, not memory-only as documented.</li>
+      <li><strong>NEW-3 (HIGH):</strong> InboxKeyStorage never zeros X25519 private keys after use.</li>
+      <li><strong>NEW-12:</strong> RecoveryKeyManager uses immutable String for key material (cannot be zeroed).</li>
+      <li>Key zeroing inconsistent: ChunkEncryptor YES, KeyManager PARTIAL, InboxKeyStorage NO.</li>
+    </ul>
+    <h4>From web viewer audit</h4>
+    <ul>
+      <li><strong>NEW-1 (HIGH):</strong> Auth tokens in localStorage despite comments claiming sessionStorage.</li>
+      <li><strong>NEW-4 (HIGH):</strong> Library keys survive sign-out. clearLibraryShares() never called.</li>
+      <li><strong>NEW-10 (HIGH):</strong> ShareCredential never expires, never rotatable.</li>
+      <li><strong>NEW-7 (MEDIUM):</strong> Entire decrypted video held in memory as single Blob -- may page to disk.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option B (defined tiers)</h4>
+  <p>Establish a key lifecycle policy document that specifies, for each key type: where it lives, when it is loaded, when it is zeroed, and what happens on app close/sign-out/uninstall. With D5=B, MasterKeyManager, RecoveryKeyManager, and SessionKeyHolder are all deleted -- simplifying the lifecycle significantly.</p>
+  <p>Immediate fixes regardless of architecture decisions: (1) zero InboxKeyStorage keys after use, (2) use ByteArray not String for all key material, (3) clear library keys on web viewer sign-out.</p>
+</div>
+
+<!-- Cluster 3 interactions -->
+<div class="card card-purple">
+  <h4>Cluster 3 Interactions</h4>
+  <p><strong>D6 and D7 are fully determined by D3 and D5:</strong> If D5=B and D3=C, then D6 = 64 bytes (library key + Ed25519 seed) and D7 = Block Store primary, social recovery secondary.</p>
+  <p><strong>D9 is deferred:</strong> Block Store handles same-platform sync automatically. Cross-platform is post-beta.</p>
+  <p><strong>D17 is an implementation task:</strong> Once D5 is decided, the key types are known. D17 defines the lifecycle policy for each. If D5=B, three managers are deleted and the lifecycle simplifies.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CLUSTER 4: CROSS-CUTTING -->
+<!-- ============================================================ -->
+
+<h2>Cluster 4: Cross-cutting</h2>
+<p class="section-intro">These decisions cut across all clusters. D15 and D18 have legal implications that constrain architectural choices. D16 is a security hardening decision.</p>
+
+<!-- D15 -->
+<h3 id="d15">D15: Logging and Observability Policy <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-crosscut">Cross-cutting</span></p>
+
+<p class="section-intro">What gets logged, where, and for how long? This is the most legally complex decision -- the law creates competing obligations between investigability and privacy.</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>Pen Register Act:</strong> We CAN be compelled to enable per-user prospective logging (IP addresses, access times). Legal standard is extremely low (relevance, no warrant needed). We must have the technical capability.</li>
+    <li><strong>CCPA/FTC:</strong> We must MINIMIZE data collection. Keeping more data than necessary is itself potentially unfair (FTC Section 5).</li>
+    <li><strong>Signal precedent:</strong> "We only have two timestamps" was accepted by courts. Less data = less producible = better privacy.</li>
+    <li><strong>ProtonMail precedent:</strong> "We choose not to log" is weaker than "we architecturally cannot log." If we CAN log, we CAN be ordered to.</li>
+    <li><strong>Current state is dangerous:</strong> GPS logged to logcat (CRITICAL), DEBUG_KEY_FLOW=true in release, console.log leaks metadata in web viewer, IS_PRODUCTION=false enables debug logging.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Tiered logging architecture</div>
+  <div class="option-body">
+    <strong>Tier 1 (always on):</strong> Minimal operational logs, 72-hour retention, no IP addresses, aggregated metrics only. Sufficient for debugging and abuse prevention.<br>
+    <strong>Tier 2 (per-user, court-order activated):</strong> Detailed per-user logging including IP, access times, API calls. Normally completely disabled. Activated only via documented court order with legal review.<br>
+    <strong>Tier 3 (never, architecturally impossible):</strong> Content access, decryption, content-level metadata. Cannot log what we cannot see.
+  </div>
+  <ul class="tradeoff-list">
+    <li class="pro">Balances legal compliance (pen register capability) with privacy minimization.</li>
+    <li class="pro">Tier 1 retention is defensible: 72 hours is short enough to limit subpoena exposure.</li>
+    <li class="pro">Tier 2 satisfies pen register requirement without blanket surveillance.</li>
+    <li class="con">Tier 2 capability means "we CAN log" -- and can be ordered to (ProtonMail lesson).</li>
+    <li class="neutral">Must document tiers clearly so legal process responses are straightforward.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (8 findings)</summary>
+  <div class="card">
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li><strong>LEAK-1 (CRITICAL):</strong> Emergency alert GPS logged to logcat in plaintext.</li>
+      <li><strong>LEAK-2 (HIGH):</strong> DEBUG_KEY_FLOW=true logs key operations in release.</li>
+      <li><strong>LEAK-3 (MEDIUM):</strong> TrustedContactsRepository logs contact/inbox IDs via Log.e().</li>
+      <li><strong>NEW-10 (MEDIUM):</strong> DiagnosticLogger warnings/errors always log in release.</li>
+    </ul>
+    <h4>From web viewer audit</h4>
+    <ul>
+      <li><strong>NEW-3 (MEDIUM):</strong> console.log leaks share tokens, key sizes, credential presence.</li>
+    </ul>
+    <h4>From backend codebase audit</h4>
+    <ul>
+      <li><strong>NEW-13 (CRITICAL):</strong> IS_PRODUCTION=false enables debug logging.</li>
+      <li><strong>NEW-3 (MEDIUM):</strong> /metrics endpoint unauthenticated and public.</li>
+    </ul>
+    <h4>From legal audit</h4>
+    <ul>
+      <li>Cloudflare edge retains logs ~7 days. We cannot control this. These logs are compellable via subpoena to Cloudflare.</li>
+    </ul>
+  </div>
+</details>
+
+<details>
+  <summary>Legal implications</summary>
+  <div class="card">
+    <h4>Pen Register Act (18 USC 3121-3127)</h4>
+    <p>Extremely low legal standard. Law enforcement certifies information is "relevant to an ongoing criminal investigation." No probable cause or warrant required. Can compel prospective (future) collection of IP addresses, access times, routing information.</p>
+    <h4>2703(f) Preservation</h4>
+    <p>Preservation requests freeze existing logs. If we retain 72 hours of logs and receive a preservation request, those 72 hours are frozen for 90 days. Shorter default retention = less frozen data.</p>
+    <h4>Cloudflare edge logs</h4>
+    <p>Cloudflare retains edge logs for ~7 days. These include IP addresses, request paths, timestamps. We do not control this retention. Cloudflare can be subpoenaed directly. This is an infrastructure dependency we must document but cannot eliminate.</p>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option A (tiered logging)</h4>
+  <p>Implement three tiers. Immediately fix: (1) remove GPS from logcat, (2) set DEBUG_KEY_FLOW=false, (3) strip console.log of sensitive data, (4) fix IS_PRODUCTION, (5) authenticate /metrics endpoint. These are urgent regardless of architectural decisions.</p>
+  <p>Document what Cloudflare logs at the edge -- this is data we cannot prevent from being produced under subpoena. Be transparent about this limitation in the privacy policy.</p>
+</div>
+
+<!-- D16 -->
+<h3 id="d16">D16: Transport Security <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-crosscut">Cross-cutting</span></p>
+
+<p class="section-intro">Certificate pinning and traffic analysis resistance. Currently zero cert pinning across all clients.</p>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>Zero cert pinning currently.</strong> Every OkHttpClient instance (5+), no network_security_config.xml. All HTTPS trusts system certificate store.</li>
+    <li><strong>Protest environments are adversarial networks.</strong> Rogue WiFi, IMSI catchers, corporate MDM, installed root CAs are realistic threats (adversary A3, E3).</li>
+    <li><strong>Cloudflare terminates TLS.</strong> Even with cert pinning, Cloudflare sees all request/response data. E2E encryption of content protects against this, but metadata (URLs, headers) is visible.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Certificate pinning to Cloudflare certs</div>
+  <div class="option-body">Pin to Cloudflare's intermediate CA certificates in network_security_config.xml (Android) and equivalent iOS config.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Prevents MITM by rogue WiFi, installed root CAs, corporate MDM.</li>
+    <li class="pro">Standard Android configuration. Well-documented approach.</li>
+    <li class="con">Must update pins when Cloudflare rotates certificates. Requires app update.</li>
+    <li class="con">Does not protect against Cloudflare itself (they terminate TLS).</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option B: Certificate pinning + backup pins + reporting</div>
+  <div class="option-body">Pin with backup pins, pin failure reporting to detect MITM attempts, graceful degradation.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">More resilient to pin rotation issues.</li>
+    <li class="pro">MITM detection gives visibility into attacks against users.</li>
+    <li class="con">More complex implementation. Reporting endpoint must itself be trustworthy.</li>
+  </ul>
+</div>
+
+<details>
+  <summary>Audit findings relevant to this decision (4 findings)</summary>
+  <div class="card">
+    <h4>From Android codebase audit</h4>
+    <ul>
+      <li><strong>NEW-2 (CRITICAL):</strong> Zero certificate pinning on any network client. 5+ OkHttpClient instances, no network_security_config.xml. MITM by rogue WiFi exposes everything.</li>
+      <li><strong>NEW-4 (MEDIUM):</strong> 5 competing OkHttpClient instances -- should consolidate to one with pinning.</li>
+    </ul>
+    <h4>From adversary model audit</h4>
+    <ul>
+      <li><strong>A3:</strong> Network attacker (MITM). Cert pinning is listed as a GAP.</li>
+      <li><strong>C10:</strong> DNS/BGP hijacking for server impersonation. Cert pinning mitigates.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Option A for beta, Option B post-beta</h4>
+  <p>Add certificate pinning to Cloudflare intermediate CAs via network_security_config.xml. This is a standard Android configuration change, low risk, high impact. Consolidate 5 OkHttpClient instances to one while doing this. Post-beta, add backup pins and MITM reporting.</p>
+</div>
+
+<!-- D18 -->
+<h3 id="d18">D18: Data Lifecycle and Retention <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-crosscut">Cross-cutting</span> <span class="label label-root" style="margin-left:0.25rem">Legal Blocker</span></p>
+
+<p class="section-intro">Account deletion, token cleanup, abandoned upload cleanup, data retention periods. Currently no cleanup mechanisms exist. Three legal blockers depend on this decision.</p>
+
+<div class="card card-red">
+  <h4>Legal blockers</h4>
+  <ul>
+    <li><strong>Account deletion required:</strong> Both app stores require it. GDPR Article 17 and CCPA/CPRA require it. Research done but no implementation spec, no task, no timeline.</li>
+    <li><strong>Privacy policy contains false statements:</strong> Must be fixed before any public release (docs audit L1).</li>
+    <li><strong>No user report/block mechanism:</strong> Both app stores require it (docs audit L4).</li>
+  </ul>
+</div>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>2703(f) preservation:</strong> Must be able to freeze deletion for specific accounts for 90 days on law enforcement request.</li>
+    <li><strong>REPORT Act:</strong> CSAM-related data must be preserved for 1 year when a report is filed to NCMEC.</li>
+    <li><strong>CCPA:</strong> 45 days to complete deletion after request (with possible 45-day extension).</li>
+    <li><strong>No mandatory federal retention law.</strong> We are NOT required to keep data -- only to freeze deletion when legally requested.</li>
+    <li><strong>Currently zero cleanup:</strong> No token expiration, no abandoned upload cleanup, no orphaned share cleanup (backend NEW-15). shares table has no ON DELETE CASCADE (backend C1).</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Explicit retention schedule with preservation holds</div>
+  <div class="option-body">Define retention period for each data type. Build preservation hold system (per-account flag that overrides normal deletion). Build deletion pipeline with verification.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Legally compliant. Meets all identified requirements.</li>
+    <li class="pro">Clear, auditable policy. Each data type has a documented lifecycle.</li>
+    <li class="neutral">Must build: deletion pipeline, preservation hold flag, NCMEC reporting integration, retention scheduler.</li>
+  </ul>
+</div>
+
+<table>
+  <tr><th>Data type</th><th>Retention</th><th>Legal basis</th></tr>
+  <tr><td>Encrypted video blobs</td><td>Until user deletes or account deleted</td><td>User controls lifecycle</td></tr>
+  <tr><td>Account metadata</td><td>Until account deleted + 30 days</td><td>Pending legal process buffer</td></tr>
+  <tr><td>Operational logs</td><td>72 hours (unless preservation hold)</td><td>Minimal retention, debugging</td></tr>
+  <tr><td>API request logs</td><td>72 hours (unless preservation hold)</td><td>Minimal retention</td></tr>
+  <tr><td>Preservation holds</td><td>90 days, renewable once</td><td>SCA 2703(f)</td></tr>
+  <tr><td>NCMEC report data</td><td>1 year from report</td><td>REPORT Act 2024</td></tr>
+  <tr><td>Abandoned uploads</td><td>30 days then cleanup</td><td>Data minimization</td></tr>
+  <tr><td>Stale tokens/inboxes</td><td>30 days inactive then cleanup</td><td>Data minimization</td></tr>
+</table>
+
+<details>
+  <summary>Audit findings relevant to this decision (7 findings)</summary>
+  <div class="card">
+    <h4>From backend codebase audit</h4>
+    <ul>
+      <li><strong>NEW-15 (MEDIUM):</strong> No expiration cleanup for stale tokens, inboxes, shares, or abandoned uploads.</li>
+      <li><strong>Confirmed C1:</strong> shares table has no ON DELETE CASCADE -- library shares orphaned on account deletion.</li>
+      <li><strong>Confirmed C2:</strong> Forgot-password creates token but never sends email (TODO comment).</li>
+      <li><strong>Confirmed C3:</strong> storage_used_bytes defined but never updated.</li>
+    </ul>
+    <h4>From documentation audit</h4>
+    <ul>
+      <li><strong>L1 (CRITICAL):</strong> Privacy policy contains false statements (bcrypt, no location, missing disclosures).</li>
+      <li><strong>L3 (CRITICAL):</strong> Account deletion not implemented.</li>
+      <li><strong>L4 (HIGH):</strong> No user report/block mechanism.</li>
+    </ul>
+  </div>
+</details>
+
+<details>
+  <summary>Legal implications</summary>
+  <div class="card">
+    <h4>CCPA/CPRA deletion obligations</h4>
+    <p>45 days to complete deletion after request. Must delete ALL personal information including backups and associated records. Verification of identity required before processing deletion.</p>
+    <h4>2703(f) preservation</h4>
+    <p>Law enforcement can freeze deletion for 90 days (renewable). Must build per-account hold capability. This overrides normal retention -- data under hold cannot be deleted even if the user requests it (legal obligation supersedes privacy right during hold period).</p>
+    <h4>Breach notification safe harbor</h4>
+    <p>Most states exempt breaches of encrypted data where the key was not compromised. Our E2E encryption qualifies -- if only encrypted blobs are breached, notification may not be required.</p>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Build the retention schedule and deletion pipeline before public beta</h4>
+  <p>This is a legal blocker. The retention schedule above is the starting point. Build: (1) account deletion endpoint with cascade, (2) preservation hold flag per account, (3) automated cleanup for abandoned uploads and stale tokens, (4) fix privacy policy to match actual architecture. The NCMEC reporting pipeline can be a documented manual process for beta, but the deletion pipeline must be automated.</p>
+</div>
+
+<!-- Cluster 4 interactions -->
+<div class="card card-purple">
+  <h4>Cluster 4 Interactions</h4>
+  <p><strong>D15 and D18 are legally coupled:</strong> Log retention (D15) must be shorter than data retention (D18). Both must support preservation holds. Logs under hold cannot be deleted even after normal retention expires.</p>
+  <p><strong>D16 is independent:</strong> Transport security is a security hardening task that can proceed in parallel with all other decisions.</p>
+  <p><strong>D18 is a beta blocker:</strong> Account deletion and privacy policy accuracy are required by app stores and privacy law. Must be resolved before public beta regardless of other decisions.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CLUSTER 5: DOCUMENTATION TRUTH -->
+<!-- ============================================================ -->
+
+<h2>Cluster 5: Documentation Truth</h2>
+
+<h3 id="d19">D19: Documentation Truth <span class="decision-status status-open">Open</span></h3>
+<p><span class="label label-crosscut">Cross-cutting -- Last</span></p>
+
+<p class="section-intro">After all D1-D18 decisions are made, which documents are authoritative and which are superseded? Currently, no single document accurately describes the system. SECURITY.md, ARCHITECTURE.md, and VIDEO-THESIS.md all describe systems that don't exist.</p>
+
+<div class="current-state">
+  <strong>Root cause (from docs audit):</strong> Aspirational architecture docs were written first. A prototype took a different path. Aspirational docs were never updated. Legal docs reference aspirational architecture. New specs describe actual architecture. Old specs reference even older architecture (iOS-first). No single document accurately describes the current system.
+</div>
+
+<div class="card card-amber">
+  <h4>Constraints</h4>
+  <ul>
+    <li><strong>FTC Section 5:</strong> Privacy claims must match actual architecture. SECURITY.md currently describes a system that doesn't exist -- this is an FTC deception risk.</li>
+    <li><strong>Privacy policy contains false statements</strong> (docs audit L1). Must fix before public release.</li>
+    <li><strong>No document can be rewritten until decisions are made.</strong> D19 is intentionally last.</li>
+  </ul>
+</div>
+
+<div class="option">
+  <div class="option-title">Option A: Rewrite authoritative docs, mark everything else SUPERSEDED</div>
+  <div class="option-body">After D1-D18 decisions: rewrite SECURITY.md and ARCHITECTURE.md to match actual architecture + decisions. Mark VIDEO-THESIS.md, old specs, old decision logs as SUPERSEDED with a header pointing to authoritative docs. Fix privacy policy.</div>
+  <ul class="tradeoff-list">
+    <li class="pro">Clear single source of truth. New contributors know what to read.</li>
+    <li class="pro">Eliminates FTC deception risk from inaccurate claims.</li>
+    <li class="con">Large writing task. Must be thorough to be trustworthy.</li>
+  </ul>
+</div>
+
+<table>
+  <tr><th>Document</th><th>Action</th></tr>
+  <tr><td>SECURITY.md</td><td><strong>Rewrite entirely</strong> (dangerously inaccurate)</td></tr>
+  <tr><td>ARCHITECTURE.md</td><td>Rewrite to match actual + decisions</td></tr>
+  <tr><td>VIDEO-THESIS.md</td><td>Mark SUPERSEDED</td></tr>
+  <tr><td>privacy-policy.md</td><td>Correct false statements, add disclosures</td></tr>
+  <tr><td>terms-of-service.md</td><td>Remove web viewer if app-only</td></tr>
+  <tr><td>technical-spec.md</td><td>Mark SUPERSEDED</td></tr>
+  <tr><td>MVP-BUILD-SPEC.md</td><td>Mark SUPERSEDED</td></tr>
+  <tr><td>KEY-RECOVERY-DECISIONS.md</td><td>Mark SUPERSEDED (replaced by D5-D12)</td></tr>
+</table>
+
+<details>
+  <summary>Audit findings relevant to this decision (7 findings)</summary>
+  <div class="card">
+    <h4>From documentation audit</h4>
+    <ul>
+      <li><strong>N1 (CRITICAL):</strong> SECURITY.md describes a different architecture. Claims Argon2id (PBKDF2), X25519 only (library key exists), "no owner_id columns" (shares.owner_id exists), device attestation (not implemented).</li>
+      <li><strong>N2 (CRITICAL):</strong> ARCHITECTURE.md and VIDEO-THESIS.md describe a product never built. No user database, decoupled metadata, discovery system, dead-man's switch -- none built.</li>
+      <li><strong>C2 (CRITICAL):</strong> Identity model -- "No user database" vs. actual email+password accounts with user IDs.</li>
+      <li><strong>C10 (CRITICAL):</strong> Server knowledge -- "Cannot link users to videos" vs. videos.user_id column.</li>
+      <li><strong>C8 (CRITICAL):</strong> Three coexisting sharing models described in different docs.</li>
+      <li><strong>R4 (CRITICAL):</strong> Subpoena response matrix is factually incorrect.</li>
+      <li><strong>L1 (CRITICAL):</strong> Privacy policy contains multiple false statements.</li>
+    </ul>
+  </div>
+</details>
+
+<div class="card card-accent">
+  <h4>Recommendation: Schedule documentation rewrite as a task immediately after D1-D18 decisions</h4>
+  <p>This is not optional. SECURITY.md describing a nonexistent architecture is an FTC deception risk. The privacy policy containing false statements is a legal blocker. After decisions are made, spawn an agent to rewrite SECURITY.md and ARCHITECTURE.md, mark superseded docs, and fix the privacy policy. This should be one of the first implementation tasks.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- SUMMARY -->
+<!-- ============================================================ -->
+
+<h2>Decision Summary</h2>
+
+<table>
+  <tr><th>#</th><th>Decision</th><th>Cluster</th><th>Recommendation</th><th>Status</th></tr>
+  <tr><td>D5</td><td>Password role</td><td>1</td><td>Auth only (remove key derivation)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D8</td><td>Contact sharing</td><td>1</td><td>Per-contact X25519 wrapping</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D10</td><td>Social recovery</td><td>1</td><td>Server-stored recovery blob</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D11</td><td>Revocation</td><td>1</td><td>Stop wrapping + delete</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D12</td><td>Server brute-force</td><td>1</td><td>Zero surface (follows from D5=B)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D1</td><td>Evidence standard</td><td>2</td><td>Progressive (B now, design for C)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D2</td><td>Signing approach</td><td>2</td><td>Pluggable, Ed25519 + C2PA target</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D3</td><td>Signing key survival</td><td>2</td><td>Nice-to-have (back up 32 bytes)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D4</td><td>Timestamp trust</td><td>2</td><td>Self-reported + server, RFC 3161 later</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D13</td><td>What gets signed</td><td>2</td><td>Layered (ciphertext + C2PA inside)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D14</td><td>Who verifies</td><td>2</td><td>Progressive (hardware attestation now)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D6</td><td>What gets backed up</td><td>3</td><td>64 bytes (library key + Ed25519)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D7</td><td>Device loss survival</td><td>3</td><td>Block Store primary, social secondary</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D9</td><td>Multi-device sync</td><td>3</td><td>Defer to post-beta</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D17</td><td>Client key lifecycle</td><td>3</td><td>Defined tiers with explicit lifecycle</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D15</td><td>Logging policy</td><td>4</td><td>Tiered (72hr default, per-user on order)</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D16</td><td>Transport security</td><td>4</td><td>Cert pinning to Cloudflare CAs</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D18</td><td>Data retention</td><td>4</td><td>Explicit schedule + preservation holds</td><td><span class="decision-status status-open">Open</span></td></tr>
+  <tr><td>D19</td><td>Documentation truth</td><td>5</td><td>Rewrite after all decisions</td><td><span class="decision-status status-open">Open</span></td></tr>
+</table>
+
+<div class="card card-green">
+  <h4>The coherent package</h4>
+  <p>If all recommendations are adopted, the resulting architecture is:</p>
+  <ul>
+    <li><strong>Password:</strong> Auth only. Nothing on server is brute-forceable.</li>
+    <li><strong>Sharing:</strong> Per-contact X25519 wrapping. Compromising one contact doesn't expose all videos.</li>
+    <li><strong>Recovery:</strong> Block Store primary, social recovery (server-stored blob) secondary.</li>
+    <li><strong>Revocation:</strong> Stop wrapping + delete. Clean, O(1), immediate.</li>
+    <li><strong>Evidence:</strong> Ed25519 + hardware attestation for beta. C2PA inside encrypted payload as next step.</li>
+    <li><strong>Keys:</strong> 5 key types (library key, video keys, chunk keys, Ed25519, X25519). Down from 12.</li>
+    <li><strong>Logging:</strong> 72-hour default, per-user on court order, GPS/key material never.</li>
+    <li><strong>Data lifecycle:</strong> Explicit retention, preservation holds, account deletion pipeline.</li>
+    <li><strong>Documentation:</strong> Rewrite SECURITY.md and ARCHITECTURE.md to match reality.</li>
+  </ul>
+  <p>This package eliminates the brute-force surface, isolates contact compromise, provides a legal defense modeled on Signal, ships with real tamper detection, and has a clear upgrade path to C2PA for court-admissible evidence.</p>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'neutral',
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+    themeVariables: {
+      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif',
+      fontSize: '13px'
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 40px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #fff; }
+  .diagram { max-width: 900px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 22px; color: #1a1a2e; margin-bottom: 40px; }
+  .row { display: flex; justify-content: center; align-items: center; gap: 40px; margin-bottom: 20px; }
+  .box { padding: 16px 24px; border-radius: 10px; text-align: center; font-size: 14px; font-weight: 600; min-width: 160px; }
+
+  
+  .zoom { background: #2D8CFF; color: #fff; }
+  .app { background: #7c6ff7; color: #fff; }
+  .vercel { background: #000; color: #fff; }
+  .user { background: #f0f0f5; color: #1a1a2e; border: 2px solid #ccc; }
+  .api { background: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7; }
+  .arrow { text-align: center; color: #888; font-size: 24px; }
+  .arrow-label { font-size: 11px; color: #666; margin-top: -4px; text-align: center; }
+  .note { font-size: 12px; color: #888; text-align: center; margin-top: 8px; font-weight: 400; }
+  .section { margin-bottom: 50px; }
+  .section-title { font-size: 16px; font-weight: 700; color: #555; border-bottom: 2px solid #eee; padding-bottom: 8px; margin-bottom: 20px; }
+  .flow-row { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 12px 0; }
+  .flow-step { padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+  .flow-arrow { color: #aaa; font-size: 20px; }
+  .no-data { background: #fff3e0; color: #e65100; border: 2px solid #ffcc80; padding: 12px 24px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600; margin: 20px auto; max-width: 500px; }
+</style>
+</head>
+<body>
+<div class="diagram">
+  <h1>Jotto QR Overlay — Architecture Diagram</h1>
+
+  <div class="section">
+    <div class="section-title">System Architecture</div>
+    <div class="row">
+      <div class="box user">Zoom User<br><span style="font-weight:400;font-size:12px">Zoom Desktop Client</span></div>
+      <div style="text-align:center">
+        <div class="arrow">&#8596;</div>
+        <div class="arrow-label">Loads app in sidebar<br>(Zoom Apps SDK)</div>
+      </div>
+      <div class="box zoom">Zoom Meeting Client<br><span style="font-weight:400;font-size:12px">In-Client Browser (CEF)</span></div>
+      <div style="text-align:center">
+        <div class="arrow">&#8592;</div>
+        <div class="arrow-label">Fetches static assets<br>(HTML, JS, CSS)</div>
+      </div>
+      <div class="box vercel">Vercel<br><span style="font-weight:400;font-size:12px">Static Hosting</span></div>
+    </div>
+    <div class="note">No backend server, database, or third-party services. All processing happens client-side in the Zoom client.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">QR Overlay Rendering Flow</div>
+    <div class="flow-row">
+      <div class="flow-step app">User opens sidebar</div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-step app">Configures QR URL,<br>position, size</div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-step app">Clicks "Show QR Code"</div>
+    </div>
+    <div class="flow-row">
+      <div class="flow-step zoom">runRenderingContext<br>(camera mode)</div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-step zoom">QR rendered to<br>Canvas (ImageData)</div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-step zoom">drawImage() overlays<br>on camera feed</div>
+    </div>
+    <div class="note">QR code is generated locally using the qrcode library on an HTML5 Canvas.<br>Raw ImageData is passed to the Zoom SDK drawImage API. No data leaves the client.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">OAuth Installation Flow (one-time)</div>
+    <div class="flow-row">
+      <div class="flow-step user">User installs app<br>from Marketplace</div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-step zoom">Zoom OAuth<br>authorization</div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-step vercel" style="background:#000;color:#fff">Vercel serverless<br>/api/oauth/callback</div>
+      <div class="flow-arrow">&#8594;</div>
+      <div class="flow-step api">Token exchanged<br>(not stored)</div>
+    </div>
+    <div class="note">OAuth is used only for Marketplace installation. The access token is exchanged but not stored — the app does not make any Zoom REST API calls.</div>
+  </div>
+
+  <div class="no-data">&#9432; No user data is collected, transmitted, or stored. No database. No analytics. No third-party services.</div>
+</div>
+</body>
+</html>

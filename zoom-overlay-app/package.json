@@ -1,0 +1,20 @@
+{
+  "name": "jotto-zoom-overlay",
+  "version": "2.0.0",
+  "description": "Zoom App that overlays Jotto QR codes on your video feed using the Layers API",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "serve": "npm run build && node server.js"
+  },
+  "dependencies": {
+    "@zoom/appssdk": "^0.16.25",
+    "express": "^5.1.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

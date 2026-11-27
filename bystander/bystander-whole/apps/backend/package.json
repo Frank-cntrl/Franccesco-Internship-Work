@@ -1,0 +1,40 @@
+{
+  "name": "witness-backend",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Cloudflare Worker backend for Witness - encrypted video evidence app",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev --local --persist",
+    "dev:remote": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "db:create": "wrangler d1 create witness-db",
+    "db:migrate": "wrangler d1 execute witness-db --file=schema.sql",
+    "db:migrate:local": "wrangler d1 execute witness-db --local --file=schema.sql",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "build": "npm run typecheck && npm run lint && wrangler deploy --dry-run",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest",
+    "load-test": "k6 run tests/load/api-load.js",
+    "load-test:stress": "k6 run tests/load/stress-test.js"
+  },
+  "dependencies": {
+    "argon2-wasm-edge": "^1.0.23",
+    "hono": "^4.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240117.0",
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^25.2.0",
+    "@vitest/coverage-v8": "^4.0.18",
+    "eslint": "^9.39.2",
+    "eslint-plugin-security": "^3.0.1",
+    "miniflare": "^4.20260210.0",
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^8.54.0",
+    "vitest": "^4.0.18",
+    "wrangler": "^4.61.1"
+  }
+}

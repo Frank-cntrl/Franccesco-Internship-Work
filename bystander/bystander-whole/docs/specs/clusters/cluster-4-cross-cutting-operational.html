@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluster 4: Cross-Cutting Operational — Decision-Ready Brief</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+            line-height: 1.6;
+            color: #2d2d2d;
+            background: #fafafa;
+            padding: 2rem 1rem;
+        }
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            background: white;
+            padding: 3rem 2.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            color: #1a1a1a;
+        }
+        h2 {
+            font-size: 1.6rem;
+            margin-top: 3rem;
+            margin-bottom: 1rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e0e0e0;
+            color: #1a1a1a;
+        }
+        h3 {
+            font-size: 1.3rem;
+            margin-top: 2rem;
+            margin-bottom: 0.75rem;
+            color: #333;
+        }
+        h4 {
+            font-size: 1.1rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #444;
+        }
+        p {
+            margin-bottom: 1.2em;
+        }
+        ul, ol {
+            margin-bottom: 1.2em;
+            padding-left: 1.5rem;
+        }
+        li {
+            margin-bottom: 0.5em;
+        }
+        .toc {
+            position: sticky;
+            top: 1rem;
+            background: #f5f5f5;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid #0066cc;
+        }
+        .toc h2 {
+            font-size: 1.2rem;
+            margin: 0 0 1rem 0;
+            padding: 0;
+            border: none;
+        }
+        .toc ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .toc li {
+            margin-bottom: 0.5rem;
+        }
+        .toc a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        .tldr {
+            background: #fff3cd;
+            border-left: 4px solid #f0ad4e;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+        .tldr h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .callout {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .callout-red {
+            background: #ffe7e7;
+            border-left: 4px solid #dc3545;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .callout-amber {
+            background: #fff8e1;
+            border-left: 4px solid #ff9800;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .callout-green {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .callout h4 {
+            margin-top: 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 0.75rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background: #fafafa;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 0.9em;
+            font-family: 'Courier New', monospace;
+        }
+        details {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+        }
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.5rem;
+            margin: -1rem -1rem 0 -1rem;
+            background: #f0f0f0;
+        }
+        summary:hover {
+            background: #e8e8e8;
+        }
+        details[open] summary {
+            margin-bottom: 1rem;
+        }
+        strong {
+            font-weight: 600;
+        }
+        .reviewer-cite {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cluster 4: Cross-Cutting Operational</h1>
+        <p style="color: #666; margin-bottom: 2rem;">Decision-Ready Brief for D18, D15, D16</p>
+
+        <nav class="toc">
+            <h2>Contents</h2>
+            <ul>
+                <li><a href="#tldr">TL;DR</a></li>
+                <li><a href="#d18">D18: Data Lifecycle and Retention</a></li>
+                <li><a href="#d15">D15: Logging and Observability Policy</a></li>
+                <li><a href="#d16">D16: Transport Security</a></li>
+                <li><a href="#interactions">Cluster Interactions</a></li>
+            </ul>
+        </nav>
+
+        <div class="tldr" id="tldr">
+            <h3>TL;DR</h3>
+            <ul>
+                <li><strong>D18 is a beta blocker.</strong> Account deletion, privacy policy accuracy, and preservation hold capability are legally required before public release. No decision needed—implementation mandatory.</li>
+                <li><strong>D15 creates the ProtonMail trap.</strong> Building Tier 2 (per-user logging) makes you compellable. Only option is to build it with rigorous legal controls. Cloudflare edge logs remain a blind spot.</li>
+                <li><strong>D16 is standard hardening.</strong> Certificate pinning to Cloudflare CAs is non-controversial. Implementation risk is cert rotation, not architectural choice.</li>
+                <li><strong>Legal coupling:</strong> Log retention (D15) must be shorter than data retention (D18). Both must support preservation holds. D15-D18 decisions must be made together.</li>
+                <li><strong>Prior decisions eliminate most D15 options.</strong> D5=B + D8=B already make Tier 3 (content logging) architecturally impossible. Client-side encryption + IP stripping already constrain Tier 1.</li>
+            </ul>
+        </div>
+
+        <h2 id="d18">D18: Data Lifecycle and Retention</h2>
+
+        <h3>Context</h3>
+        <p><strong>What's being decided:</strong> Retention periods for each data type, account deletion implementation, preservation hold mechanism, and data cleanup automation.</p>
+
+        <p><strong>Why it matters:</strong> This is a legal blocker with three independent failure modes: (1) both app stores require account deletion, (2) CCPA/CPRA/GDPR require deletion with 45-day deadline, (3) 2703(f) preservation requests require a freeze mechanism. Any one of these unaddressed prevents public release. <span class="reviewer-cite">(Defense Attorney: "legal blocker," User Advocate: "DV survivor needs immediate deletion," Pre-Mortem: privacy policy false statements accumulate FTC exposure daily)</span></p>
+
+        <h3>What's Already Determined</h3>
+        <p><strong>Prior decisions have locked the following:</strong></p>
+        <ul>
+            <li><strong>D8=B (per-contact wrapping):</strong> Orphaned token cleanup must be per-contact-aware. When a user deletes their account, wrapped keys for that user's contacts become orphaned. Cleanup must handle this or contacts get dangling references. <span class="reviewer-cite">(Backend audit C1: shares table has no ON DELETE CASCADE)</span></li>
+            <li><strong>Opaque contact identifiers:</strong> Sharing uses random tokens. Account deletion must clean up all tokens associated with the user, not just the direct shares table.</li>
+            <li><strong>Client-side encryption:</strong> Sensitive fields are encrypted before transmission. Account deletion must handle both encrypted account data (email, metadata) and E2E encrypted content blobs.</li>
+            <li><strong>Recovery code NEVER sent to server:</strong> No server-side recovery code storage exists to clean up. Deletion only affects wrapped blobs.</li>
+        </ul>
+
+        <h3>Options Table</h3>
+        <table>
+            <tr>
+                <th>Option</th>
+                <th>Security</th>
+                <th>Usability</th>
+                <th>Legal</th>
+                <th>Reversibility</th>
+                <th>Failure Mode</th>
+                <th>Implementation</th>
+            </tr>
+            <tr>
+                <td><strong>A: Explicit retention schedule + preservation holds + automated cleanup</strong> (Recommended)</td>
+                <td>Data minimization enforced. Shorter retention = less subpoena exposure.</td>
+                <td>Transparent to users. Deletion "just works" unless legally blocked.</td>
+                <td>Compliant with CCPA, GDPR, SCA 2703(f), REPORT Act, app store policies.</td>
+                <td>Shortening retention easy. Lengthening requires justification. Preservation holds are immutable during hold period.</td>
+                <td>Preservation hold blocks user deletion. Must communicate clearly or trust breaks. CSAM reports can weaponize 1-year preservation.</td>
+                <td>Deletion pipeline with cascade, preservation flag per account, automated scheduler for abandoned uploads/tokens, privacy policy rewrite mandatory.</td>
+            </tr>
+        </table>
+
+        <p><strong>Why only one option:</strong> The legal requirements are non-negotiable. The only architectural choice is the specific retention periods within the constraints. The briefs' Option A is the only legally compliant path. <span class="reviewer-cite">(Defense Attorney: "Three independent legal blockers, any one prevents launch")</span></p>
+
+        <h3>Proposed Retention Schedule</h3>
+        <table>
+            <tr>
+                <th>Data Type</th>
+                <th>Retention</th>
+                <th>Legal Basis</th>
+                <th>Cleanup Trigger</th>
+            </tr>
+            <tr>
+                <td>Encrypted video blobs</td>
+                <td>Until user deletes or account deleted</td>
+                <td>User controls lifecycle</td>
+                <td>User-initiated delete or account deletion cascade</td>
+            </tr>
+            <tr>
+                <td>Account metadata (encrypted email, timestamps, device keys)</td>
+                <td>Until account deleted + 30 days</td>
+                <td>Pending legal process buffer</td>
+                <td>30 days post-deletion unless under preservation hold</td>
+            </tr>
+            <tr>
+                <td>Operational logs (Tier 1)</td>
+                <td>72 hours (unless preservation hold)</td>
+                <td>Minimal retention for debugging + abuse prevention</td>
+                <td>Automated rotation after 72 hours</td>
+            </tr>
+            <tr>
+                <td>Preservation holds (2703(f))</td>
+                <td>90 days from request, renewable once</td>
+                <td>SCA 18 USC 2703(f)</td>
+                <td>90-day expiration unless renewed</td>
+            </tr>
+            <tr>
+                <td>NCMEC report data</td>
+                <td>1 year from report date</td>
+                <td>REPORT Act 2024</td>
+                <td>1 year post-report</td>
+            </tr>
+            <tr>
+                <td>Abandoned uploads (incomplete chunks)</td>
+                <td>30 days from last activity</td>
+                <td>Data minimization, storage cost control</td>
+                <td>Automated cleanup scheduler</td>
+            </tr>
+            <tr>
+                <td>Stale sharing tokens/inboxes</td>
+                <td>30 days inactive then cleanup</td>
+                <td>Data minimization</td>
+                <td>Automated cleanup if no activity for 30 days</td>
+            </tr>
+        </table>
+
+        <h3>Constraints</h3>
+        <div class="callout-red">
+            <h4>Legal Blockers (Must Fix Before Public Beta)</h4>
+            <ul>
+                <li><strong>Account deletion not implemented (L3).</strong> Apple App Store 5.1.1(v), Google Play Data Safety, CCPA 1798.105, GDPR Article 17. Non-negotiable.</li>
+                <li><strong>Privacy policy false statements (L1).</strong> Claims bcrypt (changing to Argon2id post-D5), claims no location permissions (GPS in encrypted chunks), missing disclosures for recovery mechanism, device attestation, emergency alerts. FTC Section 5 deception risk active today.</li>
+                <li><strong>No user report/block mechanism (L4).</strong> Both app stores require it. Abuse/CSAM reporting pathway mandatory.</li>
+            </ul>
+        </div>
+
+        <div class="callout-amber">
+            <h4>Legal Constraints</h4>
+            <ul>
+                <li><strong>2703(f) preservation:</strong> Must freeze deletion for specific accounts for 90 days on law enforcement request. Renewable once. Non-compliance is obstruction.</li>
+                <li><strong>REPORT Act:</strong> CSAM-related data must be preserved for 1 year when reported to NCMEC. Applies even though content is E2E encrypted (encrypted blobs + metadata preserved).</li>
+                <li><strong>CCPA deletion timeline:</strong> 45 days to complete deletion, with possible 45-day extension. Identity verification required before processing.</li>
+                <li><strong>No mandatory federal retention.</strong> Not required to keep data—only to freeze deletion when legally requested.</li>
+            </ul>
+        </div>
+
+        <div class="callout-amber">
+            <h4>Current State Gaps</h4>
+            <ul>
+                <li><strong>Zero cleanup mechanisms exist.</strong> No token expiration, no abandoned upload cleanup, no orphaned share cleanup (Backend audit NEW-15).</li>
+                <li><strong>No cascade on deletion.</strong> shares table has no ON DELETE CASCADE (Backend audit C1). Library shares orphaned on account deletion.</li>
+                <li><strong>storage_used_bytes defined but never updated</strong> (Backend audit C3). Quota enforcement impossible.</li>
+            </ul>
+        </div>
+
+        <h3>Key Risks Per Option</h3>
+
+        <h4>Retention Schedule (Option A)</h4>
+
+        <p><strong>Risk 1: Preservation hold weaponization.</strong> <span class="reviewer-cite">(Adversary Simulator)</span> A 2703(f) request freezes account deletion. User trapped: cannot delete data, may not know hold exists (if gag order). DV survivor trying to delete before trial discovers deletion blocked. Preservation can be renewed, extending freeze to 180 days.</p>
+
+        <p><strong>Mitigation:</strong> (a) Transparency where legally permitted: inform user that deletion delayed due to legal obligation (unless gag order prohibits); (b) automatic hold expiration after 90 days unless explicitly renewed; (c) audit logging of all holds with legal review requirement.</p>
+
+        <p><strong>Risk 2: CSAM report weaponization.</strong> <span class="reviewer-cite">(Adversary Simulator)</span> False CSAM report by DV abuser triggers 1-year preservation of all data. Abuser weaponizes reporting mechanism to prevent survivor from deleting account.</p>
+
+        <p><strong>Mitigation:</strong> Review process for CSAM reports before preservation is triggered. Manual review by legal/trust & safety. Cannot auto-trigger 1-year preservation on unverified user report. However, REPORT Act obligation may require preservation on "awareness" before verification completes—attorney review needed.</p>
+
+        <p><strong>Risk 3: Account metadata survives 30 days post-deletion.</strong> <span class="reviewer-cite">(Adversary Simulator)</span> Warrant served within 30 days of account deletion still produces metadata (emails, sharing graph, upload timestamps). Adversary who knows user is deleting can serve preservation request first, extending window to 90+ days.</p>
+
+        <p><strong>Mitigation:</strong> 30-day buffer is minimal for pending legal process. Shorter window increases risk of destroying data subject to warrant already in transit. Accepted tradeoff: user cannot outrun a warrant by deleting.</p>
+
+        <p><strong>Risk 4: Deletion cascade must handle complex relationships.</strong> <span class="reviewer-cite">(Security Architect)</span> If User A deletes account, what happens to User B's wrapped video keys that reference User A's videos? If videos deleted but wrapped keys not (no ON DELETE CASCADE), contacts get dangling references. If wrapped keys ARE deleted, contacts suddenly lose access.</p>
+
+        <p><strong>Mitigation:</strong> Cascade logic must be specified: User A deletes account → (1) User A's videos deleted, (2) wrapped keys FOR User A (held by contacts) deleted, (3) wrapped keys FROM User A (videos shared with User A) deleted, (4) sharing tokens associated with User A deleted. Contacts who had access to User A's videos lose that access. This is correct behavior: account deletion means full removal.</p>
+
+        <h3>Cross-Reviewer Consensus and Conflicts</h3>
+
+        <p><strong>Consensus (all 6 reviewers):</strong></p>
+        <ul>
+            <li>Account deletion is a legal blocker. Must be implemented before public beta.</li>
+            <li>Privacy policy accuracy is FTC exposure. Must be fixed immediately, not "after all decisions."</li>
+            <li>Preservation hold mechanism is legally required. Manual process acceptable for beta; must be automated before scale.</li>
+            <li>Data minimization (shorter retention) reduces subpoena exposure and is privacy-protective.</li>
+        </ul>
+
+        <p><strong>Conflict: NCMEC reporting obligation interpretation.</strong></p>
+        <ul>
+            <li><strong>Defense Attorney:</strong> REPORT Act obligations apply even if provider cannot verify content (E2E encrypted). Must preserve encrypted blobs + metadata for 1 year on "awareness."</li>
+            <li><strong>User Advocate:</strong> False CSAM reports weaponize preservation. Review process needed before triggering 1-year hold.</li>
+            <li><strong>Unresolved question:</strong> Does receiving user abuse report constitute "awareness" under REPORT Act if content is E2E encrypted and cannot be verified? Attorney review required. <span class="reviewer-cite">(Legal audit Q7, Defense Attorney: "open question")</span></li>
+        </ul>
+
+        <h3>Open Questions (Require External Input)</h3>
+
+        <ol>
+            <li><strong>Attorney review: CSAM reporting trigger for E2E encrypted content.</strong> What constitutes "awareness" when content is encrypted and cannot be verified? Can preservation be delayed pending review, or must it be immediate on report receipt?</li>
+            <li><strong>Attorney review: Preservation hold + user deletion conflict.</strong> How to communicate to user that deletion is blocked by legal hold? What disclosure is required? What if gag order prohibits notification?</li>
+            <li><strong>Attorney review: Migration obligations for D5=A to D5=B.</strong> What happens to existing password-wrapped blobs during transition? If preservation request names user with old-format blob, must it be preserved even after user migrates?</li>
+            <li><strong>Implementation: Cascade specification for account deletion.</strong> Full cascade logic for shares, tokens, wrapped keys, videos. What gets deleted in what order? What notifications (if any) to contacts who lose access?</li>
+            <li><strong>User research: Deletion expectations.</strong> Do users understand "account deletion" includes all shared videos? Do they expect contacts to retain access or lose it?</li>
+            <li><strong>Data portability (GDPR Article 20).</strong> Can user export encrypted videos + key material in standard format? Interacts with evidence export gap (G9a). Not addressed in retention schedule.</li>
+        </ol>
+
+        <h2 id="d15">D15: Logging and Observability Policy</h2>
+
+        <h3>Context</h3>
+        <p><strong>What's being decided:</strong> What gets logged, at what detail level, for how long, and under what conditions.</p>
+
+        <p><strong>Why it matters:</strong> This is the most legally complex decision. The Pen Register Act creates extremely low barrier for compelled per-user logging (relevance standard, no warrant). CCPA/FTC require data minimization. Signal's "we only have two timestamps" was accepted in court. ProtonMail's "we choose not to log" collapsed when compelled. The choice is between architectural impossibility (genuine "we cannot") and policy-based minimization (compellable "we choose not to"). <span class="reviewer-cite">(Security Architect, Defense Attorney, Pre-Mortem)</span></p>
+
+        <h3>What's Already Determined</h3>
+        <p><strong>Prior decisions have locked the following:</strong></p>
+        <ul>
+            <li><strong>D5=B (auth-only password) + D8=B (per-contact wrapping):</strong> Tier 3 (content logging) is architecturally impossible. Cannot log what cannot be decrypted. Server has no keys.</li>
+            <li><strong>Client-side encryption of sensitive fields:</strong> Password, email, any PII encrypted at client before transmission. Cloudflare sees ciphertext. Application layer cannot log plaintext of these fields because it never receives plaintext.</li>
+            <li><strong>IP stripping:</strong> Application layer does not receive real client IPs. Cloudflare's IP only. Prevents application-level IP logging (accidental or intentional). Tier 1 logs cannot include per-request IPs—architecturally unavailable.</li>
+            <li><strong>Opaque contact identifiers:</strong> Sharing uses random tokens. Server cannot directly read social graph. Logging limitations: can log token access, cannot log "User A shared with User B" without correlation.</li>
+        </ul>
+
+        <p><strong>What this means for options:</strong> Tier 3 is not a choice—it is a consequence of D5=B + D8=B. Tier 1 cannot include client IPs—blocked by IP stripping. The only open question is Tier 2: build per-user detailed logging capability or not?</p>
+
+        <h3>Options Table</h3>
+        <table>
+            <tr>
+                <th>Option</th>
+                <th>Security/Privacy</th>
+                <th>Legal</th>
+                <th>Operational</th>
+                <th>Failure Mode</th>
+            </tr>
+            <tr>
+                <td><strong>A: Tiered logging</strong> (Recommended)<br><br>Tier 1: 72hr, no IPs, aggregated<br>Tier 2: per-user, court-order-activated<br>Tier 3: never (architecturally impossible)</td>
+                <td>Minimal default exposure. 72hr limits subpoena window. Tier 2 exists but normally disabled.</td>
+                <td>Satisfies pen register requirement (Tier 2 capability). Minimal retention (Tier 1) limits production. Tier 3 locked by encryption.</td>
+                <td>72hr retention sufficient for debugging. Tier 2 provides legal compliance valve.</td>
+                <td>ProtonMail trap: having Tier 2 capability means being compellable. Tier 2 activation invisible to user (if gag order). Cloudflare edge logs (7 days, IPs) undercut Tier 1 minimization.</td>
+            </tr>
+            <tr>
+                <td><strong>B: Architectural impossibility</strong> (no per-user logging capability)<br><br>Design system so per-user correlation is impossible at application layer.</td>
+                <td>Strongest privacy. Genuine "we cannot" defense. No ProtonMail trap.</td>
+                <td>Pen register non-compliance risk. Contempt if ordered and cannot deliver. May not survive legal challenge (All Writs Act precedent unclear).</td>
+                <td>Debugging severely limited. Abuse detection harder. No per-user metrics.</td>
+                <td>Cannot respond to abuse, cannot comply with lawful surveillance orders. Potential contempt or service shutdown.</td>
+            </tr>
+        </table>
+
+        <h3>Constraints</h3>
+        <div class="callout-red">
+            <h4>Critical Findings (Fix Immediately)</h4>
+            <ul>
+                <li><strong>GPS logged to logcat in plaintext (LEAK-1).</strong> Emergency alert GPS in Android logcat. Accessible via forensic extraction. Sensitive location data leak. Fix: remove GPS from all logging paths.</li>
+                <li><strong>DEBUG_KEY_FLOW=true in release (LEAK-2).</strong> Key operations logged in production. Fix: set false for release builds.</li>
+                <li><strong>IS_PRODUCTION=false enables debug logging (Backend NEW-13).</strong> All security controls disabled. Debug logs enabled. Fix: set true in production deployment.</li>
+                <li><strong>console.log leaks metadata in web viewer (Web audit NEW-3).</strong> Share tokens, key sizes, credential presence logged to browser console. Fix: strip all console.log from production builds.</li>
+                <li><strong>/metrics endpoint unauthenticated (Backend NEW-3).</strong> Public metrics exposure. Fix: require auth or disable in production.</li>
+            </ul>
+        </div>
+
+        <div class="callout-amber">
+            <h4>Legal Constraints</h4>
+            <ul>
+                <li><strong>Pen Register Act (18 USC 3121-3127):</strong> Extremely low legal standard. Law enforcement certifies "relevant to investigation." No probable cause, no warrant. Can compel prospective IP, access times, routing info.</li>
+                <li><strong>CCPA/FTC data minimization:</strong> Must minimize data collection. Retaining more than necessary is potentially unfair practice (FTC Section 5).</li>
+                <li><strong>Signal precedent:</strong> "We only have two timestamps" accepted by courts. Less data = less producible = better privacy.</li>
+                <li><strong>ProtonMail precedent:</strong> "We choose not to log" weaker than "we cannot log." If capability exists, can be ordered to use it.</li>
+                <li><strong>Cloudflare edge logs (~7 days):</strong> IPs, request paths, timestamps. Beyond Witness's control. Compellable via subpoena to Cloudflare directly.</li>
+            </ul>
+        </div>
+
+        <h3>Key Risks Per Option</h3>
+
+        <h4>Option A: Tiered Logging</h4>
+
+        <p><strong>Risk 1: ProtonMail trap.</strong> <span class="reviewer-cite">(Security Architect, Adversary Simulator, Pre-Mortem)</span> Once Tier 2 capability exists, it can be compelled. Pen register order arrives with gag provision. User continues using app unaware their IP, access times, API calls are logged. No notification possible. Surveillance invisible.</p>
+
+        <p><strong>Mitigation:</strong> (a) Tier 2 activation requires documented legal review + court order; (b) audit logging of Tier 2 activation (who activated, when, for which user); (c) warrant canary (public statement updated regularly, absence signals gag order—legal review needed); (d) automatic expiration: Tier 2 logging auto-disables after pen register order expiration unless renewed.</p>
+
+        <p><strong>Risk 2: Cloudflare edge logs undercut minimization.</strong> <span class="reviewer-cite">(All reviewers)</span> Even with Tier 1 (no IPs), Cloudflare retains IPs + request paths + timestamps for ~7 days. Subpoena to Cloudflare (separate entity) yields data Witness's logging policy cannot prevent. User expectation: "Witness doesn't log IPs." Reality: infrastructure provider does.</p>
+
+        <p><strong>Mitigation:</strong> (a) Privacy policy must disclose Cloudflare's role and edge log retention; (b) cannot eliminate but can document limitation; (c) for high-risk users, recommend Tor or VPN (adds latency but shields IP from Cloudflare).</p>
+
+        <p><strong>Risk 3: 72-hour retention insufficient for multi-day outages.</strong> <span class="reviewer-cite">(Pre-Mortem: Cloudflare runtime update broke uploads for 9 days, logs rotated out before investigation)</span> Solo developer, no on-call rotation. Bug manifests over weekend, logs expire before Monday. Debugging blind.</p>
+
+        <p><strong>Mitigation:</strong> Acceptable tradeoff for privacy-first architecture. Operational costs (debugging difficulty) are real but subordinate to user safety. Alternative: log sampling (retain 1% of logs for 7 days for debugging) with strict access controls. Reduces privacy exposure while providing operational visibility.</p>
+
+        <p><strong>Risk 4: Tier 2 scope creep.</strong> <span class="reviewer-cite">(Adversary Simulator)</span> Capability exists, barrier to abuse is legal review. Insider threat, overly broad court order interpreted loosely, or future employee activates "just for debugging."</p>
+
+        <p><strong>Mitigation:</strong> (a) Tier 2 activation is code deployment, not config toggle. Requires engineer action. Harder to abuse than runtime flag. (b) Two-person approval: engineer + legal counsel. (c) Audit logging: all Tier 2 activations logged immutably to separate audit system. (d) Post-activation disclosure where legally permitted.</p>
+
+        <h4>Option B: Architectural Impossibility</h4>
+
+        <p><strong>Risk 1: Pen register non-compliance → contempt.</strong> <span class="reviewer-cite">(Defense Attorney)</span> Court orders per-user logging. Company certifies architectural impossibility. Court may not accept, may order compliance under All Writs Act. Precedent unclear (Apple v. FBI was mooted, not decided). Risk: contempt, forced compliance, or service shutdown.</p>
+
+        <p><strong>Risk 2: Operational blindness.</strong> Cannot debug user-specific issues. Cannot detect abuse patterns. Cannot respond to ToS violations. Cannot provide metrics for growth/engagement.</p>
+
+        <h3>Cross-Reviewer Consensus and Conflicts</h3>
+
+        <p><strong>Consensus (all 6 reviewers):</strong></p>
+        <ul>
+            <li>GPS in logcat (LEAK-1) is critical, must fix immediately. Not architectural—it's a bug.</li>
+            <li>IS_PRODUCTION=false is legal emergency (FTC "reasonable security" failure). Must fix before any other work.</li>
+            <li>Cloudflare edge logs are unavoidable. Must be disclosed in privacy policy. Users need realistic expectations.</li>
+            <li>72-hour default retention is strong privacy position, defensible as Signal model.</li>
+        </ul>
+
+        <p><strong>Conflict: Build Tier 2 or not?</strong></p>
+        <ul>
+            <li><strong>Security Architect:</strong> "Building Tier 2 is the ProtonMail trap. Most privacy-protective design is to make detailed per-user logging architecturally impossible (Privacy Pass-style anonymous tokens for API auth)."</li>
+            <li><strong>Defense Attorney:</strong> "Pen register capability may be legally required. Architectural impossibility defense is untested. Safest legal position: build Tier 2 with strict controls."</li>
+            <li><strong>Adversary Simulator:</strong> "Tier 2 capability enables scope creep. Once it exists, threshold for activation drops. ProtonMail said they didn't log, then logged when compelled."</li>
+            <li><strong>User Advocate:</strong> "Users will not understand the difference between 'we don't log' and 'we can't log.' Whichever is chosen, communication must be honest."</li>
+        </ul>
+
+        <p><strong>Recommendation:</strong> Option A (tiered logging) with maximum safeguards. Rationale: Pen register orders are routine, low-barrier legal process. Architectural impossibility may not survive legal challenge. Build Tier 2 but make activation costly (requires legal + engineering approval, audit-logged, auto-expires). Accept the ProtonMail risk as unavoidable tension between legal compliance and privacy ideals. <span class="reviewer-cite">(Defense Attorney: "most privacy-protective design that survives pen register challenge")</span></p>
+
+        <h3>Open Questions (Require External Input)</h3>
+
+        <ol>
+            <li><strong>Attorney review: Warrant canary legality.</strong> Can we publish a regularly updated statement ("No gag orders as of [date]") whose absence signals compelled silence? Legal in some jurisdictions, unclear federally.</li>
+            <li><strong>Attorney review: Pen register vs. architectural impossibility.</strong> If we genuinely cannot perform per-user logging (Privacy Pass design), does that satisfy or violate pen register compliance? Precedent unclear.</li>
+            <li><strong>Technical verification: IP stripping implementation.</strong> Verify Cloudflare does not forward X-Forwarded-For / CF-Connecting-IP headers to origin. If it does, strip at application ingress. Test that application genuinely cannot access client IPs.</li>
+            <li><strong>Technical: Cloudflare edge log retention.</strong> Confirm 7-day retention. Document as subpoenable in privacy policy. Investigate Cloudflare Enterprise plans with reduced retention (if available).</li>
+            <li><strong>Implementation: Log sampling for operational debugging.</strong> Can we retain 1% sample of Tier 1 logs for 7 days (instead of 72 hours for all) to balance debugging needs with privacy? Access controls required.</li>
+        </ol>
+
+        <h2 id="d16">D16: Transport Security</h2>
+
+        <h3>Context</h3>
+        <p><strong>What's being decided:</strong> Certificate pinning strategy and TLS configuration for all network clients.</p>
+
+        <p><strong>Why it matters:</strong> Zero cert pinning currently. All HTTPS trusts system certificate store. In protest environments, adversarial network conditions are realistic: rogue WiFi, IMSI catchers, corporate MDM, installed root CAs. Without pinning, MITM attacker sees all API traffic. <span class="reviewer-cite">(Android audit NEW-2 CRITICAL, Adversary Simulator, User Advocate)</span></p>
+
+        <h3>What's Already Determined</h3>
+        <p><strong>Prior decisions constrain D16:</strong></p>
+        <ul>
+            <li><strong>E2E encryption (D5=B, D8=B):</strong> Video content is encrypted client-side. MITM sees encrypted blobs, not plaintext video. But metadata (API endpoints, timing, blob sizes) remains visible.</li>
+            <li><strong>Client-side encryption of sensitive fields:</strong> Password, email encrypted before transmission. MITM sees ciphertext. But request structure (auth endpoint, upload endpoint) is visible.</li>
+            <li><strong>Cloudflare terminates TLS:</strong> Even with cert pinning, Cloudflare sees all request/response data. Pinning protects local network attack, not infrastructure-level attack. <span class="reviewer-cite">(Security Architect, Adversary Simulator)</span></li>
+        </ul>
+
+        <p><strong>What this means:</strong> Cert pinning protects against rogue WiFi / IMSI catchers / MDM / installed root CAs. It does NOT protect against Cloudflare itself (they terminate TLS). The threat model boundary is clear: pinning stops local attackers, not infrastructure providers.</p>
+
+        <h3>Options Table</h3>
+        <table>
+            <tr>
+                <th>Option</th>
+                <th>Security</th>
+                <th>Failure Mode</th>
+                <th>Implementation</th>
+            </tr>
+            <tr>
+                <td><strong>A: Pin to Cloudflare intermediate CAs</strong> (Recommended for beta)<br><br>Standard Android network_security_config.xml. Pin Cloudflare's public intermediate CAs.</td>
+                <td>Prevents MITM by rogue WiFi, IMSI catchers, corporate MDM, installed root CAs. Protects API traffic metadata in adversarial network environments.</td>
+                <td>Cert rotation breaks app if pins not updated. Users on old app version cannot connect if Cloudflare rotates intermediate CA. No graceful degradation.</td>
+                <td>network_security_config.xml (Android), equivalent iOS config. Consolidate 5 OkHttpClient instances to 1 while implementing. ~1-2 days.</td>
+            </tr>
+            <tr>
+                <td><strong>B: Pinning + backup pins + reporting</strong> (Post-beta enhancement)<br><br>Multiple pins, pin failure reporting endpoint, graceful degradation.</td>
+                <td>More resilient to cert rotation. Pin failure reporting detects MITM attempts and gives operational visibility.</td>
+                <td>More complex. Reporting endpoint must itself be trustworthy (separate pin, separate path). Implementation risk higher.</td>
+                <td>Requires pin rotation monitoring service, reporting backend, failure analytics. Deferred to post-beta.</td>
+            </tr>
+        </table>
+
+        <h3>Constraints</h3>
+        <div class="callout-red">
+            <h4>Current State (CRITICAL)</h4>
+            <ul>
+                <li><strong>Zero certificate pinning on any network client (Android audit NEW-2).</strong> 5+ OkHttpClient instances, no network_security_config.xml. MITM by rogue WiFi exposes everything except E2E encrypted video content.</li>
+                <li><strong>5 competing OkHttpClient instances (Android audit NEW-4).</strong> Should consolidate to one with pinning. Each instance is a separate configuration point, increases implementation risk.</li>
+            </ul>
+        </div>
+
+        <div class="callout-amber">
+            <h4>Adversary Capabilities</h4>
+            <ul>
+                <li><strong>A3 (Network attacker - MITM):</strong> Rogue WiFi at protests, IMSI catchers (Stingrays), corporate/institutional networks with transparent proxies. Cert pinning mitigates this.</li>
+                <li><strong>C10 (DNS/BGP hijacking):</strong> Server impersonation via DNS poisoning or BGP hijacking. Cert pinning mitigates by rejecting certificates not in pin set.</li>
+            </ul>
+        </div>
+
+        <h3>Key Risks Per Option</h3>
+
+        <h4>Option A: Pin to Cloudflare CAs</h4>
+
+        <p><strong>Risk 1: Cert rotation breaks app.</strong> <span class="reviewer-cite">(Security Architect, User Advocate, Pre-Mortem)</span> Cloudflare rotates intermediate CA. App with old pins cannot connect. All API calls fail. For user at protest or during ICE raid, app failure is catastrophic. No upload = lost evidence.</p>
+
+        <p><strong>Mitigation:</strong> (a) Monitor Cloudflare's CA rotation schedule (public, announced in advance); (b) test pin updates in staging before deploying; (c) issue app update with new pins 30 days before rotation; (d) app store review timeline: 1-7 days, plan accordingly; (e) post-beta: add backup pins (Option B) for resilience.</p>
+
+        <p><strong>Risk 2: Cloudflare itself is the MITM.</strong> <span class="reviewer-cite">(Security Architect, Adversary Simulator)</span> Pinning to Cloudflare certificates means trusting Cloudflare. They terminate TLS and see all request/response metadata. They respond to law enforcement requests. For app promising privacy from powerful institutions, depending on single US-based infrastructure provider is significant trust dependency.</p>
+
+        <p><strong>Mitigation:</strong> (a) Already mitigated by client-side encryption (D5=B decision: sensitive fields encrypted before Cloudflare); (b) document in privacy policy: Cloudflare role, what they can see, what they cannot; (c) long-term: consider infrastructure diversity (multi-CDN, self-hosted edge for highest-risk users).</p>
+
+        <p><strong>Risk 3: Corporate/carrier proxies break pinning.</strong> <span class="reviewer-cite">(User Advocate)</span> Some carriers (especially prepaid, international) use transparent proxies that break cert pinning. User on cheap prepaid plan encounters upload failures. Error message: "Certificate validation failed." User does not understand, thinks app is broken.</p>
+
+        <p><strong>Mitigation:</strong> (a) User-facing error must be actionable: "Network connection blocked. Try a different WiFi network or disable VPN." (b) Support documentation for pinning failures. (c) Post-beta: pin failure reporting (Option B) gives visibility into how often this occurs.</p>
+
+        <p><strong>Risk 4: TLS downgrade attacks.</strong> <span class="reviewer-cite">(Security Architect)</span> Cert pinning alone does not prevent TLS version downgrade (force TLS 1.0/1.1). Adversarial networks could downgrade to weak cipher suites.</p>
+
+        <p><strong>Mitigation:</strong> Enforce TLS 1.3 minimum in OkHttpClient configuration. Reject TLS 1.2 and earlier. Standard practice.</p>
+
+        <h4>Option B: Pinning + Backup Pins + Reporting</h4>
+
+        <p><strong>Risk 1: Reporting endpoint trustworthiness.</strong> If pin failure triggers report to server, the reporting path must itself be trusted. If primary pins fail, how does reporting endpoint prove its authenticity? Chicken-and-egg problem.</p>
+
+        <p><strong>Mitigation:</strong> Reporting endpoint uses separate pin set or separate domain. Complexity acceptable for post-beta when operational maturity is higher.</p>
+
+        <h3>Cross-Reviewer Consensus and Conflicts</h3>
+
+        <p><strong>Consensus (all 6 reviewers):</strong></p>
+        <ul>
+            <li>Zero cert pinning is critical gap. Must fix for beta.</li>
+            <li>Option A (pin to Cloudflare CAs) is standard, low-risk, high-impact. Non-controversial.</li>
+            <li>Consolidating 5 OkHttpClient instances to 1 is prerequisite cleanup work. Should be done during pinning implementation.</li>
+            <li>Cloudflare-as-adversary is accepted limitation. Pinning protects local network attacks, not infrastructure attacks. Document clearly.</li>
+            <li>Post-beta: backup pins + reporting (Option B) is valuable operational improvement but not beta-blocking.</li>
+        </ul>
+
+        <p><strong>No conflicts.</strong> All reviewers recommend Option A for beta, Option B post-beta. No dissent.</p>
+
+        <h3>Open Questions (Require External Input)</h3>
+
+        <ol>
+            <li><strong>Technical: Cloudflare CA rotation schedule.</strong> Confirm current intermediate CAs, rotation frequency, advance notice period. Set up monitoring/alerting for CA changes.</li>
+            <li><strong>Technical: TLS version enforcement.</strong> Verify OkHttpClient configuration enforces TLS 1.3 minimum. Test that TLS 1.2 connections are rejected.</li>
+            <li><strong>Implementation: iOS certificate pinning.</strong> Android uses network_security_config.xml. iOS equivalent: NSAppTransportSecurity or manual URLSession delegate. Same Cloudflare CAs, different config format.</li>
+            <li><strong>Operational: Pin rotation testing.</strong> Staging environment to test pin updates before production deployment. Automated test: verify app rejects connections when pins are invalid.</li>
+            <li><strong>Post-beta: Domain fronting for censored networks.</strong> If primary domain is blocked (censorship, network filtering), does cert pinning prevent domain fronting fallback? Investigate alternatives for users on restricted networks.</li>
+        </ol>
+
+        <h2 id="interactions">Cluster 4 Interactions</h2>
+
+        <div class="callout">
+            <h4>D15 and D18 Are Legally Coupled</h4>
+            <p><strong>Constraint:</strong> Log retention (D15) must be shorter than or equal to data retention (D18). Cannot delete account metadata (D18: 30 days post-deletion) while logs referencing that metadata still exist.</p>
+            <p><strong>Current config:</strong> D15 Tier 1 = 72 hours, D18 account metadata = 30 days post-deletion. Compliant: 72 hours &lt; 30 days.</p>
+            <p><strong>Preservation holds:</strong> Both D15 and D18 must support 2703(f) preservation. Logs under hold cannot be deleted even after normal retention expires. Preservation flag must freeze both logs (Tier 1) and account data (D18).</p>
+        </div>
+
+        <div class="callout">
+            <h4>D16 Is Independent</h4>
+            <p>Transport security (cert pinning) can proceed in parallel with D15 and D18 decisions. No dependencies. Implementation can begin immediately.</p>
+        </div>
+
+        <div class="callout-red">
+            <h4>D18 Is a Beta Blocker</h4>
+            <p>Account deletion and privacy policy accuracy are required by app stores and privacy law. Must be resolved before public beta regardless of other decisions. D15 and D16 are important but not blockers. D18 is non-negotiable.</p>
+        </div>
+
+        <h3>Implementation Sequencing</h3>
+        <ol>
+            <li><strong>Immediate (before any other work):</strong>
+                <ul>
+                    <li>Fix IS_PRODUCTION=false (Backend NEW-13). Set true in production.</li>
+                    <li>Remove GPS from logcat (Android LEAK-1). Strip from all logging paths.</li>
+                    <li>Set DEBUG_KEY_FLOW=false for release builds (Android LEAK-2).</li>
+                    <li>Strip console.log from web viewer production build (Web audit NEW-3).</li>
+                </ul>
+            </li>
+            <li><strong>Beta blockers (before public release):</strong>
+                <ul>
+                    <li>Account deletion endpoint with cascade (D18).</li>
+                    <li>Privacy policy rewrite (D18/D19). Fix false statements, add required disclosures.</li>
+                    <li>Preservation hold flag per account (D18). Manual process acceptable for beta.</li>
+                    <li>Certificate pinning (D16). Standard implementation, high impact.</li>
+                </ul>
+            </li>
+            <li><strong>Post-beta (prioritized):</strong>
+                <ul>
+                    <li>Automated cleanup for abandoned uploads and stale tokens (D18).</li>
+                    <li>Tier 2 logging implementation with legal controls (D15).</li>
+                    <li>Backup pins + pin failure reporting (D16 Option B).</li>
+                    <li>NCMEC reporting pipeline (D18). Manual for beta, automated post-beta.</li>
+                </ul>
+            </li>
+        </ol>
+
+        <h3>Cross-Cluster Dependencies</h3>
+        <ul>
+            <li><strong>D18 orphaned token cleanup depends on D8=B (per-contact wrapping).</strong> Cleanup logic must understand per-contact relationships. Cannot be implemented without D8 decision finalized.</li>
+            <li><strong>D15 Tier 3 (architecturally impossible) locked by D5=B + D8=B.</strong> No decision needed—consequence of encryption decisions.</li>
+            <li><strong>D18 CSAM preservation interacts with D8 sharing model.</strong> If CSAM report names shared video, must preserve video + wrapped keys for all contacts who had access. Preservation scope determined by D8.</li>
+            <li><strong>D15 IP stripping depends on Cloudflare configuration + application ingress filtering.</strong> Technical implementation detail, not architectural decision.</li>
+        </ul>
+
+        <div class="callout-green">
+            <h4>Final Recommendation Summary</h4>
+            <ul>
+                <li><strong>D18:</strong> Implement explicit retention schedule (Option A only). Account deletion, privacy policy fix, and preservation holds are beta blockers. Non-negotiable.</li>
+                <li><strong>D15:</strong> Tiered logging (Option A) with maximum legal safeguards. Accept ProtonMail risk as unavoidable legal compliance tension. Fix critical leaks (GPS, IS_PRODUCTION) immediately.</li>
+                <li><strong>D16:</strong> Certificate pinning to Cloudflare CAs (Option A for beta). Standard implementation, low risk, high impact. Consolidate OkHttpClient instances during implementation. Option B (backup pins + reporting) post-beta.</li>
+            </ul>
+        </div>
+
+    </div>
+</body>
+</html>

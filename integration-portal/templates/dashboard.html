@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Jotto Integrations{% endblock %}
+
+{% block content %}
+<h1>Integrations</h1>
+
+<div class="card">
+  <h2>Webhook URL</h2>
+  <p>Add this URL as a webhook endpoint in your Jotto dashboard</p>
+  <div style="display: flex; gap: 8px; align-items: center;">
+    <input type="text" id="webhook-url" value="{{ webhook_url }}" readonly style="margin-bottom: 0;">
+    <button class="btn" onclick="navigator.clipboard.writeText(document.getElementById('webhook-url').value)" style="white-space: nowrap;">Copy</button>
+  </div>
+
+  <form method="POST" action="/settings" style="margin-top: 16px;">
+    <label for="jotto_api_token">Jotto API Token (optional, for media downloads)</label>
+    <input type="text" id="jotto_api_token" name="jotto_api_token" value="{{ user.jotto_api_token or '' }}" placeholder="jotto_api_...">
+    <button type="submit" class="btn">Save</button>
+  </form>
+</div>
+
+{% set integration_types = [
+  ("slack", "Slack", "Send survey responses to a Slack channel"),
+  ("miro", "Miro", "Create sticky notes on a Miro board for each response"),
+  ("google_drive", "Google Drive", "Archive recordings and transcripts to Google Drive"),
+  ("dropbox", "Dropbox", "Archive recordings and transcripts to Dropbox"),
+  ("discord", "Discord", "Send survey responses to a Discord channel"),
+  ("make", "Make.com", "Forward responses to Make.com for custom automations"),
+  ("jira", "Jira", "Create a Jira issue for each survey response"),
+  ("zendesk", "Zendesk", "Create a Zendesk ticket for each survey response"),
+  ("confluence", "Confluence", "Create a Confluence page for each survey response"),
+  ("salesforce", "Salesforce", "Create a Salesforce Task for each survey response"),
+  ("intercom", "Intercom", "Add a note to the respondent's Intercom contact"),
+  ("zoom", "Zoom", "Connect your Zoom account (coming soon)")
+] %}
+
+{% for type, name, description in integration_types %}
+{% set integration = integrations.get(type) %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+    <h2 style="margin-bottom: 0;">{{ name }}</h2>
+    {% if integration %}
+    <span class="status-badge connected">Connected</span>
+    {% else %}
+    <span class="status-badge disconnected">Not connected</span>
+    {% endif %}
+  </div>
+  <p>{{ description }}</p>
+
+  {% if integration %}
+  <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+    <form method="POST" action="/integrations/{{ type }}/toggle" style="display: inline;">
+      <button type="submit" class="btn {% if integration.enabled %}btn-danger{% else %}btn-success{% endif %}">
+        {% if integration.enabled %}Disable{% else %}Enable{% endif %}
+      </button>
+    </form>
+    <a href="/integrations/{{ type|replace('_', '-') }}" class="btn" style="text-decoration: none; display: inline-block;">Configure</a>
+    <form method="POST" action="/integrations/{{ type }}/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+  {% else %}
+  <a href="/integrations/{{ type|replace('_', '-') }}" class="btn" style="text-decoration: none; display: inline-block;">Configure</a>
+  {% endif %}
+</div>
+{% endfor %}
+{% endblock %}

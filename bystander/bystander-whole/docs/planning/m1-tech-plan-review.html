@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M1 Tech Plan — Review Guide</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --border: #e0e0e0;
+    --text: #1a1a1a;
+    --muted: #666;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+  }
+  h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .subtitle {
+    color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem;
+    padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);
+  }
+  h2 {
+    font-size: 1.35rem; font-weight: 700; margin: 2.5rem 0 0.75rem;
+    padding-top: 1.5rem; border-top: 2px solid var(--border);
+  }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+  h3 { font-size: 1.05rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
+  p { margin-bottom: 0.75rem; }
+  ul { margin: 0.4rem 0 0.75rem 1.25rem; }
+  li { margin-bottom: 0.3rem; }
+  code {
+    background: #f3f4f6; padding: 0.15rem 0.4rem; border-radius: 3px;
+    font-size: 0.85em; font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.25rem 1.5rem; margin: 1rem 0;
+  }
+  .card-accent { border-left: 4px solid var(--accent); }
+  .card-green { border-left: 4px solid var(--green); background: var(--green-light); }
+  .card-amber { border-left: 4px solid var(--amber); background: var(--amber-light); }
+  .card-red { border-left: 4px solid var(--red); background: var(--red-light); }
+  .card-purple { border-left: 4px solid var(--purple); background: var(--purple-light); }
+  .label {
+    display: inline-block; font-size: 0.7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem; border-radius: 4px; margin-bottom: 0.5rem;
+  }
+  .label-critical { background: var(--red); color: white; }
+  .label-important { background: var(--amber); color: white; }
+  .label-optional { background: #6b7280; color: white; }
+  .label-time { background: var(--accent); color: white; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem;
+  }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  th {
+    font-weight: 600; background: var(--bg); font-size: 0.8rem;
+    text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted);
+  }
+  .decision-group {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.75rem 0;
+  }
+  .decision-btn {
+    display: flex; align-items: center; gap: 0.4rem;
+    padding: 0.5rem 1rem; border: 2px solid var(--border); border-radius: 6px;
+    background: var(--card); cursor: pointer; font-size: 0.9rem;
+    transition: all 0.15s ease;
+  }
+  .decision-btn:hover { border-color: var(--accent); }
+  .decision-btn input[type="radio"] { accent-color: var(--accent); }
+  .decision-btn:has(input:checked) {
+    border-color: var(--accent); background: var(--accent-light);
+  }
+  .notes-area {
+    width: 100%; min-height: 80px; padding: 0.75rem; margin: 0.5rem 0;
+    border: 1px solid var(--border); border-radius: 6px; font-family: inherit;
+    font-size: 0.9rem; line-height: 1.5; resize: vertical;
+  }
+  .notes-area:focus { outline: none; border-color: var(--accent); }
+  .notes-label {
+    font-size: 0.8rem; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.03em; margin-top: 0.75rem;
+  }
+  .key-insight {
+    background: var(--accent-light); border: 1px solid #bfdbfe;
+    border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.9rem; margin: 0.75rem 0;
+  }
+  .warning {
+    background: var(--red-light); border: 1px solid #fca5a5;
+    border-radius: 6px; padding: 0.75rem 1rem; font-size: 0.9rem; margin: 0.75rem 0;
+  }
+  .warning strong { color: var(--red); }
+  .code-block {
+    background: #1e293b; color: #e2e8f0; padding: 1rem 1.25rem;
+    border-radius: 6px; font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.82rem; line-height: 1.7; overflow-x: auto; margin: 0.75rem 0;
+    white-space: pre;
+  }
+  .toc {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1rem 1.5rem; margin: 1.5rem 0;
+  }
+  .toc-title {
+    font-weight: 700; font-size: 0.85rem; text-transform: uppercase;
+    letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.5rem;
+  }
+  .toc-list { list-style: none; padding: 0; }
+  .toc-list li { padding: 0.25rem 0; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+  .toc-list a { color: var(--accent); text-decoration: none; }
+  .toc-list a:hover { text-decoration: underline; }
+  .priority-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .priority-high { background: var(--red); }
+  .priority-med { background: var(--amber); }
+  .priority-low { background: #6b7280; }
+  .summary-card {
+    background: var(--card); border: 2px solid var(--accent);
+    border-radius: 8px; padding: 1.5rem; margin: 1.5rem 0;
+  }
+  .summary-card h3 { color: var(--accent); margin-top: 0; }
+  details {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; margin: 0.75rem 0; padding: 0 1.25rem;
+  }
+  details[open] { padding-bottom: 1rem; }
+  summary {
+    padding: 0.75rem 0; font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; color: var(--accent);
+  }
+  summary:hover { text-decoration: underline; }
+  @media print {
+    body { max-width: 100%; padding: 1rem; }
+    .decision-btn { border: 1px solid #ccc; }
+    .notes-area { border: 1px solid #ccc; min-height: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>M1 Tech Plan &mdash; Review Guide</h1>
+<div class="subtitle">
+  <strong>Reviewing:</strong> <code>docs/planning/m1-tech-plan.md</code><br>
+  <strong>Date:</strong> 2026-02-10<br>
+  <strong>Time budget:</strong> ~30 minutes &mdash; items 1&ndash;4 are highest leverage (~15 min). Items 5&ndash;7 are important (~10 min). Items 8&ndash;9 are optional.
+</div>
+
+<div class="toc">
+  <div class="toc-title">Review Items</div>
+  <ul class="toc-list">
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#scope">1. Scope &mdash; DECIDED (J8 added, both platforms)</a></li>
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#ffi">2. Security boundary &mdash; DECIDED</a></li>
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#schema">3. Schema &mdash; DECIDED (push_token removed, relay at beta)</a></li>
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#spike">4. iOS spike as gate &mdash; DECIDED</a></li>
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#lifecycle">5. Key material lifecycle &mdash; DECIDED (cache key pattern)</a></li>
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#ui">6. M1 UI philosophy &mdash; DECIDED (2 exceptions)</a></li>
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#deps">7. Dependencies &mdash; DECIDED (Android leads, iOS ASAP after basics)</a></li>
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#omissions">8. Omissions &mdash; DECIDED</a></li>
+    <li><span class="priority-dot" style="background: var(--green);"></span> <a href="#open">9. Open questions &mdash; DECIDED</a></li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="scope">1. Scope: Are we building the right thing?</h2>
+<span class="label label-optional" style="background: var(--green);">Decided</span>
+
+<div class="card card-green">
+  <p><strong>the team's decisions:</strong></p>
+  <ul style="margin: 0.4rem 0 0 1.25rem;">
+    <li>J8 (Delete Evidence) added &mdash; exercises full three-factor gate (auth + device key + PIN)</li>
+    <li>M1 = both platforms (Android + iOS) &mdash; cross-platform sharing is the architecture proof</li>
+    <li>9 journeys (J0-J8) on both platforms</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="ffi">2. Security Boundary: What Crosses the FFI?</h2>
+<span class="label label-optional" style="background: var(--green);">Decided</span>
+
+<div class="card card-green">
+  <p><strong>the team's decision:</strong> FFI boundary approved. Library key born inside Rust, cache key pattern for subsequent launches, video interception risk is inherent to all camera apps (not introduced by Rust). Keys protected, operations atomic.</p>
+</div>
+
+<p>This is the security contract between native code (Kotlin/Swift) and Rust.</p>
+
+<div class="code-block">Native &rarr; Rust:  raw video bytes, Ed25519 signature bytes, provenance fields,
+               public keys, encrypted blobs, recovery code string, cache key
+Rust &rarr; Native:  encrypted chunk bytes, public keys, recovery code string (display),
+               CacheBundle (encrypted_cache_blob + cache_key)
+NEVER crosses:   library key, X25519 private keys, shared secrets, derived chunk keys</div>
+
+<h3>Industry Comparison</h3>
+<p>How does this boundary compare to high-trust apps that use the same Rust-core-with-native-shell pattern?</p>
+
+<table>
+  <tr>
+    <th>App</th>
+    <th>Rust/native boundary</th>
+    <th>What crosses</th>
+    <th>What NEVER crosses</th>
+    <th>Key injection pattern</th>
+  </tr>
+  <tr>
+    <td><strong>Signal</strong><br><em>(libsignal)</em></td>
+    <td>Rust core via JNI (Android) / Swift bridge (iOS)</td>
+    <td>Plaintext messages in, ciphertext out, public keys</td>
+    <td>Session keys, identity private keys, ratchet state</td>
+    <td>Keys <strong>born inside Rust</strong> during registration. Never transit through native.</td>
+  </tr>
+  <tr>
+    <td><strong>1Password</strong><br><em>(Rust core)</em></td>
+    <td>Rust core via FFI to native shells</td>
+    <td>User input (password), encrypted vault data, public keys</td>
+    <td>Derived encryption keys, vault unlock key</td>
+    <td>Master password enters Rust for derivation. Derived key <strong>stays in Rust</strong>.</td>
+  </tr>
+  <tr>
+    <td><strong>Bitwarden</strong><br><em>(bitwarden-sdk, Rust)</em></td>
+    <td>Rust SDK via UniFFI to Kotlin/Swift</td>
+    <td>User input (password), encrypted vault entries</td>
+    <td>Symmetric keys, master key</td>
+    <td>Password enters Rust for KDF. Keys <strong>derived and held in Rust</strong>.</td>
+  </tr>
+  <tr>
+    <td><strong>Firefox</strong><br><em>(application-services)</em></td>
+    <td>Rust via UniFFI to Kotlin/Swift</td>
+    <td>Plaintext sync data in, encrypted sync data out</td>
+    <td>Sync keys, account keys</td>
+    <td>Keys derived from credentials <strong>inside Rust</strong>.</td>
+  </tr>
+  <tr>
+    <td><strong>Witness</strong><br><em>(this plan)</em></td>
+    <td>Rust core via UniFFI to Kotlin/Swift</td>
+    <td>Raw video bytes, signatures, provenance, public keys, cache key (from ESP/Keychain)</td>
+    <td>X25519 private keys, <strong>library key</strong>, chunk keys, shared secrets</td>
+    <td>Library key <strong>born inside Rust</strong>. Cache key (not library key) transits managed memory briefly on subsequent launches. Matches industry pattern.</td>
+  </tr>
+</table>
+
+<div class="card card-accent">
+  <h3>Assessment</h3>
+  <p>Witness's boundary is <strong>consistent with industry practice</strong>. The "NEVER crosses" list matches what Signal, 1Password, and Bitwarden enforce. The data that does cross (raw bytes in, encrypted bytes out, public keys) is exactly what these apps expose.</p>
+  <p>One difference worth noting:</p>
+</div>
+
+<div class="card card-green">
+  <h3>Resolved: Library key never transits native memory</h3>
+  <p>The plan has been updated so that native passes the <strong>encrypted blob + recovery code string</strong> to Rust. Rust decrypts internally via <code>vault.initialize_from_recovery()</code>. The raw library key is born inside the vault and never touches native (GC-managed) memory. This matches Signal's and 1Password's pattern exactly.</p>
+  <p><code>unwrap_with_recovery_code()</code> is internal to Rust &mdash; not exposed over FFI. No FFI function returns raw key bytes.</p>
+</div>
+
+<div class="card card-accent">
+  <h3>Ask yourself</h3>
+  <ul>
+    <li>The boundary (raw bytes in, encrypted bytes out, public keys only) matches Signal, 1Password, and Bitwarden. <strong>Are you comfortable with that standard?</strong></li>
+    <li><s>The library key transit gap</s> &mdash; <strong>FIXED.</strong> Keys born inside Rust via <code>initialize_from_recovery()</code>. Cache key pattern for subsequent launches.</li>
+    <li>Ed25519 private keys on API 28-30 (including your Galaxy S9): these live in the Rust vault, not Hardware Keystore. Same as 1Password on older devices. Acceptable?</li>
+  </ul>
+</div>
+
+<div class="warning">
+  <strong>Irreversibility check:</strong> This FFI boundary is baked into every crypto operation. Changing it later means re-auditing the entire pipeline. Get it right now.
+</div>
+
+<h3>Decision</h3>
+<div class="decision-group">
+  <label class="decision-btn"><input type="radio" name="ffi" value="approved"> Boundary approved</label>
+  <label class="decision-btn"><input type="radio" name="ffi" value="discuss"> Needs further discussion</label>
+</div>
+<p class="notes-label">Notes</p>
+<textarea class="notes-area" placeholder="Any concerns about what crosses the boundary?"></textarea>
+
+<!-- ============================================================ -->
+<h2 id="schema">3. Schema Migration</h2>
+<span class="label label-optional" style="background: var(--green);">Decided</span>
+
+<div class="card card-green">
+  <p><strong>the team's decisions:</strong> Existing data is test/junk, migration breakage is fine. <code>push_token</code> removed from M1 schema &mdash; push tokens stored via separate notification relay at beta to avoid social graph exposure under subpoena. Encrypted blobs and hashes are safe. Per-inbox ephemeral keys approved.</p>
+</div>
+
+<p>Task 0.3. Dropping columns and adding columns.</p>
+
+<h3>Columns being DROPPED</h3>
+<table>
+  <tr><th>Column</th><th>Why it existed</th><th>Why it's safe to drop</th></tr>
+  <tr><td><code>users.master_key_salt</code></td><td>Password-derived key wrapping (D5=A)</td><td>D5=B locked &mdash; password wraps nothing</td></tr>
+  <tr><td><code>users.encrypted_private_key</code></td><td>X25519 private key on server</td><td>Now lives in Rust vault, never on server</td></tr>
+  <tr><td><code>users.encrypted_signing_private_key</code></td><td>Ed25519 key on server</td><td>Now in Hardware Keystore or Rust vault</td></tr>
+</table>
+
+<h3>Columns being ADDED</h3>
+<table>
+  <tr><th>Column</th><th>Decision</th><th>Purpose</th></tr>
+  <tr><td><code>users.pin_hash</code></td><td>D20</td><td>Argon2id hash of destructive-action PIN</td></tr>
+  <tr><td><code>users.pin_attempts</code></td><td>D20</td><td>Failed attempt counter (hard lock at 10)</td></tr>
+  <tr><td><code>users.pin_locked_until</code></td><td>D20</td><td>Escalating lockout timestamp</td></tr>
+  <tr><td><code>users.library_key_blob</code></td><td>D6</td><td>Recovery-code-encrypted library key</td></tr>
+  <tr><td><code>users.contact_backup_blob</code></td><td>D6</td><td>Recovery-code-encrypted contact metadata</td></tr>
+  <tr><td><code>inboxes.revoke_token_hash</code></td><td>D11</td><td>Sharer's revocation capability</td></tr>
+  <tr><td><code>inboxes.access_secret_hash</code></td><td>Q2</td><td>Contact's read capability</td></tr>
+  <tr><td><code>inboxes.x25519_pubkey</code></td><td>D8</td><td>Contact's <strong>per-inbox ephemeral</strong> public key (see privacy note)</td></tr>
+  <tr><td><code>inboxes.claimed</code></td><td>Q2</td><td>First-come-first-serve claim status</td></tr>
+  <tr><td><s><code>inboxes.push_token</code></s></td><td>D23</td><td><strong>REMOVED from M1.</strong> Push tokens via separate notification relay at beta. Not stored in main DB.</td></tr>
+</table>
+
+<div class="card card-red">
+  <h3>Updated: x25519_pubkey privacy concern</h3>
+  <p>If a contact reuses the same X25519 public key across inboxes from different sharers, the server can correlate them: "inbox A and inbox B were claimed by the same person." This reveals the contact's social graph &mdash; who is sharing with whom. For DV survivors and activists, that's dangerous.</p>
+  <p><strong>Mitigation (now in plan):</strong> Contact generates a <strong>per-inbox ephemeral keypair</strong> via HKDF derivation from their root key: <code>HKDF(root_x25519, salt=inbox_id)</code>. Different public keys per inbox. No server-side correlation. To be validated during Phase 4 implementation.</p>
+</div>
+
+<div class="card card-accent">
+  <h3>Ask yourself</h3>
+  <ul>
+    <li>Is there <strong>any data</strong> in the dropped columns you'd ever want again? <em>(If D5=B is locked, these columns are dead weight.)</em></li>
+    <li>Does the per-inbox ephemeral key approach add too much complexity? <em>(Trade-off: unlinkability vs. simpler key management. Contact must derive per-inbox keys from root during recovery.)</em></li>
+    <li>The plan intentionally does NOT add <code>inboxes.creator_id</code> &mdash; avoids linking inbox to user on server. Correct?</li>
+  </ul>
+</div>
+
+<h3>Decision</h3>
+<div class="decision-group">
+  <label class="decision-btn"><input type="radio" name="schema" value="approved"> Schema approved</label>
+  <label class="decision-btn"><input type="radio" name="schema" value="adjust"> Needs adjustment</label>
+</div>
+<p class="notes-label">Notes</p>
+<textarea class="notes-area" placeholder="Any data to preserve? Inbox model concerns?"></textarea>
+
+<!-- ============================================================ -->
+<h2 id="spike">4. iOS Spike as Gate</h2>
+<span class="label label-optional" style="background: var(--green);">Decided</span>
+
+<div class="card card-green">
+  <p><strong>the team's decision:</strong> iOS spike is a gate for M1 inclusion (if NO-GO, iOS drops from M1) but does NOT block other work from proceeding. Spike runs in parallel. No change needed.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="lifecycle">5. Key Material Lifecycle at Login</h2>
+<span class="label label-important">Important</span>
+<span class="label label-time">~5 min</span>
+
+<p>Task 2.3 &mdash; VaultManager. This is how the library key gets into the Rust vault &mdash; and how it gets <strong>back</strong> in after app restart.</p>
+
+<div class="card card-green">
+  <h3>Resolved &mdash; cache key bootstrap pattern</h3>
+  <p>Industry research complete (<code>docs/research/2026-02-10-vault-bootstrap-research.md</code>). 1Password, Bitwarden, Signal, and Element all use the same architectural pattern. Plan updated to match.</p>
+</div>
+
+<div class="card card-accent">
+  <h3>The lifecycle (updated)</h3>
+  <ol style="margin: 0.5rem 0 0 1.25rem;">
+    <li><strong>App launch</strong> &rarr; create empty vault</li>
+    <li><strong>First login</strong> (recovery code entered once) &rarr; native passes encrypted blob + recovery code to <code>vault.initialize_from_recovery()</code> &rarr; Rust decrypts internally &rarr; library key born in Rust &rarr; Rust returns <code>CacheBundle { encrypted_cache_blob, cache_key }</code> &rarr; native stores both in ESP/Keychain</li>
+    <li><strong>Subsequent launches</strong> (no user interaction) &rarr; native reads <code>cache_key</code> from ESP/Keychain + <code>encrypted_cache_blob</code> &rarr; passes both to <code>vault.initialize_from_cache()</code> &rarr; Rust decrypts internally &rarr; vault operational</li>
+    <li><strong>Recording/playback</strong> &rarr; vault provides crypto operations</li>
+    <li><strong>Logout/app close</strong> &rarr; <code>vault.clear()</code> zeroes keys. Cache bundle preserved for next launch.</li>
+    <li><strong>Account deletion</strong> &rarr; <code>vault.clear()</code> + delete cache bundle. Recovery code required again.</li>
+  </ol>
+</div>
+
+<div class="card card-amber">
+  <h3>The tradeoff you&rsquo;re accepting</h3>
+  <p>The <strong>cache key</strong> (NOT the library key) briefly touches Java/Swift managed memory during the ESP/Keychain &rarr; JNI/FFI &rarr; Rust handoff. This is:</p>
+  <ul>
+    <li><strong>Universal</strong> &mdash; every app that reads from Keystore/Keychain has this property. <code>Cipher.doFinal()</code> returns bytes on the Java heap.</li>
+    <li><strong>The cache key, not the library key</strong> &mdash; an ephemeral random 32 bytes, rotatable at any time</li>
+    <li><strong>Millisecond exposure</strong> &mdash; zeroed immediately after the FFI call</li>
+    <li><strong>Unavoidable without custom hardware</strong> &mdash; no API exists to transfer Keystore data directly to native memory without passing through Java</li>
+    <li><strong>Threat model: Frida on rooted device</strong> can read it, but can also hook the JNI boundary directly. D21 (app integrity hardening at beta/MVP) addresses this attacker class.</li>
+  </ul>
+</div>
+
+<div class="card card-accent">
+  <h3>Remaining questions</h3>
+  <ul>
+    <li>If <code>initialize_from_cache()</code> fails (corrupted blob, wrong key), the plan falls back to recovery code prompt. Is that sufficient error handling?</li>
+    <li>Should the cache key rotate on each launch, or only on security events (PIN change)?</li>
+    <li>The research shows this is the industry standard. Any remaining concerns?</li>
+  </ul>
+</div>
+
+<h3>Decision</h3>
+<div class="decision-group">
+  <label class="decision-btn"><input type="radio" name="lifecycle" value="approved"> Cache key pattern approved</label>
+  <label class="decision-btn"><input type="radio" name="lifecycle" value="discuss"> Needs discussion</label>
+</div>
+<p class="notes-label">Notes</p>
+<textarea class="notes-area" placeholder="Concerns about the cache key bootstrap or the managed memory tradeoff?"></textarea>
+
+<!-- ============================================================ -->
+<h2 id="ui">6. M1 UI Philosophy</h2>
+<span class="label label-optional" style="background: var(--green);">Decided</span>
+
+<div class="card card-green">
+  <p><strong>the team's decision:</strong> Functional minimum for M1 with two exceptions: <strong>recovery code display</strong> (formatting matters for correctness) and <strong>PIN entry</strong> (large touch targets, safety under stress). Both written into the plan. MVVM separation ensures M2 is a view-layer swap.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="deps">7. Dependencies and Critical Path</h2>
+<span class="label label-optional" style="background: var(--green);">Decided</span>
+
+<div class="card card-green">
+  <p><strong>the team's decisions:</strong> Android leads, doesn't gate iOS. Start iOS ASAP after Rust core API surface stabilizes &mdash; don't wait for all Android features. Ship both platforms near each other. Backend work (schema migration, PIN endpoints, inbox claim) parallelized with Phase 1.</p>
+</div>
+
+<div class="code-block">Critical path:  0.1 &rarr; Phase 1 &rarr; Phase 2 &rarr; Phase 4-6 &rarr; Phase 7
+iOS path:       0.2a &rarr; 0.2b &rarr; (waits for Phase 1 API to stabilize) &rarr; Phase 3 &rarr; Phase 4-6
+Backend:        0.3 &rarr; Phase 4 (inbox claim) + Phase 5 (PIN)  [parallel with Phase 1]</div>
+
+<!-- ============================================================ -->
+<h2 id="omissions">8. What's NOT in the Plan</h2>
+<span class="label label-optional" style="background: var(--green);">Decided</span>
+
+<div class="card card-green">
+  <p><strong>the team's decisions:</strong></p>
+  <ul style="margin: 0.4rem 0 0 1.25rem;">
+    <li><strong>Push notifications:</strong> Deferred to M2. Push tokens via relay at beta. M1 testers check app manually.</li>
+    <li><strong>Error handling / offline:</strong> Existing upload pipeline is production-ready (retry, backoff, persistent queue, WorkManager resume, foreground service, hostile network mode). <strong>Lift all of it.</strong> Only gap is UI (progress, retry button, failure notification). Add explicit requirements to tech plan.</li>
+    <li><strong>Analytics / telemetry:</strong> Not specced upfront. Each phase proposes its own observability at build time. Privacy model for logs already locked (no PII, opaque UUIDs, 72hr Tier 1).</li>
+    <li><strong>Web viewer:</strong> Deferred. Focus Android then iOS. Recreate if needed for verification.</li>
+    <li><strong>Existing data migration:</strong> Test/junk data, breakage fine.</li>
+    <li><strong>TestFlight / Play Store internal:</strong> Not M1 (dev builds). Set up for M2.</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="open">9. Open Questions in the Plan</h2>
+<span class="label label-optional" style="background: var(--green);">Decided</span>
+
+<div class="card card-green">
+  <p><strong>the team's decisions:</strong></p>
+  <ul style="margin: 0.4rem 0 0 1.25rem;">
+    <li><strong>Inbox contact limit:</strong> 3 (provisional, server-side config, raise anytime)</li>
+    <li><strong>Payload serialization:</strong> JSON. Size savings of CBOR negligible at ~200-500 bytes provenance per 1MB chunk. Debuggability wins.</li>
+    <li><strong>iOS minimum version:</strong> Wait for spike. Spike determines which APIs are needed.</li>
+    <li><strong>Web viewer:</strong> Deferred. Recreate if needed for verification.</li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<h2 style="border-top: 3px solid var(--accent);">Summary</h2>
+
+<div class="summary-card">
+  <h3>Overall Decision</h3>
+  <div class="decision-group" style="margin-bottom: 1rem;">
+    <label class="decision-btn"><input type="radio" name="overall" value="approved"> Approved &mdash; proceed to implementation</label>
+    <label class="decision-btn"><input type="radio" name="overall" value="with-changes"> Approved with changes</label>
+    <label class="decision-btn"><input type="radio" name="overall" value="rework"> Needs rework</label>
+  </div>
+
+  <p class="notes-label">Changes required</p>
+  <textarea class="notes-area" placeholder="List any changes needed before implementation begins..."></textarea>
+
+  <p class="notes-label">Questions for next session</p>
+  <textarea class="notes-area" placeholder="Anything unresolved that needs discussion..."></textarea>
+
+  <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <p class="notes-label" style="margin: 0;">Signed off by</p>
+      <input type="text" style="border: none; border-bottom: 1px solid var(--border); font-size: 1rem; padding: 0.25rem 0; width: 200px; outline: none;" placeholder="Name">
+    </div>
+    <div>
+      <p class="notes-label" style="margin: 0;">Date</p>
+      <input type="text" style="border: none; border-bottom: 1px solid var(--border); font-size: 1rem; padding: 0.25rem 0; width: 140px; outline: none;" value="2026-02-10">
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

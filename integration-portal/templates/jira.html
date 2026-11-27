@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Connect Jira — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Jira</h2>
+
+  <p>Create a Jira issue for each Jotto survey response.</p>
+
+  {% if integration and integration.config.access_token %}
+  <p><span class="status-badge connected">Connected to {{ integration.config.site_name or 'Jira' }}</span></p>
+
+  <form method="POST" action="/integrations/jira">
+    {% if projects is not none %}
+    <label for="project_key">Project:</label>
+    <select id="project_key" name="project_key">
+      <option value="">— Select a project —</option>
+      {% for project in projects %}
+      <option value="{{ project.key }}" {% if integration.config.project_key == project.key %}selected{% endif %}>{{ project.name }} ({{ project.key }})</option>
+      {% endfor %}
+    </select>
+    {% else %}
+    <label for="project_key">Project Key:</label>
+    <input type="text" id="project_key" name="project_key" value="{{ integration.config.project_key or '' }}" placeholder="e.g. JOTTO, FEED, PROJ">
+    {% endif %}
+
+    {% if issue_types is not none %}
+    <label for="issue_type">Issue Type:</label>
+    <select id="issue_type" name="issue_type">
+      {% for itype in issue_types %}
+      <option value="{{ itype.id }}" {% if integration.config.issue_type == itype.id or integration.config.issue_type == itype.name %}selected{% endif %}>{{ itype.name }}</option>
+      {% endfor %}
+    </select>
+    {% else %}
+    <label for="issue_type">Issue Type:</label>
+    <input type="text" id="issue_type" name="issue_type" value="{{ integration.config.issue_type or 'Task' }}" placeholder="Task, Bug, Story, etc.">
+    {% endif %}
+
+    <button type="submit" class="btn">Save Project</button>
+  </form>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/jira/start" class="btn">Reconnect Jira</a>
+    <form method="POST" action="/integrations/jira/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Atlassian account to automatically create Jira issues from survey responses.</p>
+  <a href="/oauth/jira/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Connect Jira</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

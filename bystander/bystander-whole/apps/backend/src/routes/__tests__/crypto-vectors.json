@@ -1,0 +1,80 @@
+{
+  "description": "AES-256-GCM test vectors for library sharing key wrapping. Wire format: nonce(12 bytes) || ciphertext || gcmTag(16 bytes). All values hex-encoded.",
+  "format_version": "1.0",
+  "aes_256_gcm": {
+    "vectors": [
+      {
+        "description": "Library key wrapped with share secret - basic case",
+        "key_hex": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "nonce_hex": "000102030405060708090a0b",
+        "plaintext_hex": "deadbeef0123456789abcdef0123456789abcdef0123456789abcdef01234567",
+        "note": "key=32 bytes, nonce=12 bytes, plaintext=32 bytes (a library key)"
+      },
+      {
+        "description": "Empty plaintext (edge case)",
+        "key_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "nonce_hex": "aabbccddeeff001122334455",
+        "plaintext_hex": "",
+        "note": "Empty plaintext should produce only auth tag (16 bytes)"
+      },
+      {
+        "description": "Single byte plaintext",
+        "key_hex": "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf",
+        "nonce_hex": "112233445566778899001122",
+        "plaintext_hex": "42",
+        "note": "1 byte plaintext"
+      }
+    ]
+  },
+  "credential_hashing": {
+    "description": "SHA-256 hashing for access credentials. Credential is raw bytes, hash is hex-encoded.",
+    "vectors": [
+      {
+        "description": "32-byte credential hash",
+        "credential_base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "expected_hash_hex": "7e140c28a2ce19c610cce1f7176c71e4889d1e87ca8eeb0e79a1e9e0ee6528e0",
+        "note": "SHA-256 of 32 zero bytes"
+      },
+      {
+        "description": "Random credential hash",
+        "credential_base64": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+        "expected_hash_hex": "dddab24c0dff5c5c96b4bdb67ba5d19b9bd2c32f75ef32eecd93e6cb0c04cba7",
+        "note": "SHA-256 of bytes 1..32"
+      }
+    ]
+  },
+  "base64_encoding": {
+    "description": "Base64 encoding test vectors for Workers-compatible helpers",
+    "vectors": [
+      {
+        "bytes_hex": "",
+        "expected_base64": ""
+      },
+      {
+        "bytes_hex": "00",
+        "expected_base64": "AA=="
+      },
+      {
+        "bytes_hex": "48656c6c6f",
+        "expected_base64": "SGVsbG8="
+      },
+      {
+        "bytes_hex": "0123456789abcdef",
+        "expected_base64": "ASNFZ4mrze8="
+      }
+    ]
+  },
+  "hex_encoding": {
+    "description": "Hex encoding for token generation (32 random bytes = 64 hex chars)",
+    "vectors": [
+      {
+        "bytes_base64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "expected_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      {
+        "bytes_base64": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+        "expected_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+      }
+    ]
+  }
+}

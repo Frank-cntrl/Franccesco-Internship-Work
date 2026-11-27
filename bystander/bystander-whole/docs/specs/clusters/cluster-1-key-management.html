@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cluster 1: Key Management & Sharing — Decision Brief</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #2d2d2d;
+      background: #fafafa;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+    h1 {
+      font-size: 2.2rem;
+      margin: 0 0 0.5rem 0;
+      line-height: 1.2;
+    }
+    h2 {
+      font-size: 1.6rem;
+      margin: 3rem 0 1rem 0;
+      padding-top: 2rem;
+      border-top: 2px solid #e0e0e0;
+    }
+    h3 {
+      font-size: 1.3rem;
+      margin: 2rem 0 0.8rem 0;
+    }
+    h4 {
+      font-size: 1.1rem;
+      margin: 1.5rem 0 0.5rem 0;
+    }
+    p {
+      margin: 0 0 1.2em 0;
+    }
+    .toc {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      position: sticky;
+      top: 1rem;
+      z-index: 100;
+    }
+    .toc-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+    }
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .toc-list li {
+      margin: 0.4rem 0;
+    }
+    .toc-list a {
+      color: #0066cc;
+      text-decoration: none;
+    }
+    .toc-list a:hover {
+      text-decoration: underline;
+    }
+    .callout {
+      background: #fff7e6;
+      border-left: 4px solid #ff9800;
+      padding: 1rem 1.2rem;
+      margin: 1.5rem 0;
+      border-radius: 4px;
+    }
+    .callout-blue {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+    }
+    .callout-red {
+      background: #ffebee;
+      border-left: 4px solid #f44336;
+    }
+    .callout-green {
+      background: #e8f5e9;
+      border-left: 4px solid #4caf50;
+    }
+    .callout h4 {
+      margin-top: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      background: #fff;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 0.8rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f5f5f5;
+      font-weight: 600;
+    }
+    td {
+      line-height: 1.5;
+    }
+    .option-name {
+      font-weight: 600;
+    }
+    .eliminated {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+    details {
+      margin: 1.5rem 0;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 1rem;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      margin: -1rem;
+      padding: 1rem;
+    }
+    summary:hover {
+      background: #f9f9f9;
+    }
+    ul, ol {
+      margin: 0.8rem 0;
+      padding-left: 1.5rem;
+    }
+    li {
+      margin: 0.4rem 0;
+    }
+    code {
+      background: #f5f5f5;
+      padding: 0.2rem 0.4rem;
+      border-radius: 3px;
+      font-size: 0.9em;
+      font-family: 'Courier New', monospace;
+    }
+    .reviewer-cite {
+      color: #666;
+      font-size: 0.9em;
+    }
+    strong {
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+<h1>Cluster 1: Key Management & Sharing</h1>
+<p style="color: #666; font-size: 0.95rem; margin-bottom: 2rem;">Decision-ready brief analyzing D5, D8, D10, D11, D12 with integrated reviewer perspectives</p>
+
+<div class="callout callout-blue">
+  <h4>TL;DR — Key Takeaways</h4>
+  <ul>
+    <li><strong>D5 is the most consequential decision in the entire architecture.</strong> Password role (auth-only vs. key derivation) determines whether the server holds brute-forceable material. Affects 8 adversary scenarios with STRONG relevance.</li>
+    <li><strong>The coherent package is D5=B + D8=B + D10=B + D11=B.</strong> Auth-only password, per-contact X25519 sharing, server-stored recovery blobs, stop-wrapping revocation. Each decision reinforces the others.</li>
+    <li><strong>Block Store is a critical dependency with underanalyzed failure modes.</strong> All reviewers identified this as a single point of failure. Google-as-adversary, de-Googled devices, Google account compromise, and silent backup failures are realistic scenarios that leave users with zero recovery.</li>
+    <li><strong>Recovery blob access control is policy-enforced, not cryptographic.</strong> Every contact can unwrap the library key at any time (server serves the blob). The "isolation" between viewing access (per-video keys) and recovery access (library key) depends on server access control.</li>
+    <li><strong>Current implementation has critical vulnerabilities requiring immediate fixes.</strong> IS_PRODUCTION=false (all security controls off), master key persists to disk, PBKDF2 (not Argon2id), password reset breaks signing. These are legal and security emergencies.</li>
+  </ul>
+</div>
+
+<div class="toc">
+  <div class="toc-title">Contents</div>
+  <ul class="toc-list">
+    <li><a href="#d5">D5: Password Role</a></li>
+    <li><a href="#d8">D8: Contact Sharing Model</a></li>
+    <li><a href="#d10">D10: Social Recovery Mechanism</a></li>
+    <li><a href="#d11">D11: Revocation Model</a></li>
+    <li><a href="#d12">D12: Server Brute-Force Surface</a></li>
+    <li><a href="#cross-decision">Cross-Decision Dependencies</a></li>
+    <li><a href="#open-questions">Open Questions</a></li>
+  </ul>
+</div>
+
+<h2 id="d5">D5: Password Role</h2>
+
+<h3>Context</h3>
+<p>Does the user's password protect cryptographic key material, or is it only used for API authentication? This is the single decision with the highest adversary impact—touches 8 adversary scenarios with STRONG relevance. Current implementation uses PBKDF2-SHA256 (not Argon2id as claimed in docs) to derive a master key that wraps X25519 and Ed25519 private keys stored on the server. This creates the only brute-force vector in an otherwise 256-bit random key system.</p>
+
+<h3>Options Table</h3>
+<table>
+  <tr>
+    <th>Option</th>
+    <th>Security</th>
+    <th>Usability</th>
+    <th>Legal</th>
+    <th>Reversibility</th>
+    <th>Failure Mode</th>
+  </tr>
+  <tr>
+    <td class="option-name">A: Auth + Key Derivation (current, fixed)</td>
+    <td>Password-derived master key wraps identity keys on server. Even with Argon2id upgrade, 6-char password = ~36 bits entropy, crackable in days with GPU. <span class="reviewer-cite">[Security Architect]</span></td>
+    <td>User recovers identity keys on new device with password alone. Familiar mental model.</td>
+    <td>Server-held password-wrapped blobs compellable via SCA warrant + offline brute-force (Lavabit precedent). <span class="reviewer-cite">[Defense Attorney]</span></td>
+    <td class="eliminated">Irreversible once shipped. Migration requires every user to log in and complete key re-wrapping. Users in detention/inactive cannot migrate.</td>
+    <td>Cellebrite extraction on unlocked device gets master key from EncryptedSharedPreferences (Android audit NEW-1). Password is bypassed. <span class="reviewer-cite">[Adversary Simulator]</span></td>
+  </tr>
+  <tr>
+    <td class="option-name">B: Auth Only (password protects zero key material)</td>
+    <td>All key material in hardware Keystores (device-bound) + Block Store backup. Nothing on server is brute-forceable. Achieves Signal model: "can't produce what we don't have." <span class="reviewer-cite">[Defense Attorney]</span></td>
+    <td>Recovery depends entirely on Block Store/iCloud + contacts. If both fail, keys are permanently lost. <span class="reviewer-cite">[User Advocate]</span></td>
+    <td>Strongest legal defense (Signal precedent). No password-wrapped keys to compel. Removes FTC deception risk (docs claim stronger protections than exist). <span class="reviewer-cite">[Defense Attorney]</span></td>
+    <td>One-way. Once deployed, you cannot retroactively add password-based recovery without collecting passwords and re-wrapping keys (requires universal user action).</td>
+    <td>De-Googled Android + no contacts = zero recovery. Block Store tied to Google account—Google warrant yields library key. DV abuser with Google account access gets Block Store backup. <span class="reviewer-cite">[Security Architect, Adversary Simulator]</span></td>
+  </tr>
+</table>
+
+<h3>Constraints</h3>
+<ul>
+  <li><strong>Users have weak passwords.</strong> This population is not choosing 20-character random passwords. Password-derived encryption is only as strong as the password. <span class="reviewer-cite">[All reviewers]</span></li>
+  <li><strong>No written-down recovery codes.</strong> Homes get searched. Physical backup is a liability for this user base. <span class="reviewer-cite">[Risk-Upfront]</span></li>
+  <li><strong>Apps only for beta.</strong> Both Android and iOS have hardware Keystores, so device-bound keys are viable.</li>
+  <li><strong>Server data is subpoenable.</strong> Anything on the server encrypted with a password-derived key can be compelled + brute-forced offline (SCA warrant authority, Lavabit precedent). <span class="reviewer-cite">[Defense Attorney]</span></li>
+  <li><strong>Current implementation is catastrophically broken.</strong> PBKDF2 (not Argon2id), master key persists to disk (contradicts docs), IS_PRODUCTION=false disables all security controls, password reset breaks Ed25519 signing. <span class="reviewer-cite">[Security Architect]</span></li>
+</ul>
+
+<h3>Key Risks Per Option</h3>
+
+<h4>Option A Risks</h4>
+<ul>
+  <li><strong>Brute-force exposure.</strong> Even with Argon2id upgrade, weak passwords create offline attack surface. Security Architect: "36 bits of entropy is breakable in days." Adversary Simulator: "Nation-state adversary with full server access gets encrypted blobs they can crack."</li>
+  <li><strong>Legal compulsion.</strong> Defense Attorney: "SCA warrant compels production. With password-wrapped keys on server, law enforcement brute-forces offline with no rate limiting." Creates the attack surface D12 is designed to eliminate.</li>
+  <li><strong>Implementation complexity.</strong> Fixing current state requires: migrate PBKDF2→Argon2id, fix master key persistence, implement IS_PRODUCTION properly, fix password reset signing bug. Security Architect: "More work than removing the entire subsystem."</li>
+  <li><strong>Transition window exposure.</strong> Defense Attorney: "Existing users whose password-wrapped keys are on server are vulnerable until migration completes. If preservation request arrives during migration, legacy blobs must be preserved."</li>
+</ul>
+
+<h4>Option B Risks</h4>
+<ul>
+  <li><strong>Block Store single point of failure.</strong> Security Architect: "Block Store is tied to Google account. Google can be compelled to produce it. What does Google see? If library key is in plaintext in Block Store, warrant to Google yields the library key directly." User Advocate: "Block Store failures are silent. User discovers backup is missing only after device loss."</li>
+  <li><strong>De-Googled device dead end.</strong> Adversary Simulator: "Users who factory-reset phones before protests (OPSEC practice), users on GrapheneOS/CalyxOS (growing trend in activist communities) have no Block Store. Zero recovery path." User Advocate: "The 'dead end' disproportionately affects the most vulnerable users."</li>
+  <li><strong>Google account compromise.</strong> Adversary Simulator: "DV abuser who knows victim's Google account credentials could set up new device with same Google account and receive Block Store backup containing library key." Common in DV scenarios (shared family plans, known passwords).</li>
+  <li><strong>Mental model violation.</strong> User Advocate: "Every user alive understands 'password = recovery.' Breaking that expectation without extremely clear communication will feel like betrayal. Trust is destroyed when user discovers password does nothing."</li>
+  <li><strong>ICE + Google coordination attack.</strong> Adversary Simulator: "ICE seizes phone AND obtains warrant for Google account. Gets device (potentially extractable keys) + Block Store backup (library key). Can prevent user from recovering by changing Google account password."</li>
+</ul>
+
+<h3>Cross-Reviewer Consensus and Conflicts</h3>
+
+<p><strong>Consensus: Option B is directionally correct despite risks.</strong> All reviewers agree D5=B eliminates the brute-force surface and aligns with Signal model. Security Architect: "Single best decision in entire package." Defense Attorney: "Single most important legal decision." Adversary Simulator: "Correct against server-breach and legal-compulsion adversaries."</p>
+
+<p><strong>Conflict: Block Store risk assessment.</strong> Security Architect and Adversary Simulator heavily weight Block Store as Google-controlled dependency vulnerable to warrants and account compromise. User Advocate weights Block Store reliability failures (silent backup failure, factory reset, account suspension). Defense Attorney focuses on legal implications: "Is Block Store data accessible to Google? If yes, 'can't produce' defense has Google-shaped hole. <strong>Needs attorney review and technical verification.</strong>"</p>
+
+<p><strong>Conflict: Migration strategy.</strong> Defense Attorney flags transition risk: "What happens to existing password-wrapped key blobs during migration? If deleted before user migrates, user loses access. If preserved, old brute-force vulnerability persists." User Advocate: "Every user who does not complete migration loses access. Users in detention, users who lost their device, users who stopped using the app—all stuck." Not addressed in original briefs.</p>
+
+<h3>Open Questions</h3>
+<div class="callout callout-red">
+  <h4>Critical Open Questions</h4>
+  <ol>
+    <li><strong>Is Block Store data accessible to Google under warrant?</strong> Defense Attorney: "If Block Store is encrypted with user's Google account credentials (which Google holds), a warrant to Google could compel production of library key. This needs attorney review and technical verification." <em>External input needed: attorney + Google Block Store security review.</em></li>
+    <li><strong>What is the migration path from D5=A to D5=B for existing users?</strong> Defense Attorney: "Requires every active user to log in, decrypt with old key, re-encrypt with new scheme. Inactive/detained/deceased users' keys permanently stuck in old format. What is the legal obligation for data under preservation request during migration?" <em>External input needed: attorney review.</em></li>
+    <li><strong>What percentage of target users are on de-Googled devices?</strong> Security Architect and Adversary Simulator identify this as larger fraction than projected. User Advocate: "Security-conscious activists deliberately use GrapheneOS/CalyxOS." <em>External input needed: user research.</em></li>
+    <li><strong>Can Block Store backup be wrapped with additional key Google doesn't hold?</strong> Adversary Simulator: "If library key were wrapped with key derived from user's Witness password before Block Store, Google could not produce usable key material. But this reintroduces password-based key derivation (contradicting D5=B). Circular dependency." <em>Technical verification needed.</em></li>
+    <li><strong>Should institutional recovery partnerships be pursued?</strong> User Advocate: "Legal aid organizations, advocacy groups acting as recovery custodians for users with no Block Store + no contacts. Only non-architectural solution to dead end." <em>Organizational decision + partner outreach.</em></li>
+  </ol>
+</div>
+
+<details>
+  <summary>Current Implementation Audit Findings (12 findings—must fix regardless of decision)</summary>
+  <div style="margin-top: 1rem;">
+    <h4>Android Codebase</h4>
+    <ul>
+      <li><strong>NEW-1 (CRITICAL):</strong> Master key persists to EncryptedSharedPreferences. App re-open from recents restores master key WITHOUT password. Effective security boundary is device lock screen, not user password.</li>
+      <li><strong>NEW-12 (HIGH):</strong> Recovery key wrapping uses SHA-256 (no salt, no iterations) instead of Argon2id—bypasses key stretching entirely.</li>
+      <li>Argon2id parameters: 19MB/3 iterations/1 parallelism—below OWASP recommended 64MB.</li>
+    </ul>
+    <h4>Backend Codebase</h4>
+    <ul>
+      <li><strong>NEW-12 (HIGH):</strong> Password reset doesn't re-wrap Ed25519 signing key. Only X25519 updated. After password reset, user cannot sign chunk uploads—uploading silently broken.</li>
+      <li><strong>NEW-13 (CRITICAL):</strong> IS_PRODUCTION=false hardcoded. Password validation bypassed, rate limiting disabled. All security controls off. Defense Attorney: "If breach occurs while security controls are disabled, company cannot claim 'reasonable security' under any standard. Legal emergency, not just security finding."</li>
+      <li><strong>Confirmed C8:</strong> Rate limiting disabled and uses per-worker memory (not durable).</li>
+    </ul>
+    <h4>Adversary Model</h4>
+    <ul>
+      <li><strong>S1 (compound scenario):</strong> Protest arrest + forensic extraction + timestamp correlation. If Cellebrite succeeds on unlocked device, master key obtained without password.</li>
+      <li><strong>S3:</strong> ICE + phone seizure + database cross-reference. Server-side PII encryption keys compellable.</li>
+      <li><strong>C9 (capability):</strong> Forced biometric unlock. Biometric compellable (US), passcode not—but master key persists to disk regardless.</li>
+      <li><strong>E5:</strong> UK: 2-5yr imprisonment for refusing to decrypt. Password-derived keys create compelled decryption target.</li>
+    </ul>
+    <h4>Documentation Audit</h4>
+    <ul>
+      <li><strong>C7 (CRITICAL):</strong> Privacy policy claims bcrypt. SECURITY.md claims Argon2id. Actual implementation: PBKDF2-SHA256. Three documents, three different claims, none correct. Defense Attorney: "FTC Section 5 deception risk."</li>
+      <li><strong>R2:</strong> PBKDF2 brute-forceable on server—known, no resolution path.</li>
+    </ul>
+  </div>
+</details>
+
+<h2 id="d8">D8: Contact Sharing Model</h2>
+
+<h3>Context</h3>
+<p>How do trusted contacts get access to the user's videos? This determines blast radius on contact compromise, revocation capability, and recovery mechanics. Second-highest adversary impact (5 STRONG scenarios). Current implementation has two parallel sharing systems: legacy AES-256 per-contact via inboxes, and X25519 re-encryption for library sharing. Library sharing feature flag is permanently disabled but contact flow creates library shares anyway (Android NEW-7).</p>
+
+<h3>Options Table</h3>
+<table>
+  <tr>
+    <th>Option</th>
+    <th>Security (Blast Radius)</th>
+    <th>Usability</th>
+    <th>Legal</th>
+    <th>Revocation (see D11)</th>
+    <th>Implementation</th>
+  </tr>
+  <tr>
+    <td class="option-name">A: Library Key Sharing</td>
+    <td>One compromised contact = ALL videos exposed (past + future). Adversary scenario S6: "single highest-impact scenario." <span class="reviewer-cite">[Security Architect]</span></td>
+    <td>Simple. Contact already has library key, recovery is trivial. No per-video wrapping. <span class="reviewer-cite">[User Advocate]</span></td>
+    <td>Subpoena to contact produces library key which unlocks ALL videos. Defense Attorney: "Contact has total library access, not isolated per-video."</td>
+    <td class="eliminated">Requires O(n) key rotation (new library key, re-wrap ALL video keys, re-share with remaining contacts). Expensive and coordination-heavy. <span class="reviewer-cite">[Security Architect]</span></td>
+    <td>Simplest. What prototype partially implements.</td>
+  </tr>
+  <tr>
+    <td class="option-name">B: Per-Contact X25519 Wrapping</td>
+    <td>Per-contact isolation. Compromising contact A does not affect contact B. Contact's private key hardware-bound (apps-only = real Keystores). <span class="reviewer-cite">[Security Architect]</span></td>
+    <td>200 videos = 200 wrapped keys per contact. Adding new contact to pre-existing videos requires retroactive wrapping—O(n) operation with user-visible delay. <span class="reviewer-cite">[User Advocate]</span></td>
+    <td>Subpoena to contact produces only keys for videos shared with that specific contact. Limits blast radius of contact-directed legal process. <span class="reviewer-cite">[Defense Attorney]</span></td>
+    <td>Clean: stop wrapping new keys, delete existing wraps from server. O(1) for future content. <span class="reviewer-cite">[Security Architect]</span></td>
+    <td>Partially implemented (X25519 wrapping code exists). More server storage, more operations.</td>
+  </tr>
+  <tr>
+    <td class="option-name">C: Hybrid (per-contact viewing + library key recovery)</td>
+    <td>Best isolation during normal operation (per-contact, per-video). But contact CAN unwrap library key blob at any time (on server wrapped to their pubkey). Isolation is policy, not cryptographic. <span class="reviewer-cite">[Security Architect, Adversary Simulator]</span></td>
+    <td>Most complex: two sharing paths to build and maintain. Still requires retroactive wrapping for pre-existing videos.</td>
+    <td>Same legal exposure as Option A for recovery blobs, same as Option B for viewing keys. Complexity without clear legal benefit.</td>
+    <td>Partial. Per-video keys revocable cleanly, but library key blob (for recovery) remains accessible until explicitly deleted.</td>
+    <td>Highest complexity. Two parallel mechanisms.</td>
+  </tr>
+  <tr>
+    <td class="option-name">D: Threshold Recovery (implied by reviewers)</td>
+    <td>k-of-n contacts required to recover library key (Shamir's Secret Sharing). No single contact can recover alone—requires collusion. Strongest protection against single-contact compromise. <span class="reviewer-cite">[Security Architect]</span></td>
+    <td class="eliminated">Requires multiple contacts. Most users have 1-3. With k=2, n=3, losing one contact = unrecoverable. UX complexity high. <span class="reviewer-cite">[User Advocate]</span></td>
+    <td>Legal process would need to compel multiple contacts, raising coordination difficulty for adversary.</td>
+    <td>Partial. Still requires coordination among remaining k contacts for future sharing after revocation.</td>
+    <td>Significantly more complex to implement. Share distribution and reconstruction UX hard to get right.</td>
+  </tr>
+</table>
+
+<h3>Constraints</h3>
+<ul>
+  <li><strong>One compromised contact must not equal total compromise.</strong> Scenario S6: compromised contact + library key + no forward secrecy = ALL recordings exposed. For DV survivors, this is a safety failure. <span class="reviewer-cite">[Security Architect, User Advocate]</span></li>
+  <li><strong>Revocation matters for this population.</strong> Abusive ex who was once trusted contact must be fully cut off. For DV survivors, this is safety, not a feature request. <span class="reviewer-cite">[User Advocate, Defense Attorney]</span></li>
+  <li><strong>Apps only for beta.</strong> Both sides have hardware Keystores, so contact's private key can be hardware-bound. But User Advocate: "18% contact onboarding conversion rate. Most users have zero or one contact. 'Both sides have Keystores' is theoretically true but practically false."</li>
+  <li><strong>Recovery must work.</strong> Library key must be recoverable after device loss. Contacts are one of two recovery paths (alongside Block Store).</li>
+  <li><strong>Already-downloaded content cannot be un-downloaded.</strong> True for all options. Revocation prevents future access, not retroactive access. <span class="reviewer-cite">[Risk-Upfront]</span></li>
+</ul>
+
+<h3>Key Risks Per Option</h3>
+
+<h4>Option A Risks</h4>
+<ul>
+  <li><strong>Total blast radius.</strong> Adversary Simulator: "DV abuser who was once trusted contact has already downloaded shared videos. Even after revocation, abuser retains old library key. If any video key is still wrapped with old key (missed during rotation), access persists."</li>
+  <li><strong>No forward secrecy.</strong> Security Architect: "Contact compromise exposes all past and future recordings. No ratchet, no epoch mechanism."</li>
+  <li><strong>Web viewer caching.</strong> Security Architect: "Library keys survive sign-out (Web audit NEW-4). Server-side revocation is meaningless for cached keys."</li>
+</ul>
+
+<h4>Option B Risks</h4>
+<ul>
+  <li><strong>Retroactive wrapping burden.</strong> User Advocate: "Maria with 200 videos adding her lawyer requires 200 key operations. Does this block app for 30 seconds? Is it network-observable (reveals 'user just added new contact')?" Pre-Mortem: "Real cost underestimated."</li>
+  <li><strong>Contact device loss cascade.</strong> Security Architect: "If contact loses their device, their X25519 private key is gone. Every video key wrapped to them is irrecoverable from that contact's perspective. User must re-wrap all video keys to contact's new public key—same O(n) operation cited as weakness of Option A's revocation."</li>
+  <li><strong>Recovery blob access.</strong> Adversary Simulator: "Recovery blob means every contact still holds path to library key. Isolation is for viewing; recovery path is total access. Adversary who compromises ANY single contact and gets recovery blob unwrapped gets everything." Security Architect: "Server access control is policy-enforced. Compromised server, rogue employee, or subpoena compelling server to serve recovery blobs outside normal recovery flow—all collapse compartmentalization."</li>
+  <li><strong>Metadata surface.</strong> Security Architect: "500 recordings × 5 contacts = 2,500 wrapped key blobs. Server knows exactly how many videos each contact has access to, when access granted (creation timestamp of wrapped key). More metadata leakage than Option A."</li>
+</ul>
+
+<h4>Option C Risks</h4>
+<ul>
+  <li><strong>False sense of isolation.</strong> Security Architect and Adversary Simulator both identify: contact CAN unwrap library key blob at any time. The per-video wrapping is convenience isolation, not security boundary. Adversary Simulator: "Same property as B-with-recovery-bolt-on. Real difference is B requires server to serve recovery blob, adding one access control layer. But compromised contact with device has everything locally (X25519 private key) plus can make authenticated API request to fetch blob."</li>
+  <li><strong>Complexity without security gain.</strong> Security Architect: "Complexity without real security gain over Option A for library key portion."</li>
+</ul>
+
+<h4>Option D Risks</h4>
+<ul>
+  <li><strong>Impractical for beta user base.</strong> User Advocate: "Beta users will overwhelmingly have zero or one contact. Threshold recovery assumes multiple contacts specifically because user is in high-risk environment. This is aspirational, not realistic for beta."</li>
+  <li><strong>Recovery failure modes.</strong> Security Architect: "2-of-3 with one lost contact = unrecoverable. Pre-Mortem: 'Contact is arrested at same protest'—both user and contacts seized simultaneously. Threshold cannot be met."</li>
+</ul>
+
+<h3>Cross-Reviewer Consensus and Conflicts</h3>
+
+<p><strong>Consensus: Option B is correct for blast radius and revocation despite retroactive wrapping cost.</strong> Security Architect: "Blast radius argument is correct. Per-contact isolation is real." Defense Attorney: "Limits scope of contact-directed legal process." Adversary Simulator: "Per-contact isolation is real and valuable for viewing access."</p>
+
+<p><strong>Conflict: Recovery blob undermines isolation.</strong> Security Architect and Adversary Simulator agree the recovery bolt-on means contact can unwrap library key at any time, collapsing isolation guarantee. Original brief acknowledges this ("isolation is server-side access control") but treats as acceptable mitigation. Security Architect: "Standing encrypted copy of most sensitive key accessible to anyone who compromises single contact's device. Mitigations are detective controls (audit logging, user notification), not preventive." Adversary Simulator: "Notification assumes user has working device to receive it. In device-seizure scenario—PRIMARY threat—user does NOT have device. Cannot receive notifications. Adversary has window."</p>
+
+<p><strong>Conflict: Threshold recovery dismissal.</strong> Security Architect: "Threshold recovery (Option D) dismissed too quickly. Real analysis should be: what is expected number of contacts for users who NEED social recovery (lost Block Store)? If user sets up 3 contacts specifically because high-risk environment, 2-of-3 is viable." User Advocate: "18% contact onboarding conversion rate. Threshold assumes multi-contact setup that empirically does not happen in beta."</p>
+
+<h3>Open Questions</h3>
+<div class="callout callout-red">
+  <h4>Critical Open Questions</h4>
+  <ol>
+    <li><strong>Is contact's X25519 private key extractable from device in practice?</strong> Security Architect: "Recommendation assumes hardware-bound non-extractable keys. Android audit found master key persists to EncryptedSharedPreferences (NEW-1). Is X25519 key also persisted outside Keystore? If yes, hardware-bound assumption false." <em>Technical verification needed: Android Keystore extraction testing.</em></li>
+    <li><strong>What happens when contact loses their device?</strong> Security Architect identifies O(n) re-wrapping required when contact's key is lost. User Advocate: "If 200 videos shared with lawyer and lawyer loses phone, does user manually re-share each video?" <em>UX spec needed: contact key rotation flow.</em></li>
+    <li><strong>Should retroactive wrapping be batched or on-demand?</strong> User Advocate: "Does adding contact block app for 30 seconds while keys wrap? Network-observable burst reveals contact addition event." <em>Implementation decision + UX testing.</em></li>
+    <li><strong>Should threshold recovery be offered as opt-in for high-risk users?</strong> Security Architect suggests Option D viable for subset of users who specifically set up multiple contacts. User Advocate argues impractical for beta. <em>Product decision: single recovery model vs. tiered based on user risk profile.</em></li>
+    <li><strong>Can recovery blob access be time-locked or rate-limited?</strong> Security Architect: "No time-lock or rate-limiting on recovery. Contact can unwrap blob at any time, no detection window. At minimum, recovery flow should require mutual authentication (user proves identity to contact) and time delay (24-hour hold with notification to user's other contacts)." <em>Server-side policy design + threat model review.</em></li>
+  </ol>
+</div>
+
+<details>
+  <summary>Current Implementation Audit Findings (11 findings)</summary>
+  <div style="margin-top: 1rem;">
+    <h4>Adversary Model</h4>
+    <ul>
+      <li><strong>S6 (highest-impact scenario):</strong> Compromised contact + library key + no forward secrecy + no revocation = total compromise. One contact = all recordings, past and future.</li>
+      <li><strong>S2:</strong> DV abuser discovers app via Family Link, forces unlock, discovers contacts + recordings.</li>
+      <li><strong>G7:</strong> Social engineering targeting contacts. Recovery depends entirely on social trust.</li>
+      <li><strong>C8:</strong> Recovery key interception during social recovery. Library key exposed in transit.</li>
+    </ul>
+    <h4>Android Codebase</h4>
+    <ul>
+      <li><strong>NEW-7 (MEDIUM):</strong> Library sharing feature flag permanently disabled but contact flow creates library shares. Shares useless since video keys never wrapped with library key.</li>
+      <li><strong>NEW-8 (MEDIUM):</strong> Two competing X25519 key management systems with different security properties.</li>
+      <li><strong>NEW-3 (HIGH):</strong> InboxKeyStorage never zeros X25519 private keys after use—memory forensics risk.</li>
+    </ul>
+    <h4>Web Viewer</h4>
+    <ul>
+      <li><strong>NEW-4 (HIGH):</strong> Library keys survive sign-out. <code>clearLibraryShares()</code> exists but never called. Server-side revocation meaningless for already-cached content.</li>
+      <li><strong>NEW-10 (HIGH):</strong> Non-expiring, non-rotatable ShareCredential in localStorage. Permanent bearer token in plaintext.</li>
+    </ul>
+    <h4>Backend Codebase</h4>
+    <ul>
+      <li><strong>NEW-9 (MEDIUM):</strong> Two parallel sharing systems with no migration path (inbox-based + library-based + share-tokens).</li>
+      <li><strong>NEW-7 (HIGH):</strong> Library share <code>/access</code> endpoint leaks owner email. Violates zero-knowledge claims.</li>
+    </ul>
+  </div>
+</details>
+
+<h2 id="d10">D10: Social Recovery Mechanism</h2>
+
+<h3>Context</h3>
+<p>When Block Store / iCloud fails and the user loses their device, how does a trusted contact help them recover? This bridges Key Management (D5) and Sharing (D8) clusters. Fully determined by D5 and D8 choices—if D5=B and D8=B, recovery cannot be "contact sends library key back" because contact doesn't have it for normal viewing.</p>
+
+<h3>Options Table</h3>
+<table>
+  <tr>
+    <th>Option</th>
+    <th>Security</th>
+    <th>Usability</th>
+    <th>Legal</th>
+    <th>Dependencies</th>
+  </tr>
+  <tr>
+    <td class="option-name">A: Contact sends library key directly</td>
+    <td class="eliminated">Only works if D8=A (library key sharing). Contact has library key from normal viewing, sends back via in-app flow. Library key in transit via share link—interceptable.</td>
+    <td>Simplest. Contact already has what's needed.</td>
+    <td>Contact already possesses library key for viewing. Recovery adds no new exposure beyond existing sharing model.</td>
+    <td class="eliminated">Requires D8=A. Eliminated if D8=B chosen.</td>
+  </tr>
+  <tr>
+    <td class="option-name">B: Server-stored recovery blob (library key wrapped to contact's X25519 pubkey)</td>
+    <td>Library key never transits in plaintext—always wrapped. Uses existing X25519 infrastructure. But: contact CAN unwrap blob at any time (not just during recovery). Isolation is server-side access control. <span class="reviewer-cite">[Security Architect]</span></td>
+    <td>Works with any D8 choice. "Tap button to help friend" UX simple. But: requires user to have added ≥1 contact AND contact still has their device. <span class="reviewer-cite">[User Advocate]</span></td>
+    <td>Two-step attack: warrant to Witness for recovery blob + separate process against contact to compel private key production or unwrapping. More effort than D8=A but achievable. <span class="reviewer-cite">[Defense Attorney]</span></td>
+    <td>Compatible with D8=B (per-contact). Natural fit. Requires contacts to have app installed (apps-only beta assumption).</td>
+  </tr>
+  <tr>
+    <td class="option-name">C: Threshold recovery (k-of-n contacts, Shamir's Secret Sharing)</td>
+    <td>No single contact can recover library key alone—requires collusion of k contacts. Strongest protection against single-contact compromise. <span class="reviewer-cite">[Security Architect]</span></td>
+    <td class="eliminated">Requires multiple contacts. Most users have 1-2. Requiring 2-of-3 means one lost contact = unrecoverable. UX complexity: share distribution and reconstruction hard. <span class="reviewer-cite">[User Advocate]</span></td>
+    <td>Legal process would need to compel k contacts. Coordination difficulty increases for adversary but also for user during legitimate recovery.</td>
+    <td>Requires minimum k contacts set up. Pre-Mortem: "Contact arrested at same protest"—both user and contacts seized simultaneously, k threshold cannot be met.</td>
+  </tr>
+</table>
+
+<h3>Constraints</h3>
+<ul>
+  <li><strong>No written-down recovery codes.</strong> Homes get searched. Physical artifacts are discoverable. <span class="reviewer-cite">[Risk-Upfront]</span></li>
+  <li><strong>Library key must be recoverable.</strong> Without it, all videos are permanently lost.</li>
+  <li><strong>Contact may not be technical.</strong> Recovery UX must be simple: "tap a button to help your friend." <span class="reviewer-cite">[User Advocate]</span></li>
+  <li><strong>Transit security matters.</strong> Library key in transit is the most sensitive moment (adversary C8).</li>
+  <li><strong>18% contact onboarding conversion rate (empirical).</strong> User Advocate: "Most users have zero or one contact. Multi-contact assumptions are aspirational, not realistic for beta." <span class="reviewer-cite">[Pre-Mortem]</span></li>
+</ul>
+
+<h3>Key Risks Per Option</h3>
+
+<h4>Option B Risks (primary focus—natural fit with D8=B)</h4>
+<ul>
+  <li><strong>Standing library key exposure.</strong> Security Architect: "Creates standing encrypted copy of most sensitive key in system accessible to anyone who compromises single contact's device. Adversary obtains warrant for server database. Gets all recovery blobs. Separately obtains contact's device (contact also targeted, or same user population—activists at same protest). Contact's X25519 private key in hardware Keystore, but if contact's device seized in AFU state and Cellebrite extracts keys, adversary unwraps library key and decrypts all videos. Chain is: warrant for server + seizure of contact's device = total compromise."</li>
+  <li><strong>Mitigation inadequacy.</strong> Security Architect: "Brief recommends server access control, audit logging, user notification. But server access control meaningless against compromised server or warrant." Adversary Simulator: "Notification assumes user has working device to receive notification. In device-seizure scenario—PRIMARY threat—user does NOT have device. Cannot receive notifications. Adversary has window between device seizure and user obtaining new device."</li>
+  <li><strong>Contact coercion.</strong> Adversary Simulator: "Law enforcement compels contact to participate in fake recovery. 'We need you to help recover this person's videos. Here's new phone, set it up as theirs, run recovery flow.' Contact is legally compelled or intimidated. Recovery flow unwraps library key and sends to new device—which law enforcement controls."</li>
+  <li><strong>Contact device seizure.</strong> Adversary Simulator: "Contact's device seized independently (not targeted, incidental). Contact arrested at same protest, or is immigrant in same community targeted by ICE. Device in AFU state reveals Witness app, X25519 private key, can be used to fetch and unwrap recovery blob."</li>
+</ul>
+
+<h4>Option C Risks</h4>
+<ul>
+  <li><strong>Minimum contact requirement impractical.</strong> User Advocate: "Most users will have 1-2 contacts. Requiring 2-of-3 means one lost contact = unrecoverable. Real analysis should be: expected number for users who NEED social recovery (lost Block Store)? May be different from average, but 18% onboarding conversion suggests multi-contact setup doesn't happen." <span class="reviewer-cite">[Security Architect counter-argument]</span></li>
+  <li><strong>Simultaneous seizure.</strong> Pre-Mortem: "DeShawn and Keisha both arrested at protest. Both phones seized. DeShawn has zero recovery paths. Threshold cannot be met."</li>
+</ul>
+
+<h3>Cross-Reviewer Consensus and Conflicts</h3>
+
+<p><strong>Consensus: Option B is practical fit for D8=B despite security concerns.</strong> Security Architect: "Mechanism is sound in isolation." Defense Attorney: "Recovery capability preserves user's ability to access their own evidence after device loss—critical for litigation position."</p>
+
+<p><strong>Conflict: Whether Option B's risks are acceptable.</strong> Security Architect: "Any recovery mechanism that gives single contact ability to recover library key reduces security of entire system to security of weakest contact's device. Social recovery fundamentally trades cryptographic security for usability. Brief should be explicit that social recovery is availability feature, not security feature. Users who accept social recovery are accepting weaker security posture in exchange for recoverability." Adversary Simulator: "Accept that single contact CAN theoretically unwrap library key at any time. Mitigate via server access control, audit logging, user notification—these are detective controls, not preventive. By the time user is notified, adversary already has key."</p>
+
+<p><strong>Conflict: Threshold recovery viability.</strong> Security Architect: "Dismissed too quickly. If user sets up 3 contacts specifically because high-risk, 2-of-3 viable and significantly limits blast radius." User Advocate and Pre-Mortem empirically observe multi-contact setup doesn't happen in practice.</p>
+
+<h3>Open Questions</h3>
+<div class="callout callout-red">
+  <h4>Critical Open Questions</h4>
+  <ol>
+    <li><strong>Can recovery blob access be time-locked with mutual authentication?</strong> Security Architect: "Recovery flow should require mutual authentication (user proves identity to contact) and time delay (recovery blob not served instantly—24-hour hold with notification to user's other contacts)." <em>Server-side policy design + UX spec.</em></li>
+    <li><strong>What is notification mechanism for recovery requests?</strong> User Advocate: "If contact's app not running, how do they get request? Push notification? What if notifications disabled? No discussion of time pressure: someone in detention may need recovery in weeks, not minutes—does flow handle delayed responses?" <em>UX spec + notification infrastructure.</em></li>
+    <li><strong>Should threshold recovery be opt-in for high-risk users who successfully onboard multiple contacts?</strong> Security Architect suggests viable for subset. User Advocate argues impractical. <em>Product decision: single model vs. tiered by user risk profile.</em></li>
+    <li><strong>What happens when both user and contact are arrested simultaneously?</strong> Adversary Simulator and Pre-Mortem identify as realistic protest scenario. No recovery path. <em>Acknowledged limitation or architectural solution (institutional recovery partner)?</em></li>
+    <li><strong>Is contact coercion detectable or preventable?</strong> Adversary Simulator: "Law enforcement approaches contact with cooperation incentives (reduced charges, immunity) in exchange for unwrapping recovery blob." <em>Threat model review: can server detect fake recovery vs. legitimate? Should contact be required to verify user identity through separate channel?</em></li>
+  </ol>
+</div>
+
+<details>
+  <summary>Audit Findings Relevant to Recovery (5 findings)</summary>
+  <div style="margin-top: 1rem;">
+    <h4>Adversary Model</h4>
+    <ul>
+      <li><strong>G7:</strong> Social engineering targeting contacts. Recovery depends entirely on social trust. Adversary who compromises one contact gets recovery capability.</li>
+      <li><strong>C8:</strong> Recovery key interception during social recovery. Library key exposed in transit.</li>
+    </ul>
+    <h4>User Journey</h4>
+    <ul>
+      <li><strong>G8 (gap):</strong> No spec for contact onboarding in app-only beta. Recovery requires contact to have app installed and set up.</li>
+      <li><strong>Solo activists:</strong> De-Googled users with no contacts have zero recovery path. No architectural fix—only institutional partnerships.</li>
+    </ul>
+    <h4>Documentation</h4>
+    <ul>
+      <li><strong>C1 (CRITICAL):</strong> Six documents describe four different recovery architectures. All superseded by this decision.</li>
+    </ul>
+  </div>
+</details>
+
+<h2 id="d11">D11: Revocation Model</h2>
+
+<h3>Context</h3>
+<p>What happens when a trusted contact should no longer have access? For DV survivors, this is a safety requirement. Currently documented as "deferred to post-MVP"—but sharing model choice (D8) determines how hard revocation is to add later. Fully determined by D8.</p>
+
+<h3>Options Table</h3>
+<table>
+  <tr>
+    <th>Option</th>
+    <th>Mechanism</th>
+    <th>Effectiveness</th>
+    <th>Dependencies</th>
+  </tr>
+  <tr>
+    <td class="option-name">A: Full key rotation (if D8=A)</td>
+    <td>Generate new library key, re-wrap ALL video keys with new key, re-share new key with remaining contacts, invalidate old key.</td>
+    <td class="eliminated">O(n) operation where n = total videos. Expensive for users with many recordings. All remaining contacts must receive new key (coordination overhead). Revoked contact retains old library key—if any video key still wrapped with old key (missed during rotation), access persists. <span class="reviewer-cite">[Security Architect]</span></td>
+    <td class="eliminated">Only works if D8=A. Eliminated if D8=B chosen.</td>
+  </tr>
+  <tr>
+    <td class="option-name">B: Stop wrapping + delete (if D8=B)</td>
+    <td>Stop wrapping new video keys for revoked contact. Delete their wrapped keys from server. Revoke recovery blob access.</td>
+    <td>Immediate for new videos. O(1) operation. Other contacts unaffected—no coordination needed. Contact retains any per-video keys already downloaded. Already-cached content still accessible. <span class="reviewer-cite">[Security Architect, Defense Attorney]</span></td>
+    <td>Only works if D8=B (per-contact wrapping). Natural fit.</td>
+  </tr>
+</table>
+
+<h3>Constraints</h3>
+<ul>
+  <li><strong>Revocation must be achievable.</strong> "We'll add it later" only acceptable if chosen sharing model doesn't make it architecturally impossible. <span class="reviewer-cite">[Security Architect]</span></li>
+  <li><strong>Already-downloaded content can't be un-downloaded.</strong> True for all options. Revocation prevents future access, not retroactive access to content already decrypted on contact's device. <span class="reviewer-cite">[Risk-Upfront, all reviewers]</span></li>
+  <li><strong>Web viewer caches keys forever.</strong> Library keys and credentials in localStorage survive sign-out, have no expiration (Web audit NEW-4, NEW-10). Server-side revocation meaningless for cached keys. <span class="reviewer-cite">[Security Architect]</span></li>
+</ul>
+
+<h3>Key Risks Per Option</h3>
+
+<h4>Option B Risks (primary focus—natural fit with D8=B)</h4>
+<ul>
+  <li><strong>Already-downloaded keys irrevocable.</strong> Security Architect: "Contact retains any per-video keys already downloaded. Time between 'contact becomes adversarial' and 'user revokes' is exposure window. For DV scenarios, abuser may have been copying keys for months before user realizes need to revoke." Adversary Simulator: "DV abuser accumulates access over months, then survivor revokes. Abuser retains all per-video keys for every video shared before revocation, plus any decrypted content on their device. If 50 videos shared over 6 months, abuser has all 50 permanently. Revocation only prevents access to video #51 onwards."</li>
+  <li><strong>Cached recovery blob.</strong> Adversary Simulator: "If contact unwrapped recovery blob at any point before revocation (even during legitimate recovery), library key may still be in their device memory or cached. Deleting server-side recovery blob does not zero contact's copy."</li>
+  <li><strong>Revocation race condition.</strong> Adversary Simulator: "If adversary knows revocation is coming (DV abuser senses relationship ending), can programmatically download all wrapped keys and recovery blob before survivor initiates revocation. API rate limiting (currently disabled, IS_PRODUCTION=false) does not prevent this."</li>
+  <li><strong>User expectation gap.</strong> User Advocate: "A DV survivor revokes abusive ex-partner's contact access. Ex has already downloaded three videos. Survivor believes they are now safe. They record new evidence of abuse. Ex cannot access new videos (good). But ex still has three old videos and may use them for retaliation, blackmail, or as 'evidence' in custody battle. Survivor does not understand revocation is forward-only. Believes 'revoke' means 'they can't see anything anymore.'" Defense Attorney: "UX must make crystal clear or becomes safety liability—user believes they are safe when they are not."</li>
+  <li><strong>No offline revocation.</strong> Security Architect: "If user's device is offline (seized, broken), revocation cannot happen. No mechanism for third party (another contact, server) to initiate revocation on user's behalf."</li>
+  <li><strong>Revocation propagation delay.</strong> Security Architect: "How quickly does revoked contact lose access? If they have cached keys in memory or in web viewer's localStorage (which never clears), revocation not effective until caches cleared. Web viewer explicitly called out as storing keys indefinitely."</li>
+</ul>
+
+<h4>Spoliation Risk (applies to both options)</h4>
+<p>Defense Attorney: "Revocation creates spoliation risk. If user revokes contact AND contact was subject of preservation request or ongoing litigation, deleting wrapped keys could constitute destruction of evidence. Brief does not address how revocation interacts with 2703(f) preservation holds. If user revokes Contact A and Contact A's wrapped keys deleted, but Contact A was target of preservation request, company may have violated preservation obligation. This is genuine legal trap. <strong>Revocation must be subject to preservation holds.</strong> If preservation request names either user or contact, revocation should be blocked or wrapped keys preserved even as access is revoked."</p>
+
+<h3>Cross-Reviewer Consensus and Conflicts</h3>
+
+<p><strong>Consensus: Option B is clean and correct given D8=B.</strong> Security Architect: "O(1) for future content. Fundamental limitation (already-downloaded keys irrevocable) is honestly stated and is limitation of all cryptographic sharing systems." Defense Attorney: "For DV survivors, revocation is safety mechanism. Clean revocation means they cannot access future recordings. Protects user's ongoing evidence gathering capability."</p>
+
+<p><strong>Consensus: User expectation gap is critical safety issue.</strong> User Advocate: "Trust impact—if user understands limitation, builds trust (honest, clear revocation). If user misunderstands and believes revocation is retroactive, trust destroyed when discover abuser still has old content." Defense Attorney: "UX must communicate forward-only limitation without legal jargon. 'Revoke' is advanced English word. Use plain language: 'Stop sharing' or 'Remove this person.'"</p>
+
+<p><strong>Conflict: Is spoliation risk addressable?</strong> Defense Attorney identifies legal trap. No other reviewer addressed this. <em>Requires legal counsel review and server-side preservation hold implementation.</em></p>
+
+<h3>Open Questions</h3>
+<div class="callout callout-red">
+  <h4>Critical Open Questions</h4>
+  <ol>
+    <li><strong>How does revocation interact with preservation holds?</strong> Defense Attorney: "If preservation request names user or contact, should revocation be blocked? Or wrapped keys preserved server-side even as access revoked?" <em>Attorney review needed—spoliation liability vs. user safety.</em></li>
+    <li><strong>What is the revocation confirmation UX?</strong> User Advocate: "How to communicate forward-only limitation without legal jargon? Revocation screen must clearly communicate, in user's language, that already-shared videos cannot be un-shared." <em>UX design + plain-language copywriting in multiple languages.</em></li>
+    <li><strong>Should revoked contact be notified?</strong> User Advocate: "For DV scenarios, notification of revocation could itself be dangerous—abuser discovers survivor is cutting them off." <em>Threat model review: silent revocation vs. notification policy.</em></li>
+    <li><strong>Can third party initiate revocation on user's behalf?</strong> Security Architect identifies gap: "If user's device offline (seized, broken), revocation cannot happen." <em>Server-side emergency revocation mechanism? Requires authentication of third party's authority to act.</em></li>
+    <li><strong>How are web viewer cached keys cleared?</strong> Security Architect: "Web viewer stores keys in localStorage forever, never clears even on sign-out. Revocation not effective until caches cleared." <em>Web viewer key lifecycle fix + cache invalidation mechanism.</em></li>
+  </ol>
+</div>
+
+<details>
+  <summary>Audit Findings Relevant to Revocation (4 findings)</summary>
+  <div style="margin-top: 1rem;">
+    <h4>Adversary Model</h4>
+    <ul>
+      <li><strong>S6:</strong> One compromised contact = total compromise. No forward secrecy, no revocation. "Single highest-impact scenario."</li>
+      <li><strong>S2:</strong> DV abuser scenario—ex who was once trusted contact must be fully cut off.</li>
+    </ul>
+    <h4>Web Viewer</h4>
+    <ul>
+      <li><strong>NEW-4:</strong> Library keys survive sign-out. <code>clearLibraryShares()</code> exists but never called.</li>
+      <li><strong>NEW-10:</strong> ShareCredential never expires. Server-side revocation doesn't clear client-side keys.</li>
+    </ul>
+  </div>
+</details>
+
+<h2 id="d12">D12: Server Brute-Force Surface</h2>
+
+<h3>Context</h3>
+<p>If an adversary gets full server access (via subpoena, breach, or insider), what can they crack? This is fully determined by D5 and D8. Not an independent decision—it is a consequence.</p>
+
+<h3>Server Holdings by D5 Choice</h3>
+<table>
+  <tr>
+    <th>Server Holds</th>
+    <th>If D5=A (current)</th>
+    <th>If D5=B (auth only)</th>
+  </tr>
+  <tr>
+    <td><code>password_hash</code></td>
+    <td>Gives API access</td>
+    <td>Same—API access only (not key material)</td>
+  </tr>
+  <tr>
+    <td><code>encrypted_private_key</code></td>
+    <td>Brute-forceable (password-derived)</td>
+    <td><strong>Removed—does not exist</strong></td>
+  </tr>
+  <tr>
+    <td><code>encrypted_signing_private_key</code></td>
+    <td>Brute-forceable (password-derived)</td>
+    <td><strong>Removed—does not exist</strong></td>
+  </tr>
+  <tr>
+    <td><code>recovery_wrapped_master_key</code></td>
+    <td>Depends on recovery key strength (currently SHA-256 with no salt—trivially weak)</td>
+    <td><strong>Removed—does not exist</strong></td>
+  </tr>
+  <tr>
+    <td><code>wrapped_library_key</code> (per video)</td>
+    <td>No (256-bit library key)</td>
+    <td>Same—no (256-bit library key)</td>
+  </tr>
+  <tr>
+    <td>Encrypted chunks (R2)</td>
+    <td>No (256-bit video keys)</td>
+    <td>Same—no (256-bit video keys)</td>
+  </tr>
+  <tr>
+    <td>Recovery blobs (if D10=B)</td>
+    <td>N/A</td>
+    <td>No (wrapped to X25519 pubkey, hardware-bound private key)</td>
+  </tr>
+</table>
+
+<h3>Constraints</h3>
+<ul>
+  <li><strong>Server data is compellable.</strong> SCA warrants compel production of all stored data. Question is whether that data is useful. <span class="reviewer-cite">[Risk-Upfront, Defense Attorney]</span></li>
+  <li><strong>IS_PRODUCTION=false is currently hardcoded.</strong> Backend audit NEW-13 (CRITICAL). Rate limiting disabled. Even online brute-force currently unresisted. <span class="reviewer-cite">[Security Architect]</span></li>
+  <li><strong>SHARING_SECRET exposed to all authenticated users.</strong> Backend audit NEW-1 (HIGH). Email hash protection negated. <span class="reviewer-cite">[Security Architect]</span></li>
+</ul>
+
+<h3>Key Risks</h3>
+
+<h4>If D5=B Adopted (zero brute-force surface achieved)</h4>
+<ul>
+  <li><strong>Residual API access via password hash.</strong> Security Architect: "Only residual brute-force surface is password hash for API access. Adversary who obtains password hash from server could crack it to gain API access, which lets them download encrypted blobs and wrapped keys. Blobs useless without device keys, but API access also reveals sharing graph, metadata, upload history. This is metadata exposure, not content exposure."</li>
+  <li><strong>Metadata producible.</strong> Adversary Simulator: "Even with zero brute-force surface, server stores: user emails (encrypted with server-held key), sharing relationships (owner_id, recipient identifiers), upload timestamps, blob sizes, device public keys, attestation certificates. Breach or warrant produces this metadata. For immigrant user, email alone (linked to other services) can be cross-referenced with immigration databases. For adversaries like ICE, metadata IS the prize."</li>
+  <li><strong>Insider threat.</strong> Adversary Simulator: "PII encryption key is server-held. Insider with access to key and database can decrypt emails, map sharing graphs, identify users. Zero brute-force surface applies to video content, not to account metadata."</li>
+</ul>
+
+<h4>Current State Risks (apply regardless of D5 decision)</h4>
+<ul>
+  <li><strong>IS_PRODUCTION=false is legal emergency.</strong> Defense Attorney: "If breach occurs before this is fixed, and user data is compromised, company faces liability for negligent security practices. FTC Section 5 'reasonable security' requires security controls actually be enabled. This is not just security issue—it is legal liability issue. If breach occurs while security controls disabled, company cannot claim maintained 'reasonable security' under any standard. Should be classified as legal emergency, not just security finding."</li>
+  <li><strong>No process gate.</strong> Security Architect: "IS_PRODUCTION=false described as critical finding but brief does not ask: how did this ship? Is there deployment gate? If production flag is compile-time constant requiring code change, what prevents it from accidentally being set back to false? This is process failure, not just code bug."</li>
+</ul>
+
+<h3>Cross-Reviewer Consensus</h3>
+
+<p><strong>Universal agreement: D5=B + proper password hashing for auth is straightforwardly correct.</strong> Security Architect: "Brute-force surface is zero. Correct target state." Defense Attorney: "With D5=B fully implemented: password hash (API access only, not useful for content), encrypted blobs (useless without keys), account metadata. This is approximately Signal model and is highly defensible." Adversary Simulator: "Correct against server-breach and legal-compulsion adversaries."</p>
+
+<p><strong>Universal agreement: IS_PRODUCTION=false is critical emergency.</strong> All reviewers flag this as requiring immediate fix. Defense Attorney elevates to legal liability, not just security risk.</p>
+
+<h3>Open Questions</h3>
+<div class="callout callout-red">
+  <h4>Critical Open Questions</h4>
+  <ol>
+    <li><strong>What is deployment gate to prevent IS_PRODUCTION=false from shipping?</strong> Security Architect: "If production flag is compile-time constant, what prevents accidental reset? This is process failure." <em>CI/CD pipeline design + pre-deployment checklist.</em></li>
+    <li><strong>Should metadata encryption be strengthened?</strong> Adversary Simulator: "User emails encrypted with server-held key. Insider threat can decrypt. Should emails be encrypted with key derived from user password (before hashing for auth)? Or use anonymous identifiers instead of emails?" <em>Architectural review + privacy-by-design assessment.</em></li>
+    <li><strong>What is incident response plan for metadata subpoena?</strong> Defense Attorney: "When warrant arrives for sharing graph metadata, what is legal process for compliance? Preservation hold, notification (if legally permitted), disclosure minimization?" <em>Legal counsel + incident response playbook.</em></li>
+  </ol>
+</div>
+
+<details>
+  <summary>Audit Findings Relevant to Brute-Force Surface (6 findings)</summary>
+  <div style="margin-top: 1rem;">
+    <h4>Backend Codebase</h4>
+    <ul>
+      <li><strong>NEW-13 (CRITICAL):</strong> IS_PRODUCTION=false. Rate limiting disabled. Password validation bypassed.</li>
+      <li><strong>NEW-1 (HIGH):</strong> SHARING_SECRET exposed via API. Any authenticated user can compute HMAC-SHA256 of any email.</li>
+      <li><strong>Confirmed C8:</strong> Rate limiting uses per-worker memory—not durable across worker restarts.</li>
+    </ul>
+    <h4>Adversary Model</h4>
+    <ul>
+      <li><strong>A1:</strong> Law enforcement with subpoena/court order. Server data producible.</li>
+      <li><strong>A2:</strong> Compromised server operator. Zero-knowledge boundary defined but not fully implemented.</li>
+      <li><strong>E1:</strong> Cellebrite/GrayKey—can extract from device, but server-side brute-force is separate attack vector.</li>
+    </ul>
+  </div>
+</details>
+
+<h2 id="cross-decision">Cross-Decision Dependencies</h2>
+
+<div class="callout">
+  <h4>The Coherent Package</h4>
+  <p><strong>D5=B + D8=B + D10=B + D11=B + D12=target state.</strong> Auth-only password, per-contact X25519 sharing, server-stored recovery blobs, stop-wrapping revocation, zero brute-force surface. Each decision reinforces the others.</p>
+
+  <ul>
+    <li><strong>D5 and D12 are tightly coupled.</strong> D5=B (auth only) directly eliminates all brute-force vectors in D12. If D5=A chosen, D12 remains system's weakest link.</li>
+    <li><strong>D8 and D11 are tightly coupled.</strong> D8=A (library key sharing) makes revocation expensive O(n) key rotation ceremony. D8=B (per-contact) makes revocation simple delete operation.</li>
+    <li><strong>D8 and D10 interact.</strong> If D8=B (per-contact), recovery cannot simply "send library key back" because contacts don't have it for normal viewing. Recovery requires separate mechanism (recovery blob on server, wrapped to contact's pubkey).</li>
+  </ul>
+
+  <p>Defense Attorney: "Each decision in coherent package provides incremental protection, but together they achieve Signal model: 'can't produce what we don't have.' This is strongest legal position available."</p>
+</div>
+
+<h3>Irreversibility</h3>
+<table>
+  <tr>
+    <th>Decision</th>
+    <th>Reversibility</th>
+    <th>Why</th>
+  </tr>
+  <tr>
+    <td>D5: Password Role</td>
+    <td><strong>Irreversible once shipped</strong></td>
+    <td>If D5=A, password-wrapped blobs exist for every user. Migrating to D5=B requires every active user to log in and re-wrap keys. Inactive/detained/deceased users' keys permanently stuck in old format. If D5=B, cannot retroactively add password-derived protection without same user-action dependency. <span class="reviewer-cite">[Risk-Upfront, Defense Attorney]</span></td>
+  </tr>
+  <tr>
+    <td>D8: Contact Sharing Model</td>
+    <td><strong>Irreversible once shipped</strong></td>
+    <td>If D8=A, contacts hold raw library key—cannot un-share. Migration to D8=B requires new library key, re-wrapping every video key (O(n) revocation ceremony). If D8=B, existing per-contact wrapped keys represent data format commitment. <span class="reviewer-cite">[Risk-Upfront]</span></td>
+  </tr>
+  <tr>
+    <td>D10: Social Recovery</td>
+    <td><strong>Costly to change</strong></td>
+    <td>Recovery blobs wrapped to specific contact public keys. Changing mechanism requires re-wrapping for all users who set up recovery. Users who lost device before migration stuck with old recovery path. <span class="reviewer-cite">[Risk-Upfront]</span></td>
+  </tr>
+  <tr>
+    <td>D11: Revocation Model</td>
+    <td><strong>Fully determined by D8</strong></td>
+    <td>If D8 irreversible, D11 options locked by D8. Cannot add clean revocation to library key sharing (D8=A) without O(n) ceremony. If D8=B shipped, revocation already O(1) and naturally revisable.</td>
+  </tr>
+  <tr>
+    <td>D12: Server Brute-Force Surface</td>
+    <td><strong>Fully determined by D5</strong></td>
+    <td>Not independently decidable. If D5=A, brute-force surface exists. If D5=B, it does not. This is consequence, not choice.</td>
+  </tr>
+</table>
+
+<h3>Failure Mode Cascades</h3>
+
+<div class="callout callout-red">
+  <h4>Worst-Case Scenario (from Pre-Mortem)</h4>
+  <p><strong>Block Store Reliability and the Recovery Gap:</strong> Over 8 months, approximately 12% of users who lost or factory-reset devices discovered Block Store backup was not present. Of those, roughly half had no trusted contacts. These users lost all videos permanently. The "dead end" documented in D7—"user who never set up Block Store AND never shared with contact loses all videos permanently, no architectural fix exists"—turned out to apply to more users than projected because Block Store failures were more common than anticipated.</p>
+
+  <p>Each incident eroded trust. Users shared stories in community forums: "I trusted this app with my evidence and it disappeared." App's promise—recordings survive even if phone doesn't—was false for material percentage of users.</p>
+
+  <p><strong>Contact Onboarding Friction and Sharing Abandonment:</strong> Per-contact X25519 wrapping (D8=B) created significant UX friction. Conversion rate for contact onboarding: ~18%. Most users who attempted to add contacts abandoned process partway. Result: most users had zero or one contact, making social recovery mechanism (D10) and per-contact sharing isolation (D8) largely theoretical.</p>
+</div>
+
+<h2 id="open-questions">Open Questions Requiring External Input</h2>
+
+<div class="callout callout-blue">
+  <h4>Attorney Review Required</h4>
+  <ol>
+    <li>Is Block Store data accessible to Google under warrant? If yes, what are legal implications for "can't produce what we don't have" defense?</li>
+    <li>What is migration legal obligation for data under preservation request during D5=A to D5=B transition?</li>
+    <li>How does revocation interact with 2703(f) preservation holds? Should revocation be blocked if preservation request names user or contact?</li>
+    <li>What is incident response plan for metadata subpoena (sharing graph, emails, timestamps)?</li>
+  </ol>
+</div>
+
+<div class="callout callout-blue">
+  <h4>Technical Verification Required</h4>
+  <ol>
+    <li>Is contact's X25519 private key extractable from Android device in practice? Does it persist outside Keystore like master key (Android audit NEW-1)?</li>
+    <li>Can Block Store backup be wrapped with additional key Google doesn't hold without reintroducing password-based key derivation?</li>
+    <li>What is Block Store's encryption model? Does Google have access to Block Store contents under warrant?</li>
+    <li>Can Cellebrite extract X25519 keys from hardware Keystore in AFU state? (Test against current Cellebrite capabilities.)</li>
+  </ol>
+</div>
+
+<div class="callout callout-blue">
+  <h4>User Research Required</h4>
+  <ol>
+    <li>What percentage of target users are on de-Googled devices (GrapheneOS, CalyxOS, LineageOS)?</li>
+    <li>For users who NEED social recovery (lost Block Store), what is expected number of contacts? Is threshold recovery (k-of-n) viable for subset?</li>
+    <li>What is actual contact onboarding conversion rate in beta testing? (Pre-Mortem empirically observed ~18%.)</li>
+    <li>Do users understand "revoke" as forward-only or retroactive? UX testing for revocation confirmation flow.</li>
+  </ol>
+</div>
+
+<div class="callout callout-blue">
+  <h4>Organizational / Product Decisions</h4>
+  <ol>
+    <li>Should institutional recovery partnerships be pursued (legal aid organizations, advocacy groups as recovery custodians for users with no Block Store + no contacts)?</li>
+    <li>Should threshold recovery (Option D for D10) be offered as opt-in for high-risk users who successfully onboard multiple contacts?</li>
+    <li>What is deployment gate to prevent IS_PRODUCTION=false from shipping to production?</li>
+    <li>Should metadata encryption be strengthened (anonymous identifiers instead of emails, or user-password-derived email encryption)?</li>
+  </ol>
+</div>
+
+<hr style="margin: 3rem 0;">
+
+<p style="color: #666; font-size: 0.9rem; text-align: center;">
+  Generated from decision briefs + 6 reviewer perspectives (Security Architect, Adversary Simulator, User Advocate, Defense Attorney, Pre-Mortem, Risk-Upfront)
+</p>
+
+</div>
+</body>
+</html>

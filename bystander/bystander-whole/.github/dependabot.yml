@@ -1,0 +1,65 @@
+version: 2
+updates:
+  # NPM dependencies for backend
+  - package-ecosystem: "npm"
+    directory: "/witness-validation/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "/"
+    reviewers:
+      - "the team"
+    labels:
+      - "dependencies"
+      - "security"
+    allow:
+      - dependency-type: "direct"
+      - dependency-type: "indirect"
+    commit-message:
+      prefix: "deps:"
+      include: "scope"
+    rebase-strategy: "auto"
+
+  # Gradle dependencies for Android app
+  - package-ecosystem: "gradle"
+    directory: "/witness-validation"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "/"
+    reviewers:
+      - "the team"
+    labels:
+      - "dependencies"
+      - "security"
+      - "android"
+    allow:
+      - dependency-type: "direct"
+      - dependency-type: "indirect"
+    commit-message:
+      prefix: "deps:"
+      include: "scope"
+    rebase-strategy: "auto"
+    # Note: Security updates are handled automatically by GitHub's security advisories
+
+  # GitHub Actions dependencies
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:30"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci:"
+      include: "scope"
+    rebase-strategy: "auto"

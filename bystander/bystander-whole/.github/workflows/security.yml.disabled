@@ -1,0 +1,66 @@
+name: Security Audit
+
+# TIER 1: PR Blocking - all vulnerabilities block merges
+# Zero tolerance policy: AI can fix issues quickly, no reason to let anything through
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'witness-validation/backend/package.json'
+      - 'witness-validation/backend/package-lock.json'
+      - '.github/workflows/security.yml'
+  pull_request:
+    paths:
+      - 'witness-validation/backend/package.json'
+      - 'witness-validation/backend/package-lock.json'
+  schedule:
+    # Run daily at 2 AM UTC to catch new vulnerabilities
+    - cron: '0 2 * * *'
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    name: npm audit (backend)
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'witness-validation/backend/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: witness-validation/backend
+        run: npm ci
+
+      - name: Run npm audit
+        working-directory: witness-validation/backend
+        # Zero tolerance: fail on ANY vulnerability (low and above)
+        run: npm audit --audit-level=low
+        # Note: npm audit will exit with code 1 if any vulnerabilities are found
+        # This will fail the build as intended (zero tolerance policy)
+
+      - name: Generate detailed audit report (on failure)
+        if: failure()
+        working-directory: witness-validation/backend
+        run: |
+          echo "## npm Audit Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          npm audit --json > audit-report.json 2>&1 || true
+          echo "Full audit output saved to audit-report.json"
+          npm audit >> $GITHUB_STEP_SUMMARY 2>&1 || true
+
+      - name: Upload audit report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-report
+          path: witness-validation/backend/audit-report.json
+          retention-days: 30

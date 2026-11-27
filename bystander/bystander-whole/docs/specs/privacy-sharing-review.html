@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy-Preserving Sharing - Architecture Review</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --accent: #dc2626;
+            --accent-light: #fef2f2;
+            --success: #16a34a;
+            --success-light: #f0fdf4;
+            --warning: #ca8a04;
+            --warning-light: #fefce8;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --info: #2563eb;
+            --info-light: #eff6ff;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #1a1a1a;
+                --bg-secondary: #242424;
+                --bg-tertiary: #2d2d2d;
+                --text-primary: #f1f1f1;
+                --text-secondary: #a3a3a3;
+                --text-muted: #737373;
+                --border-color: #404040;
+                --accent: #ef4444;
+                --accent-light: #2d1f1f;
+                --success: #22c55e;
+                --success-light: #1a2e1a;
+                --warning: #eab308;
+                --warning-light: #2e2a1a;
+                --danger: #ef4444;
+                --danger-light: #2d1f1f;
+                --info: #3b82f6;
+                --info-light: #1e2a3a;
+            }
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+        h2 { font-size: 1.5rem; font-weight: 600; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+        h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.75rem; }
+        h4 { font-size: 1.1rem; font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+        p { margin-bottom: 1rem; color: var(--text-secondary); }
+        .subtitle { font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; }
+
+        .exec-summary {
+            background: var(--accent-light);
+            border: 1px solid var(--accent);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .exec-summary h2 { margin-top: 0; border: none; padding: 0; }
+        .exec-summary ul { margin: 0; padding-left: 1.5rem; }
+        .exec-summary li { margin-bottom: 0.5rem; }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .badge-danger { background: var(--danger-light); color: var(--danger); }
+        .badge-warning { background: var(--warning-light); color: var(--warning); }
+        .badge-success { background: var(--success-light); color: var(--success); }
+        .badge-info { background: var(--info-light); color: var(--info); }
+
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: var(--bg-secondary); font-weight: 600; }
+        tr:hover { background: var(--bg-secondary); }
+
+        details {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        summary {
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        summary:hover { background: var(--bg-tertiary); }
+        summary::after { content: '+'; font-size: 1.25rem; font-weight: 400; color: var(--text-muted); }
+        details[open] summary::after { content: '−'; }
+        details > div { padding: 0 1.25rem 1.25rem; }
+
+        .decision-box {
+            background: var(--warning-light);
+            border: 2px solid var(--warning);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+        }
+        .decision-box h4 { margin: 0 0 0.75rem 0; color: var(--warning); font-size: 0.9rem; text-transform: uppercase; }
+        .decision-options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+        .decision-option {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .decision-option:hover { border-color: var(--accent); }
+        .decision-option.recommended { border-color: var(--success); background: var(--success-light); }
+
+        .tradeoff-box {
+            background: var(--info-light);
+            border: 2px solid var(--info);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin: 1.5rem 0;
+        }
+        .tradeoff-box h4 { margin: 0 0 0.75rem 0; color: var(--info); font-size: 0.9rem; text-transform: uppercase; }
+
+        code {
+            background: var(--bg-tertiary);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 0.85em;
+        }
+        pre {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.85rem;
+        }
+        pre code { background: none; padding: 0; }
+
+        .mermaid {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .feature-table td:nth-child(3) { color: var(--success); }
+        .feature-table td:nth-child(4) { font-weight: 500; }
+
+        .tradeoff-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .tradeoff-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        .tradeoff-card h5 { margin: 0 0 0.5rem 0; font-size: 0.9rem; }
+        .tradeoff-card p { margin: 0; font-size: 0.85rem; }
+        .tradeoff-card.accept { border-color: var(--success); }
+        .tradeoff-card.concern { border-color: var(--warning); }
+
+        @media (max-width: 600px) {
+            .tradeoff-grid { grid-template-columns: 1fr; }
+        }
+
+        .timeline { position: relative; padding-left: 2rem; margin: 1.5rem 0; }
+        .timeline::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--border-color); }
+        .timeline-item { position: relative; padding-bottom: 1.5rem; }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg-primary);
+        }
+        .timeline-item h4 { margin: 0 0 0.25rem 0; font-size: 1rem; }
+        .timeline-item p { margin: 0; font-size: 0.9rem; }
+
+        @media print {
+            body { background: white; color: black; }
+            details, details > div { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Privacy-Preserving Sharing</h1>
+        <p class="subtitle">Architecture Review & Decision Document</p>
+
+        <!-- Executive Summary -->
+        <div class="exec-summary">
+            <h2>Executive Summary</h2>
+            <p><strong>Problem:</strong> A subpoena for "all shares by User X" can currently be answered instantly. Our database stores <code>owner_id</code> in plaintext.</p>
+            <p><strong>Solution:</strong> Remove <code>owner_id</code>. All features have privacy-preserving workarounds.</p>
+            <p><strong>Tradeoffs:</strong> We accept 5 specific tradeoffs (detailed below). None break core functionality.</p>
+        </div>
+
+        <!-- The Core Change -->
+        <h2>The Fix</h2>
+
+        <p>We encrypted the content (<code>encrypted_blob</code>) but stored the relationship (<code>owner_id</code>) in plaintext. Fix: remove the relationship from the server entirely.</p>
+
+        <div class="mermaid">
+graph LR
+    subgraph "Before (Broken)"
+        A[shares table] -->|owner_id| B[users table]
+        style A fill:#fee2e2
+        style B fill:#fee2e2
+    end
+
+    subgraph "After (Fixed)"
+        C[shares table] -->|library_id| D[videos table]
+        E[share_records] -->|lookup_hash| F[encrypted blob]
+        style C fill:#dcfce7
+        style D fill:#dcfce7
+        style E fill:#dcfce7
+        style F fill:#dcfce7
+    end
+        </div>
+
+        <!-- Feature Workarounds -->
+        <h2>Feature Workarounds</h2>
+
+        <p>Every feature that currently uses <code>owner_id</code> has a privacy-preserving alternative:</p>
+
+        <table class="feature-table">
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Before (Broken)</th>
+                    <th>After (Fixed)</th>
+                    <th>Privacy?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>List my shares</strong></td>
+                    <td><code>WHERE owner_id = ?</code></td>
+                    <td>Client fetches by <code>lookup_hash</code>, decrypts locally</td>
+                    <td><span class="badge badge-success">Preserved</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Revoke my share</strong></td>
+                    <td><code>WHERE token = ? AND owner_id = ?</code></td>
+                    <td>Client sends <code>revocation_key</code>, server verifies hash</td>
+                    <td><span class="badge badge-success">Preserved</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Access videos</strong></td>
+                    <td><code>WHERE user_id = owner_id</code></td>
+                    <td><code>WHERE library_id = ?</code></td>
+                    <td><span class="badge badge-success">Preserved</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Check share status</strong></td>
+                    <td>N/A</td>
+                    <td><code>GET /shares/:token/status</code></td>
+                    <td><span class="badge badge-success">Preserved</span></td>
+                </tr>
+                <tr>
+                    <td><strong>See who claimed</strong></td>
+                    <td><code>claimed_by_user_id</code></td>
+                    <td>Not possible (by design)</td>
+                    <td><span class="badge badge-info">Intentional</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <details>
+            <summary>How "List My Shares" Works (New)</summary>
+            <div>
+                <div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Server
+    participant DB
+
+    Note over Client: lookup_hash = SHA256(HKDF(master_key, salt))
+    Client->>Server: GET /share-records/{lookup_hash}
+    Server->>DB: SELECT encrypted_blob WHERE lookup_hash = ?
+    Note over Server: Server doesn't know whose records these are
+    DB-->>Server: Encrypted blob
+    Server-->>Client: { encrypted_blob }
+    Note over Client: Decrypt with master_key → list of share tokens
+                </div>
+            </div>
+        </details>
+
+        <details>
+            <summary>How Revocation Works (New)</summary>
+            <div>
+                <div class="mermaid">
+sequenceDiagram
+    participant Owner
+    participant Server
+    participant DB
+
+    Note over Owner: At creation: stored revocation_key locally
+    Owner->>Server: PUT /shares/{token}/revoke + revocation_key
+    Server->>DB: SELECT revocation_hash WHERE token = ?
+    Server->>Server: Verify SHA256(revocation_key) == stored hash
+    Note over Server: Server verified ownership without knowing WHO
+    Server->>DB: UPDATE shares SET revoked = 1
+    Server-->>Owner: { success: true }
+                </div>
+            </div>
+        </details>
+
+        <!-- Tradeoffs -->
+        <h2>Tradeoffs We're Making</h2>
+
+        <p>Removing <code>owner_id</code> means we give up some capabilities. Here's what we're accepting:</p>
+
+        <div class="tradeoff-grid">
+            <div class="tradeoff-card accept">
+                <h5>1. Performance: More Round-Trips</h5>
+                <p><strong>Before:</strong> "List my shares" = 1 query<br>
+                <strong>After:</strong> Fetch encrypted blob + decrypt + N status queries<br>
+                <strong>Impact:</strong> ~100-200ms additional latency<br>
+                <strong>Acceptable?</strong> Yes - infrequent operation</p>
+            </div>
+            <div class="tradeoff-card accept">
+                <h5>2. Support: Can't Lookup User's Shares</h5>
+                <p><strong>Before:</strong> Support can query "show user X's shares"<br>
+                <strong>After:</strong> Impossible - server doesn't know<br>
+                <strong>Impact:</strong> Must ask user directly<br>
+                <strong>Acceptable?</strong> Yes - privacy is the feature</p>
+            </div>
+            <div class="tradeoff-card accept">
+                <h5>3. Recovery: Device Loss Complexity</h5>
+                <p><strong>Before:</strong> Server can list shares for recovered account<br>
+                <strong>After:</strong> Must restore from <code>share_records</code> backup<br>
+                <strong>Impact:</strong> Requires master_key to recover<br>
+                <strong>Acceptable?</strong> Yes - same as Signal model</p>
+            </div>
+            <div class="tradeoff-card concern">
+                <h5>4. Abuse Detection: Harder to Spot</h5>
+                <p><strong>Before:</strong> "User X created 10,000 shares" easy to query<br>
+                <strong>After:</strong> Can only rate-limit in-memory per session<br>
+                <strong>Impact:</strong> Abuse patterns harder to analyze historically<br>
+                <strong>Acceptable?</strong> Yes with in-memory rate limiting</p>
+            </div>
+            <div class="tradeoff-card accept">
+                <h5>5. Analytics: No Share-per-User Metrics</h5>
+                <p><strong>Before:</strong> "Average shares per user" queryable<br>
+                <strong>After:</strong> Only total share count, not per-user<br>
+                <strong>Impact:</strong> Less granular product analytics<br>
+                <strong>Acceptable?</strong> Yes - aggregate metrics sufficient</p>
+            </div>
+            <div class="tradeoff-card accept">
+                <h5>6. Client Dependency</h5>
+                <p><strong>Before:</strong> Server is source of truth<br>
+                <strong>After:</strong> Client must sync <code>share_records</code><br>
+                <strong>Impact:</strong> More client-side state management<br>
+                <strong>Acceptable?</strong> Yes - same pattern as E2E messengers</p>
+            </div>
+        </div>
+
+        <div class="tradeoff-box">
+            <h4>The Core Tradeoff</h4>
+            <p>We're trading <strong>server-side convenience</strong> for <strong>subpoena resistance</strong>.</p>
+            <p>The server becomes a "dumb pipe" for encrypted data. It can't answer questions about who owns what because it genuinely doesn't know. This is the same model used by Signal, ProtonMail, and other privacy-focused services.</p>
+        </div>
+
+        <!-- Remaining Gaps (Not Tradeoffs - Actual Decisions) -->
+        <h2>Decisions Required</h2>
+
+        <p>These are architectural choices that need your input, separate from the tradeoffs above:</p>
+
+        <details>
+            <summary><span class="badge badge-success">Decision 1</span> Log Correlation <span class="badge badge-success">DECIDED</span></summary>
+            <div>
+                <p><strong>Issue:</strong> Cloudflare logs still capture "User X called POST /shares at time T". Subpoena for logs could reveal relationships.</p>
+                <div style="background: var(--success-light); border: 1px solid var(--success); border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                    <strong>Decision:</strong><br>
+                    <strong>Beta/MVP:</strong> Accept risk. Logging is high-value for debugging at this stage.<br>
+                    <strong>Post-MVP:</strong> Implement ephemeral tokens for share creation to close the gap.
+                </div>
+                <p><strong>Future work:</strong> Create task for ephemeral token system (user authenticates → gets short-lived anonymous token → creates share with anonymous token → logs show anonymous token, not user ID).</p>
+            </div>
+        </details>
+
+        <details>
+            <summary><span class="badge badge-success">Decision 2</span> Forward Secrecy <span class="badge badge-success">DECIDED</span></summary>
+            <div>
+                <p><strong>Issue:</strong> If <code>library_key</code> leaks, all video keys can be unwrapped.</p>
+                <div style="background: var(--success-light); border: 1px solid var(--success); border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                    <strong>Decision:</strong><br>
+                    <strong>MVP:</strong> Accept single permanent library_key. Per-video encryption limits blast radius.<br>
+                    <strong>Post-MVP:</strong> Epoch-based keys can be added without breaking changes. Upgrade path is clean.
+                </div>
+                <p><strong>Upgrade path:</strong> Add <code>key_version</code> to videos, new videos use new key, old shares continue working for old videos.</p>
+            </div>
+        </details>
+
+        <details>
+            <summary><span class="badge badge-success">Decision 3</span> Pre-Claim Link Security <span class="badge badge-success">DECIDED</span></summary>
+            <div>
+                <p><strong>Issue:</strong> Anyone with share link before recipient claims can claim first and gain full access.</p>
+                <div style="background: var(--success-light); border: 1px solid var(--success); border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                    <strong>Decision:</strong><br>
+                    <strong>MVP:</strong> Current model acceptable. Links should be sent via secure channel. Claim is one-time.<br>
+                    <strong>Post-MVP:</strong> Email-bound decryption + email verification.
+                </div>
+                <p><strong>Post-MVP security model:</strong></p>
+                <ol>
+                    <li>Sharer enters recipient email (alice@example.com)</li>
+                    <li>Client computes: <code>decryption_key = HKDF(payload_key, lowercase(email))</code></li>
+                    <li>Link sent to alice@example.com</li>
+                    <li>Recipient clicks link, logs in or signs up</li>
+                    <li>Email verification proves they control alice@example.com</li>
+                    <li>Client decrypts with verified email → claim completes</li>
+                </ol>
+                <p><strong>Attacker scenarios:</strong></p>
+                <table>
+                    <thead><tr><th>Attacker Has</th><th>Can Claim?</th><th>Why</th></tr></thead>
+                    <tbody>
+                        <tr><td>Link only</td><td>No</td><td>Wrong email → wrong key</td></tr>
+                        <tr><td>Link + guesses email</td><td>No</td><td>Can't verify email they don't control</td></tr>
+                        <tr><td>Link + fake account</td><td>No</td><td>Email verification fails</td></tr>
+                    </tbody>
+                </table>
+                <p><strong>Tradeoff:</strong> Recipient must use exact email the share was sent to. This is a feature—it's the binding that makes verification meaningful.</p>
+            </div>
+        </details>
+
+        <details>
+            <summary><span class="badge badge-success">Decision 4</span> Web Viewer Parity <span class="badge badge-success">DECIDED</span></summary>
+            <div>
+                <p><strong>Issue:</strong> Web viewer has no master key. Browser JS memory is vulnerable to XSS. No secure enclave equivalent.</p>
+                <div style="background: var(--success-light); border: 1px solid var(--success); border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                    <strong>Decision:</strong><br>
+                    <strong>Prototype/Beta:</strong> Keep web viewer as-is. No master key. "Keep your link" for recovery.<br>
+                    <strong>Launch:</strong> Remove web viewer. Recipients must install Android/iOS app.
+                </div>
+                <p><strong>Rationale:</strong></p>
+                <ul>
+                    <li>Browsers cannot protect keys like secure enclave</li>
+                    <li>XSS while logged in = master_key exfiltration</li>
+                    <li>"We don't trust browsers with your keys" is defensible</li>
+                    <li>Signal was mobile-only for years - same principle</li>
+                </ul>
+                <p><strong>Prototype limitations (accepted):</strong></p>
+                <ul>
+                    <li>Browser clear = lost access (must re-claim with original link)</li>
+                    <li>No recovery without link</li>
+                    <li>Acceptable for beta users who understand limitations</li>
+                </ul>
+            </div>
+        </details>
+
+        <details>
+            <summary><span class="badge badge-success">Decision 5</span> Revocation Model <span class="badge badge-success">DECIDED</span></summary>
+            <div>
+                <p><strong>Issue:</strong> If <code>revocation_key = HKDF(payload_key, "revoke")</code>, anyone with the share link can revoke (grief attack).</p>
+                <div style="background: var(--success-light); border: 1px solid var(--success); border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                    <strong>Decision:</strong> Owner-only revocation.<br>
+                    <code>revocation_key = random(32 bytes)</code> at share creation, stored only in owner's encrypted <code>share_records</code>.
+                </div>
+                <p><strong>How it works:</strong></p>
+                <ol>
+                    <li>Share creation: generate random <code>revocation_key</code></li>
+                    <li>Server stores: <code>revocation_hash = SHA256(revocation_key)</code></li>
+                    <li>Owner stores: <code>revocation_key</code> in encrypted <code>share_records</code></li>
+                    <li>To revoke: owner sends <code>revocation_key</code>, server verifies hash match</li>
+                </ol>
+                <p><strong>Attack scenarios:</strong></p>
+                <table>
+                    <thead><tr><th>Attacker Has</th><th>Can Revoke?</th><th>Why</th></tr></thead>
+                    <tbody>
+                        <tr><td>Share link only</td><td>No</td><td>Can't derive revocation_key from payload_key</td></tr>
+                        <tr><td>Recipient credential</td><td>No</td><td>Credential doesn't include revocation_key</td></tr>
+                        <tr><td>Owner's share_records</td><td>Yes</td><td>But requires owner's master_key</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+
+        <details>
+            <summary><span class="badge badge-success">Decision 6</span> Share Cap Enforcement <span class="badge badge-success">DECIDED</span></summary>
+            <div>
+                <p><strong>Issue:</strong> Without <code>owner_id</code> on shares, how do we enforce a per-user share limit?</p>
+                <div style="background: var(--success-light); border: 1px solid var(--success); border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                    <strong>Decision:</strong> Hard cap of 10 active shares per user, enforced via <code>share_counts</code> table.
+                </div>
+                <p><strong>Schema:</strong></p>
+                <pre><code>CREATE TABLE share_counts (
+    user_id TEXT PRIMARY KEY,
+    count INTEGER DEFAULT 0
+);</code></pre>
+                <p><strong>Privacy impact:</strong> Server knows "User X has N shares" but NOT which shares. This is low-sensitivity metadata - a subpoena for share count is far less useful than a subpoena for relationships.</p>
+                <p><strong>Enforcement:</strong></p>
+                <ol>
+                    <li>At share creation: check <code>count &lt; 10</code></li>
+                    <li>On success: increment count</li>
+                    <li>On revocation/expiry: decrement count</li>
+                </ol>
+            </div>
+        </details>
+
+        <details>
+            <summary><span class="badge badge-success">Decision 7</span> Timestamp Privacy <span class="badge badge-success">DECIDED</span></summary>
+            <div>
+                <p><strong>Issue:</strong> Exact timestamps enable correlation attacks even without <code>owner_id</code>.</p>
+                <div style="background: var(--success-light); border: 1px solid var(--success); border-radius: 6px; padding: 1rem; margin: 1rem 0;">
+                    <strong>Decision:</strong> Apply four patterns based on who needs the timestamp.<br>
+                    See <a href="./TIMESTAMP-PRIVACY-SPEC.md">TIMESTAMP-PRIVACY-SPEC.md</a> for full specification.
+                </div>
+                <p><strong>Patterns:</strong></p>
+                <table>
+                    <thead><tr><th>Pattern</th><th>Who Needs</th><th>Storage</th></tr></thead>
+                    <tbody>
+                        <tr><td>A</td><td>Server only</td><td>Bucketed plaintext (2-week windows)</td></tr>
+                        <tr><td>B</td><td>User only</td><td>E2E encrypted, no plaintext</td></tr>
+                        <tr><td>C</td><td>Both</td><td>Exact in encrypted blob + bucketed/boolean plaintext</td></tr>
+                        <tr><td>D</td><td>Neither</td><td>Remove or convert to boolean</td></tr>
+                    </tbody>
+                </table>
+                <p><strong>Scope:</strong> Cross-cutting work, separate from sharing privacy. Can be implemented incrementally post-MVP.</p>
+            </div>
+        </details>
+
+        <!-- Skeptic Findings -->
+        <h2>Skeptic Findings Tracker</h2>
+
+        <p>Issues identified during security and implementation review:</p>
+
+        <h3>Security Issues</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Issue</th><th>Status</th><th>Resolution</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>S1</td>
+                    <td><code>owner_id</code> in shares table</td>
+                    <td><span class="badge badge-success">RESOLVED</span></td>
+                    <td>Never add it. Schema has no owner_id.</td>
+                </tr>
+                <tr>
+                    <td>S2</td>
+                    <td>API returns <code>owner_id</code>, <code>owner_name</code></td>
+                    <td><span class="badge badge-warning">TODO</span></td>
+                    <td>Remove from response. Sharer name in encrypted blob only.</td>
+                </tr>
+                <tr>
+                    <td>S3</td>
+                    <td>Cloudflare logs capture auth headers</td>
+                    <td><span class="badge badge-info">ACCEPTED</span></td>
+                    <td>Decision 1: Accept for MVP. Ephemeral tokens post-MVP.</td>
+                </tr>
+                <tr>
+                    <td>S4</td>
+                    <td><code>library_id</code> blast radius (no forward secrecy)</td>
+                    <td><span class="badge badge-info">ACCEPTED</span></td>
+                    <td>Decision 2: Accept for MVP. Per-video keys limit blast radius.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Implementation Issues</h3>
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Issue</th><th>Status</th><th>Resolution</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>I1</td>
+                    <td>Revocation without owner_id</td>
+                    <td><span class="badge badge-warning">TODO</span></td>
+                    <td>Use <code>revocation_hash</code> column. Decision 5.</td>
+                </tr>
+                <tr>
+                    <td>I2</td>
+                    <td>GET /mine breaks without owner_id</td>
+                    <td><span class="badge badge-warning">TODO</span></td>
+                    <td>Use <code>share_records</code> table with <code>lookup_hash</code>.</td>
+                </tr>
+                <tr>
+                    <td>I3</td>
+                    <td>Web viewer has no master key</td>
+                    <td><span class="badge badge-info">ACCEPTED</span></td>
+                    <td>Decision 4: Same architecture, memory-only keys. Turn off at launch.</td>
+                </tr>
+                <tr>
+                    <td>I4</td>
+                    <td>Share cap enforcement</td>
+                    <td><span class="badge badge-warning">TODO</span></td>
+                    <td>Use <code>share_counts</code> table. Decision 6.</td>
+                </tr>
+                <tr>
+                    <td>I5</td>
+                    <td>Account deletion orphans shares</td>
+                    <td><span class="badge badge-warning">TODO</span></td>
+                    <td>Add <code>ON DELETE CASCADE</code> or explicit DELETE in auth.ts.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Two Sharing Systems -->
+        <h2>Current State: Two Sharing Systems</h2>
+
+        <div style="background: var(--warning-light); border: 2px solid var(--warning); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem;">
+            <h4 style="margin: 0 0 0.5rem 0; color: var(--warning);">Architecture Gap</h4>
+            <p style="margin: 0;">The codebase currently has TWO separate sharing systems. They must be unified.</p>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>System</th>
+                    <th>Used By</th>
+                    <th>Tables</th>
+                    <th>Routes</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Library Shares</strong> (new)</td>
+                    <td>Android</td>
+                    <td><code>shares</code>, <code>account_manifests</code></td>
+                    <td><code>/api/library-shares/*</code></td>
+                    <td><span class="badge badge-success">Target</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Inbox Shares</strong> (old)</td>
+                    <td>Web Viewer</td>
+                    <td><code>share_tokens</code>, <code>inboxes</code>, <code>video_inbox</code></td>
+                    <td><code>/shares/*</code>, <code>/inboxes/*</code></td>
+                    <td><span class="badge badge-danger">Deprecated</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p><strong>Resolution:</strong> Web viewer must migrate to library-shares system before launch. Same architecture as Android. Then old inbox system can be removed.</p>
+
+        <!-- Code Changes Required -->
+        <h2>Code Changes Required</h2>
+
+        <p>Specific locations that need modification:</p>
+
+        <h3>Backend: library-shares.ts</h3>
+        <table>
+            <thead>
+                <tr><th>Line</th><th>Current</th><th>Change To</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>131</td>
+                    <td><code>INSERT INTO shares (token, owner_id, ...)</code></td>
+                    <td>Remove <code>owner_id</code>, add <code>library_id</code>, <code>revocation_hash</code></td>
+                </tr>
+                <tr>
+                    <td>163-168</td>
+                    <td><code>SELECT s.owner_id ... JOIN users u ON s.owner_id = u.id</code></td>
+                    <td>Remove join, use <code>library_id</code> for video lookup</td>
+                </tr>
+                <tr>
+                    <td>183</td>
+                    <td><code>WHERE user_id = ?</code> (bound to owner_id)</td>
+                    <td><code>WHERE library_id = ?</code></td>
+                </tr>
+                <tr>
+                    <td>193-194</td>
+                    <td>Response includes <code>owner_id</code>, <code>owner_name</code></td>
+                    <td>Remove both fields from response</td>
+                </tr>
+                <tr>
+                    <td>216</td>
+                    <td><code>WHERE owner_id = ?</code> (GET /mine)</td>
+                    <td>Replace with <code>share_records</code> lookup by <code>lookup_hash</code></td>
+                </tr>
+                <tr>
+                    <td>405</td>
+                    <td><code>WHERE token = ? AND owner_id = ?</code> (revoke)</td>
+                    <td><code>WHERE token = ? AND revocation_hash = ?</code></td>
+                </tr>
+                <tr>
+                    <td>427</td>
+                    <td><code>WHERE token = ? AND owner_id = ?</code> (delete)</td>
+                    <td><code>WHERE token = ? AND revocation_hash = ?</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Backend: Other Files</h3>
+        <table>
+            <thead>
+                <tr><th>File</th><th>Change</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>types/library-shares-api.ts:95-98</code></td>
+                    <td>Remove <code>owner_id</code>, <code>owner_name</code> from <code>SharedLibraryInfo</code></td>
+                </tr>
+                <tr>
+                    <td><code>routes/auth.ts:1036</code></td>
+                    <td>Add DELETE for <code>shares</code> and <code>account_manifests</code> on account deletion</td>
+                </tr>
+                <tr>
+                    <td><code>migrations/013_library_sharing.sql</code></td>
+                    <td>Rewrite without <code>owner_id</code>; add <code>library_id</code>, <code>revocation_hash</code></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Tests: ~30 Occurrences</h3>
+        <p>File: <code>routes/__tests__/library-shares.test.ts</code></p>
+        <p>Lines with <code>owner_id</code>: 84, 251, 265, 282, 304, 324, 356, 382, 403, 424, 472, 493, 544, 559, 571, 596, 648, 660, 672, 684, 700, 711, 723, 734, 926, 976</p>
+        <p>All tests that insert, expect, or assert on <code>owner_id</code> need updates.</p>
+
+        <h3>Web Viewer Migration</h3>
+        <table>
+            <thead>
+                <tr><th>File</th><th>Current</th><th>Change To</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>web-viewer/src/api.js:51-67</code></td>
+                    <td><code>claimShare()</code> calls <code>/shares/:token/claim</code></td>
+                    <td>Call <code>/api/library-shares/:token/claim</code></td>
+                </tr>
+                <tr>
+                    <td><code>web-viewer/src/api.js:72-82</code></td>
+                    <td><code>getShares()</code> calls <code>/shares/mine</code></td>
+                    <td>Use <code>share_records</code> with <code>lookup_hash</code></td>
+                </tr>
+                <tr>
+                    <td><code>web-viewer/src/api.js:87-103</code></td>
+                    <td><code>getInboxVideos()</code> calls <code>/inboxes/:id/videos</code></td>
+                    <td>Call <code>/api/library-shares/access</code> with credential</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Implementation -->
+        <h2>Implementation</h2>
+
+        <div style="background: var(--success-light); border: 2px solid var(--success); border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem;">
+            <h4 style="margin: 0 0 0.5rem 0; color: var(--success);">Build It Right From Day One</h4>
+            <p style="margin: 0;">No phased migration. No dual-path. No backfill. Implement the correct privacy-preserving architecture now. At launch, just turn off web access.</p>
+        </div>
+
+        <h3>Schema (Clean - No owner_id)</h3>
+        <pre><code>-- shares: no owner_id, never had it
+CREATE TABLE shares (
+    id TEXT PRIMARY KEY,
+    token TEXT UNIQUE NOT NULL,
+    encrypted_blob TEXT NOT NULL,
+    library_id TEXT NOT NULL,           -- SHA256(library_key)
+    credential_hash TEXT,
+    revocation_hash TEXT NOT NULL,      -- SHA256(revocation_key)
+    claimed INTEGER DEFAULT 0,
+    revoked INTEGER DEFAULT 0,
+    created_at TEXT,
+    expires_at TEXT
+);
+
+-- videos: has library_id from start
+CREATE TABLE videos (
+    ...
+    library_id TEXT NOT NULL,           -- Set at creation
+    wrapped_library_key TEXT
+);
+
+-- share_records: for "my shares" management
+CREATE TABLE share_records (
+    lookup_hash TEXT PRIMARY KEY,       -- SHA256(HKDF(master_key, salt))
+    encrypted_blob TEXT NOT NULL
+);
+
+-- share_counts: for cap enforcement (10 max per user)
+CREATE TABLE share_counts (
+    user_id TEXT PRIMARY KEY,
+    count INTEGER DEFAULT 0
+);</code></pre>
+
+        <h3>Both Clients Use Same Architecture</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Mobile (Android)</th>
+                    <th>Web (Prototype Only)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>master_key derivation</td>
+                    <td>PBKDF2 from password</td>
+                    <td>PBKDF2 from password (same)</td>
+                </tr>
+                <tr>
+                    <td>master_key storage</td>
+                    <td>Hardware KeyStore</td>
+                    <td>Memory only (never persisted)</td>
+                </tr>
+                <tr>
+                    <td>share_records sync</td>
+                    <td>Yes</td>
+                    <td>Yes (same API)</td>
+                </tr>
+                <tr>
+                    <td>Claim flow</td>
+                    <td>Same</td>
+                    <td>Same</td>
+                </tr>
+                <tr>
+                    <td>Revocation</td>
+                    <td>revocation_key</td>
+                    <td>revocation_key (same)</td>
+                </tr>
+                <tr>
+                    <td>Recovery after data loss</td>
+                    <td>Log in → fetch share_records</td>
+                    <td>Log in → fetch share_records (works while logged in)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>What Changes at Launch</h3>
+        <pre><code>Prototype:
+├── Mobile app: ✓ Works
+├── Web viewer: ✓ Works
+└── Same architecture, same APIs
+
+Launch:
+├── Mobile app: ✓ Works (no changes)
+├── Web viewer: ✗ Blocked (just deny access)
+└── No migration, no backfill, no dual-path</code></pre>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <h4>Now: Build Correct Architecture</h4>
+                <p>Implement privacy-preserving design. No <code>owner_id</code>. Both mobile and web use <code>library_id</code>, <code>revocation_hash</code>, <code>share_records</code>.</p>
+            </div>
+            <div class="timeline-item">
+                <h4>Prototype: Ship</h4>
+                <p>Mobile + Web both work. Same architecture. Web is less secure (memory-only keys) but functional.</p>
+            </div>
+            <div class="timeline-item">
+                <h4>Launch: Turn Off Web</h4>
+                <p>Block web access. Mobile continues unchanged. No migration. Done.</p>
+            </div>
+        </div>
+
+        <!-- Verification -->
+        <h2>Verification</h2>
+
+        <p>These queries must fail (column doesn't exist):</p>
+
+        <pre><code>-- Must error: no such column
+SELECT * FROM shares WHERE owner_id = 'user_abc123';
+SELECT owner_id FROM shares LIMIT 1;
+
+-- Schema check: owner_id must not appear
+PRAGMA table_info(shares);
+-- Expected columns: id, token, encrypted_blob, library_id, credential_hash,
+--                   revocation_hash, claimed, revoked, created_at, expires_at</code></pre>
+
+        <p>Response to legal request:</p>
+
+        <pre><code>Subpoena: "Provide all shares created by user@example.com"
+
+Response: "The shares table does not contain user identity information.
+We cannot identify which shares belong to any specific user.
+The table contains only: tokens, encrypted blobs (we cannot read),
+library IDs (opaque hashes), and boolean status flags."</code></pre>
+
+        <!-- Summary -->
+        <h2>Summary</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Current</th>
+                    <th>After Migration</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Subpoena for user's shares</td>
+                    <td><span class="badge badge-danger">Instant query</span></td>
+                    <td><span class="badge badge-success">Impossible</span></td>
+                </tr>
+                <tr>
+                    <td>Database breach exposure</td>
+                    <td><span class="badge badge-danger">Full social graph</span></td>
+                    <td><span class="badge badge-success">No relationships</span></td>
+                </tr>
+                <tr>
+                    <td>All features working</td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td><span class="badge badge-success">Yes (different impl)</span></td>
+                </tr>
+                <tr>
+                    <td>Performance impact</td>
+                    <td>—</td>
+                    <td><span class="badge badge-info">+100-200ms on "my shares"</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <hr style="margin-top: 3rem;">
+        <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+            Document generated: <script>document.write(new Date().toLocaleDateString())</script><br>
+            Path: docs/specs/privacy-sharing-review.html
+        </p>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default'
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Connect Miro — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Miro</h2>
+
+  {% if integration and integration.config.access_token %}
+  <p><span class="status-badge connected">Connected to Miro</span></p>
+
+  {% if boards is not none %}
+  <form method="POST" action="/integrations/miro">
+    <label for="board_id">Select a board for Jotto response cards:</label>
+    <select id="board_id" name="board_id">
+      <option value="">— Select a board —</option>
+      {% for board in boards %}
+      <option value="{{ board.id }}" {% if integration.config.board_id == board.id %}selected{% endif %}>{{ board.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn">Save Board</button>
+  </form>
+  {% else %}
+  <p>Board: <strong>{{ integration.config.board_id or 'Not selected' }}</strong></p>
+  {% endif %}
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/miro/start" class="btn">Reconnect Miro</a>
+    <form method="POST" action="/integrations/miro/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Miro account to create sticky notes on a board for each survey response.</p>
+  <a href="/oauth/miro/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Connect Miro</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

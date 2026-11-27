@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRAFT — Multi-Upload Progress</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0C0A09;
+  --surface: #1C1917;
+  --elevated: #292524;
+  --border: #44403C;
+  --border-subtle: #292524;
+  --text-1: #FAFAF9;
+  --text-2: #A8A29E;
+  --text-3: #78716C;
+  --rec: #EF4444;
+  --secured: #10B981;
+  --secured-dim: rgba(16, 185, 129, 0.15);
+  --warning: #F59E0B;
+  --warning-dim: rgba(245, 158, 11, 0.15);
+  --font-display: 'Literata', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text-1);
+  line-height: 1.5;
+  padding: 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+h1 { font-family: var(--font-display); font-size: 1.75rem; font-weight: 400; margin-bottom: 8px; }
+h2 { font-family: var(--font-display); font-size: 1.25rem; font-weight: 500; margin: 48px 0 16px; }
+
+.draft-tag {
+  display: inline-block;
+  background: var(--warning-dim); color: var(--warning);
+  border: 1px solid rgba(245,158,11,0.3);
+  font-size: 0.6875rem; font-weight: 600;
+  padding: 2px 10px; border-radius: 100px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 24px;
+}
+
+.context {
+  font-size: 0.875rem; color: var(--text-2); line-height: 1.7;
+  max-width: 640px; margin-bottom: 48px;
+  padding: 16px; background: var(--surface);
+  border: 1px solid var(--border-subtle); border-radius: 8px;
+}
+
+.sequence { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 24px; }
+
+.step-col { display: flex; flex-direction: column; align-items: center; }
+.step-label {
+  text-align: center; margin-bottom: 12px;
+  font-size: 0.6875rem; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600;
+}
+.step-arrow {
+  display: flex; align-items: center; justify-content: center;
+  padding-top: 260px; color: var(--text-3);
+}
+
+/* Phone frame */
+.phone {
+  width: 280px; min-height: 540px;
+  background: var(--bg); border-radius: 40px;
+  border: 3px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.viewfinder {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(170deg, #14120f 0%, #0d0b09 40%, #121010 100%);
+  border-radius: 37px;
+}
+.app-title {
+  position: absolute; top: 56px; left: 0; right: 0; z-index: 5;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.6875rem; font-weight: 600; color: var(--text-1);
+  opacity: 0.5; letter-spacing: 0.01em;
+}
+.sbar {
+  position: relative; z-index: 30;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 24px 0;
+  font-size: 0.75rem; font-weight: 600; color: var(--text-1);
+}
+.sbar-icons { display: flex; gap: 6px; align-items: center; }
+
+/* Bottom nav */
+.bnav {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 10;
+  display: flex; justify-content: space-around; align-items: center;
+  padding: 8px 0 24px;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(12, 10, 9, 0.85); backdrop-filter: blur(12px);
+  font-size: 0.625rem; color: var(--text-3);
+}
+.bnav-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.bnav-item.active { color: var(--text-1); }
+.bnav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+
+/* Record button */
+.rec-btn {
+  position: absolute; z-index: 10;
+  left: 50%; bottom: 90px; transform: translateX(-50%);
+  width: 72px; height: 72px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2.5px solid rgba(250, 250, 249, 0.3);
+  background: rgba(250, 250, 249, 0.06);
+}
+.rec-btn .inner-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--rec); }
+
+/* Upload bar */
+.upload-bar {
+  position: absolute; top: 50px; left: 0; right: 0; z-index: 20;
+  height: 36px; background: var(--surface);
+  display: flex; align-items: center; padding: 0 16px; gap: 8px;
+}
+.upload-progress-track {
+  flex: 1; height: 4px; background: var(--elevated); border-radius: 2px; overflow: hidden;
+}
+.upload-progress-fill {
+  height: 100%; background: var(--warning); border-radius: 2px;
+}
+.upload-label {
+  font-size: 0.6875rem; font-weight: 600; color: var(--warning); white-space: nowrap;
+}
+.upload-more {
+  font-size: 0.625rem; color: var(--text-3); white-space: nowrap;
+  font-weight: 500;
+}
+
+/* Secured bar */
+.secured-bar {
+  position: absolute; top: 50px; left: 0; right: 0; z-index: 20;
+  height: 36px; background: rgba(16, 185, 129, 0.12);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 0.6875rem; font-weight: 600; color: var(--secured);
+}
+
+/* Notes */
+.note {
+  font-size: 0.8125rem; color: var(--text-2); line-height: 1.6;
+  padding: 16px; background: var(--surface);
+  border: 1px solid var(--border-subtle); border-radius: 8px;
+  margin-top: 24px; max-width: 640px;
+}
+.note strong { color: var(--text-1); }
+
+.bugs {
+  margin-top: 64px; padding: 20px;
+  background: rgba(239, 68, 68, 0.06);
+  border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 8px;
+}
+.bugs h3 { color: var(--rec); margin-bottom: 12px; font-size: 1rem; }
+.bugs li { font-size: 0.8125rem; color: var(--text-2); line-height: 1.6; margin-bottom: 8px; }
+
+.sbar-svg { opacity: 0.4; }
+</style>
+</head>
+<body>
+
+<div class="draft-tag">Draft — not approved</div>
+<h1>Multi-Upload Progress</h1>
+<div class="context">
+  <strong>Problem:</strong> User records video A, then video B. Video B finishes uploading — green bar, fades. Record screen looks idle. But video A is still uploading. If the phone is seized, video A is lost.<br><br>
+  <strong>Design principle:</strong> The most recent recording matters most. Older uploads are background context, not the primary concern. The upload bar should prioritize recency, not treat all uploads equally.<br><br>
+  <strong>Solution:</strong> The upload bar always shows the most recent recording's progress. If older uploads are still pending, a small "+N" appears. When the primary finishes, the bar transitions to the next. Green only fires when the last one completes.
+</div>
+
+<h2>Sequence: recording, then recording again</h2>
+<p style="font-size: 0.8125rem; color: var(--text-3); margin-bottom: 24px;">User records video A (long), stops, immediately records video B (short). Video B finishes first.</p>
+
+<div class="sequence">
+
+  <!-- Step 1: Video A uploading -->
+  <div class="step-col">
+    <div class="step-label">Step 1 — A uploading</div>
+    <div class="phone">
+      <div class="viewfinder"></div>
+      <div class="app-title">Witness</div>
+      <div class="sbar"><span>9:41</span><span class="sbar-icons">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="6" width="3" height="4" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="4" y="4" width="3" height="6" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="8" y="2" width="3" height="8" rx="0.5" fill="currentColor" opacity="0.6"/><rect x="12" y="0" width="2" height="10" rx="0.5" fill="currentColor" opacity="0.3"/></svg>
+        <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0" y="0" width="20" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity="0.4"/><rect x="20.5" y="3" width="1.5" height="4" rx="0.5" fill="currentColor" opacity="0.3"/><rect x="1.5" y="1.5" width="13" height="7" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </span></div>
+      <div class="upload-bar">
+        <div class="upload-label">Uploading</div>
+        <div class="upload-progress-track"><div class="upload-progress-fill" style="width: 25%;"></div></div>
+      </div>
+      <div class="rec-btn"><div class="inner-dot"></div></div>
+      <div class="bnav">
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Videos</div>
+        <div class="bnav-item active"><div class="bnav-icon"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 24C6 24 13 12 24 12C35 12 42 24 42 24C42 24 35 36 24 36C13 36 6 24 6 24Z"/><circle cx="24" cy="24" r="6"/></svg></div>Record</div>
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg></div>Settings</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-arrow">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </div>
+
+  <!-- Step 2: B done, A still going — bar shows A with no +N (B already secured) -->
+  <div class="step-col">
+    <div class="step-label">Step 2 — B done, A still going</div>
+    <div class="phone">
+      <div class="viewfinder"></div>
+      <div class="app-title">Witness</div>
+      <div class="sbar"><span>9:43</span><span class="sbar-icons">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="6" width="3" height="4" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="4" y="4" width="3" height="6" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="8" y="2" width="3" height="8" rx="0.5" fill="currentColor" opacity="0.6"/><rect x="12" y="0" width="2" height="10" rx="0.5" fill="currentColor" opacity="0.3"/></svg>
+        <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0" y="0" width="20" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity="0.4"/><rect x="20.5" y="3" width="1.5" height="4" rx="0.5" fill="currentColor" opacity="0.3"/><rect x="1.5" y="1.5" width="13" height="7" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </span></div>
+      <!-- Bar shows most recent INCOMPLETE upload. B is done, so bar shows A. -->
+      <div class="upload-bar">
+        <div class="upload-label">Uploading</div>
+        <div class="upload-progress-track"><div class="upload-progress-fill" style="width: 62%;"></div></div>
+        <div class="upload-more">+1 done</div>
+      </div>
+      <div class="rec-btn"><div class="inner-dot"></div></div>
+      <div class="bnav">
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Videos</div>
+        <div class="bnav-item active"><div class="bnav-icon"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 24C6 24 13 12 24 12C35 12 42 24 42 24C42 24 35 36 24 36C13 36 6 24 6 24Z"/><circle cx="24" cy="24" r="6"/></svg></div>Record</div>
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg></div>Settings</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-arrow">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </div>
+
+  <!-- Step 3: All done — green -->
+  <div class="step-col">
+    <div class="step-label">Step 3 — All secured</div>
+    <div class="phone">
+      <div class="viewfinder"></div>
+      <div class="app-title">Witness</div>
+      <div class="sbar"><span>9:44</span><span class="sbar-icons">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="6" width="3" height="4" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="4" y="4" width="3" height="6" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="8" y="2" width="3" height="8" rx="0.5" fill="currentColor" opacity="0.6"/><rect x="12" y="0" width="2" height="10" rx="0.5" fill="currentColor" opacity="0.3"/></svg>
+        <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0" y="0" width="20" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity="0.4"/><rect x="20.5" y="3" width="1.5" height="4" rx="0.5" fill="currentColor" opacity="0.3"/><rect x="1.5" y="1.5" width="13" height="7" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </span></div>
+      <div class="secured-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Video secured</span>
+      </div>
+      <div class="rec-btn"><div class="inner-dot"></div></div>
+      <div class="bnav">
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Videos</div>
+        <div class="bnav-item active"><div class="bnav-icon"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 24C6 24 13 12 24 12C35 12 42 24 42 24C42 24 35 36 24 36C13 36 6 24 6 24Z"/><circle cx="24" cy="24" r="6"/></svg></div>Record</div>
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg></div>Settings</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<h2>Alternate scenario: recording offline, reconnect</h2>
+<p style="font-size: 0.8125rem; color: var(--text-3); margin-bottom: 24px;">User recorded 3 videos offline. Phone reconnects. All 3 start uploading. Most recent gets the bar.</p>
+
+<div class="sequence">
+
+  <!-- Offline queue draining -->
+  <div class="step-col">
+    <div class="step-label">Queue draining — 3 videos</div>
+    <div class="phone">
+      <div class="viewfinder"></div>
+      <div class="app-title">Witness</div>
+      <div class="sbar"><span>9:41</span><span class="sbar-icons">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="6" width="3" height="4" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="4" y="4" width="3" height="6" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="8" y="2" width="3" height="8" rx="0.5" fill="currentColor" opacity="0.6"/><rect x="12" y="0" width="2" height="10" rx="0.5" fill="currentColor" opacity="0.3"/></svg>
+        <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0" y="0" width="20" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity="0.4"/><rect x="20.5" y="3" width="1.5" height="4" rx="0.5" fill="currentColor" opacity="0.3"/><rect x="1.5" y="1.5" width="13" height="7" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </span></div>
+      <div class="upload-bar">
+        <div class="upload-label">Uploading</div>
+        <div class="upload-progress-track"><div class="upload-progress-fill" style="width: 45%;"></div></div>
+        <div class="upload-more">+2 more</div>
+      </div>
+      <div class="rec-btn"><div class="inner-dot"></div></div>
+      <div class="bnav">
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Videos</div>
+        <div class="bnav-item active"><div class="bnav-icon"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 24C6 24 13 12 24 12C35 12 42 24 42 24C42 24 35 36 24 36C13 36 6 24 6 24Z"/><circle cx="24" cy="24" r="6"/></svg></div>Record</div>
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg></div>Settings</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-arrow">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </div>
+
+  <!-- Most recent done, waterfall to next -->
+  <div class="step-col">
+    <div class="step-label">Most recent done — bar shifts to next</div>
+    <div class="phone">
+      <div class="viewfinder"></div>
+      <div class="app-title">Witness</div>
+      <div class="sbar"><span>9:43</span><span class="sbar-icons">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="6" width="3" height="4" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="4" y="4" width="3" height="6" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="8" y="2" width="3" height="8" rx="0.5" fill="currentColor" opacity="0.6"/><rect x="12" y="0" width="2" height="10" rx="0.5" fill="currentColor" opacity="0.3"/></svg>
+        <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0" y="0" width="20" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity="0.4"/><rect x="20.5" y="3" width="1.5" height="4" rx="0.5" fill="currentColor" opacity="0.3"/><rect x="1.5" y="1.5" width="13" height="7" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </span></div>
+      <div class="upload-bar">
+        <div class="upload-label">Uploading</div>
+        <div class="upload-progress-track"><div class="upload-progress-fill" style="width: 70%;"></div></div>
+        <div class="upload-more">+1 more</div>
+      </div>
+      <div class="rec-btn"><div class="inner-dot"></div></div>
+      <div class="bnav">
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Videos</div>
+        <div class="bnav-item active"><div class="bnav-icon"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 24C6 24 13 12 24 12C35 12 42 24 42 24C42 24 35 36 24 36C13 36 6 24 6 24Z"/><circle cx="24" cy="24" r="6"/></svg></div>Record</div>
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg></div>Settings</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-arrow">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+  </div>
+
+  <!-- All done -->
+  <div class="step-col">
+    <div class="step-label">All secured</div>
+    <div class="phone">
+      <div class="viewfinder"></div>
+      <div class="app-title">Witness</div>
+      <div class="sbar"><span>9:45</span><span class="sbar-icons">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><rect x="0" y="6" width="3" height="4" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="4" y="4" width="3" height="6" rx="0.5" fill="currentColor" opacity="0.4"/><rect x="8" y="2" width="3" height="8" rx="0.5" fill="currentColor" opacity="0.6"/><rect x="12" y="0" width="2" height="10" rx="0.5" fill="currentColor" opacity="0.3"/></svg>
+        <svg width="22" height="10" viewBox="0 0 22 10" fill="none"><rect x="0" y="0" width="20" height="10" rx="2" stroke="currentColor" stroke-width="1" fill="none" opacity="0.4"/><rect x="20.5" y="3" width="1.5" height="4" rx="0.5" fill="currentColor" opacity="0.3"/><rect x="1.5" y="1.5" width="13" height="7" rx="1" fill="currentColor" opacity="0.5"/></svg>
+      </span></div>
+      <div class="secured-bar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>All videos secured</span>
+      </div>
+      <div class="rec-btn"><div class="inner-dot"></div></div>
+      <div class="bnav">
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Videos</div>
+        <div class="bnav-item active"><div class="bnav-icon"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 24C6 24 13 12 24 12C35 12 42 24 42 24C42 24 35 36 24 36C13 36 6 24 6 24Z"/><circle cx="24" cy="24" r="6"/></svg></div>Record</div>
+        <div class="bnav-item"><div class="bnav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9"/></svg></div>Settings</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note" style="max-width: 800px;">
+  <strong>Rules:</strong><br>
+  1. Upload bar shows the <strong>most recent incomplete</strong> upload's progress.<br>
+  2. If other uploads are pending: "+N more" appears right of the progress track. Dim text, secondary.<br>
+  3. When the shown video completes, bar seamlessly transitions to the next most recent incomplete upload. No green flash between — green only fires once at the end.<br>
+  4. When the <strong>last</strong> video completes: green bar + shield icon. "All videos secured" (if multi) or "Video secured" (if single). Fades after ~5 seconds.<br>
+  5. Single upload behavior is <strong>identical to current design</strong>. "+N" simply doesn't appear.<br>
+  6. The record button is always ready regardless of upload state.
+</div>
+
+<!-- Open questions — must resolve before merging into main design file -->
+<div class="note" style="max-width: 800px; margin-top: 48px; border-color: var(--warning); background: var(--warning-dim);">
+  <strong style="color: var(--warning);">Open Questions (5 decisions needed)</strong>
+</div>
+
+<div class="note" style="max-width: 800px;">
+  <strong>Q1. Upload priority order — most recent first, or oldest first?</strong><br>
+  The bar <em>displays</em> most recent, but the upload <em>engine</em> could prioritize differently.<br><br>
+  <strong>Option A — Most recent first:</strong> Matches the bar. The event the user just recorded (probably the trigger) gets secured fastest.<br>
+  <strong>Option B — Oldest first:</strong> The oldest video has been at risk longest. If the phone is seized in 2 minutes, oldest-first saves the most total evidence.<br>
+  <strong>Option C — Parallel (all at once):</strong> Chunks from all videos interleave. Bandwidth split, but all videos make progress. "+N more" means actively uploading, not queued.<br><br>
+  <em>Affects: security guarantee, what "+N more" means, user mental model.</em>
+</div>
+
+<div class="note" style="max-width: 800px;">
+  <strong>Q2. Upload bar visible during active recording?</strong><br>
+  Recording state has its own UI (red timer, red dot). If video B is uploading while video C is being recorded:<br><br>
+  <strong>Option A — Bar persists during recording.</strong> Crowded but honest. User sees prior evidence is still in transit.<br>
+  <strong>Option B — Bar hidden during recording.</strong> Clean UI, user focuses on the moment. But loses awareness that prior evidence is still at risk.<br><br>
+  <em>Affects: UI density during high-stress recording, evidence-awareness tradeoff.</em>
+</div>
+
+<div class="note" style="max-width: 800px;">
+  <strong>Q3. Network loss — what does the bar show?</strong><br>
+  Bar is at 62%. Phone loses connectivity (cell service jammed at protest, detention facility, rural area).<br><br>
+  <strong>Option A — Bar freezes.</strong> "Uploading" label stays. Resumes silently when connectivity returns. No new UI state.<br>
+  <strong>Option B — Bar shows waiting state.</strong> Label changes to "Waiting for connection" (or similar). Amber → neutral color shift. Resumes automatically.<br>
+  <strong>Option C — Bar shows warning after timeout.</strong> Freeze for N seconds, then shift to warning state with retry affordance.<br><br>
+  <em>Affects: user stress level, false confidence about evidence safety, UI complexity.</em>
+</div>
+
+<div class="note" style="max-width: 800px;">
+  <strong>Q4. Permanent upload failure — what happens to the queue?</strong><br>
+  Server rejects a video, or cloud quota reached mid-upload. The video can never complete.<br><br>
+  <strong>Option A — Failed video blocks green.</strong> Bar shows error state (red). User must acknowledge/resolve. Green "all secured" never fires until resolved. Honest but potentially permanent amber state.<br>
+  <strong>Option B — Failed video skipped.</strong> Queue continues. Failed video flagged in library (gray dot + warning triangle). Green fires for the rest. Risk: user misses that evidence was lost.<br>
+  <strong>Option C — Failed video surfaces, then moves aside.</strong> Bar shows error briefly, then shifts to next video. Failed video visible in library. Green fires for successfully uploaded videos with a qualifier ("2 of 3 videos secured").<br><br>
+  <em>Affects: whether green bar is reliable signal, user awareness of lost evidence. High stakes for DV survivors — a failed upload they don't notice means evidence they think is safe isn't.</em>
+</div>
+
+<div class="note" style="max-width: 800px;">
+  <strong>Q5. "+N" label — what does it count?</strong><br>
+  5 videos in queue. C is shown (uploading). B is done. A is still uploading. D failed.<br><br>
+  <strong>Option A — Count only incomplete:</strong> "+1 more" (just A). Simple. Done and failed are invisible on record screen — library handles those.<br>
+  <strong>Option B — Count all others:</strong> "+3" (B + A + D). No qualifier. User knows there are other videos but not their state.<br>
+  <strong>Option C — Qualified count:</strong> "+1 more · 1 done" or similar. More info, more complexity. Tiny label gets crowded.<br><br>
+  <em>Affects: label simplicity vs information density. Recommendation: Option A — the bar's job is "what's still at risk," not an inventory.</em>
+</div>
+
+<!-- Design details — resolve during implementation, not blocking -->
+<div class="note" style="max-width: 800px; margin-top: 48px;">
+  <strong>Design details (resolve during implementation)</strong><br><br>
+  <strong>Transition animation:</strong> When shown video completes and bar shifts to next — progress jumps from ~100% to wherever the next video is (e.g. 30%). Looks like regression. Options: brief slide-out/slide-in, snap with label change ("Uploading 2 of 3"), or accept the jolt. May need "Uploading (N of M)" framing to contextualize resets.<br><br>
+  <strong>Return from background:</strong> All uploads complete while backgrounded. Green bar already faded (5-sec timer). User returns to idle screen with no indication. Acceptable? Or re-show green briefly on foreground?<br><br>
+  <strong>Persistent "all clear":</strong> No residual signal on record screen after green fades. Library has green dots. Consider subtle persistent indicator (e.g. shield in status area) — or accept that record screen is forward-looking, not retrospective.<br><br>
+  <strong>Large queue (10+ videos):</strong> "+9 more" is technically correct. Library view with per-video status dots handles the detail. No action needed on record screen.
+</div>
+
+<!-- Bugs section -->
+<div class="bugs">
+  <h3>Tracked bugs (from this session)</h3>
+  <ul>
+    <li><strong>Ghost circle on recording screen:</strong> Faint circle visible in center of the recording state mockup in <code>m1-screen-reference.html</code>. Likely leftover from when the record button used a centered eye icon. Check <code>.eye-btn</code> container or orphaned SVG/CSS. May be the <code>.eye-btn-recording</code> background or an old viewfinder element showing through.</li>
+  </ul>
+</div>
+
+</body>
+</html>

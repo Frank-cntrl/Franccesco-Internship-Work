@@ -1,0 +1,241 @@
+name: MobSF Security Analysis
+
+# TIER 3: Release-time APK security analysis
+# Run manually before Play Store submissions
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_artifact:
+        description: 'APK artifact name (optional, defaults to latest build)'
+        required: false
+        type: string
+
+env:
+  MOBSF_API_KEY: ${{ secrets.MOBSF_API_KEY }}
+
+jobs:
+  build-apk:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+    outputs:
+      apk-path: ${{ steps.build.outputs.apk-path }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Grant execute permission for gradlew
+        working-directory: witness-validation
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        id: build
+        working-directory: witness-validation
+        run: |
+          ./gradlew assembleDebug --no-daemon
+          APK_PATH=$(find app/build/outputs/apk/debug -name "*.apk" | head -1)
+          echo "apk-path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "Built APK: $APK_PATH"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: witness-validation/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
+
+  mobsf-analysis:
+    name: MobSF Security Scan
+    runs-on: ubuntu-latest
+    needs: build-apk
+
+    services:
+      mobsf:
+        image: opensecurity/mobile-security-framework-mobsf:latest
+        ports:
+          - 8000:8000
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: debug-apk
+          path: ./apk
+
+      - name: Find APK file
+        id: find-apk
+        run: |
+          APK_FILE=$(find ./apk -name "*.apk" | head -1)
+          echo "apk-file=$APK_FILE" >> $GITHUB_OUTPUT
+          echo "Found APK: $APK_FILE"
+
+      - name: Wait for MobSF to be ready
+        run: |
+          echo "Waiting for MobSF to start..."
+          for i in {1..60}; do
+            if curl -s http://localhost:8000 > /dev/null 2>&1; then
+              echo "MobSF is ready!"
+              break
+            fi
+            echo "Attempt $i/60..."
+            sleep 2
+          done
+
+      - name: Get MobSF API Key
+        id: api-key
+        run: |
+          # Wait a bit more for MobSF to fully initialize
+          sleep 5
+          # Get API key from MobSF logs or use provided secret
+          if [ -n "$MOBSF_API_KEY" ]; then
+            echo "api-key=$MOBSF_API_KEY" >> $GITHUB_OUTPUT
+          else
+            # For local/test runs, we can extract from container
+            echo "::warning::No MOBSF_API_KEY secret set. Using default."
+            echo "api-key=" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Upload APK to MobSF
+        id: upload
+        run: |
+          APK_FILE="${{ steps.find-apk.outputs.apk-file }}"
+          API_KEY="${{ steps.api-key.outputs.api-key }}"
+
+          echo "Uploading APK to MobSF..."
+
+          # Upload APK
+          UPLOAD_RESPONSE=$(curl -s -X POST \
+            -H "Authorization: $API_KEY" \
+            -F "file=@$APK_FILE" \
+            "http://localhost:8000/api/v1/upload")
+
+          echo "Upload response: $UPLOAD_RESPONSE"
+
+          # Extract hash
+          HASH=$(echo "$UPLOAD_RESPONSE" | jq -r '.hash // empty')
+
+          if [ -z "$HASH" ]; then
+            echo "::error::Failed to upload APK"
+            exit 1
+          fi
+
+          echo "hash=$HASH" >> $GITHUB_OUTPUT
+          echo "APK uploaded. Hash: $HASH"
+
+      - name: Run MobSF Scan
+        run: |
+          HASH="${{ steps.upload.outputs.hash }}"
+          API_KEY="${{ steps.api-key.outputs.api-key }}"
+
+          echo "Starting security scan..."
+
+          curl -s -X POST \
+            -H "Authorization: $API_KEY" \
+            -d "hash=$HASH" \
+            "http://localhost:8000/api/v1/scan"
+
+          echo "Scan initiated. Waiting for results..."
+          sleep 30
+
+      - name: Generate Reports
+        id: reports
+        run: |
+          HASH="${{ steps.upload.outputs.hash }}"
+          API_KEY="${{ steps.api-key.outputs.api-key }}"
+
+          mkdir -p reports
+
+          # Get JSON report
+          echo "Generating JSON report..."
+          curl -s -X POST \
+            -H "Authorization: $API_KEY" \
+            -d "hash=$HASH" \
+            "http://localhost:8000/api/v1/report_json" \
+            -o reports/mobsf-report.json
+
+          # Get scorecard
+          echo "Getting security scorecard..."
+          curl -s -X POST \
+            -H "Authorization: $API_KEY" \
+            -d "hash=$HASH" \
+            "http://localhost:8000/api/v1/scorecard" \
+            -o reports/mobsf-scorecard.json
+
+          # Extract key metrics for summary
+          if [ -f reports/mobsf-report.json ]; then
+            SECURITY_SCORE=$(jq -r '.security_score // "N/A"' reports/mobsf-report.json)
+            HIGH_ISSUES=$(jq -r '[.code_analysis // {} | to_entries[] | select(.value.level == "high")] | length' reports/mobsf-report.json)
+            MEDIUM_ISSUES=$(jq -r '[.code_analysis // {} | to_entries[] | select(.value.level == "warning")] | length' reports/mobsf-report.json)
+
+            echo "security-score=$SECURITY_SCORE" >> $GITHUB_OUTPUT
+            echo "high-issues=$HIGH_ISSUES" >> $GITHUB_OUTPUT
+            echo "medium-issues=$MEDIUM_ISSUES" >> $GITHUB_OUTPUT
+
+            echo "## MobSF Security Analysis Results" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| Security Score | $SECURITY_SCORE |" >> $GITHUB_STEP_SUMMARY
+            echo "| High Severity Issues | $HIGH_ISSUES |" >> $GITHUB_STEP_SUMMARY
+            echo "| Medium Severity Issues | $MEDIUM_ISSUES |" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload MobSF Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobsf-reports
+          path: reports/
+          retention-days: 30
+
+      - name: Check for Critical Issues
+        run: |
+          HIGH_ISSUES="${{ steps.reports.outputs.high-issues }}"
+
+          if [ "$HIGH_ISSUES" -gt 0 ] 2>/dev/null; then
+            echo "::warning::Found $HIGH_ISSUES high severity security issues"
+            echo ""
+            echo "High severity issues detected. Review the MobSF report for details."
+            echo "Download the mobsf-reports artifact for full analysis."
+            # Don't fail the build, but warn
+            # To make this a blocking check, uncomment the next line:
+            # exit 1
+          else
+            echo "No high severity issues detected."
+          fi
+
+      - name: Generate Markdown Summary
+        if: always()
+        run: |
+          if [ -f reports/mobsf-report.json ]; then
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Analysis Details" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            # App Info
+            APP_NAME=$(jq -r '.app_name // "Unknown"' reports/mobsf-report.json)
+            PACKAGE=$(jq -r '.package_name // "Unknown"' reports/mobsf-report.json)
+            VERSION=$(jq -r '.version_name // "Unknown"' reports/mobsf-report.json)
+
+            echo "**App:** $APP_NAME ($PACKAGE)" >> $GITHUB_STEP_SUMMARY
+            echo "**Version:** $VERSION" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            # Permissions summary
+            PERMS=$(jq -r '.permissions | length // 0' reports/mobsf-report.json)
+            DANGEROUS_PERMS=$(jq -r '[.permissions // {} | to_entries[] | select(.value.status == "dangerous")] | length' reports/mobsf-report.json)
+
+            echo "**Permissions:** $PERMS total, $DANGEROUS_PERMS dangerous" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Full report available in workflow artifacts." >> $GITHUB_STEP_SUMMARY
+          fi

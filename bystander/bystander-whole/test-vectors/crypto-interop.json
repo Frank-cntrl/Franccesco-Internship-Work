@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "description": "Cross-platform crypto test vectors for Witness. Each platform (Rust, Android/Kotlin, iOS/Swift) MUST produce identical output for the same inputs. If any vector fails, cross-platform interop is broken.",
+  "vectors": {
+    "provenance_ed25519": {
+      "description": "ProvenanceData with Ed25519 algorithm, all GPS fields populated, non-final chunk.",
+      "input": {
+        "session_id": "test-vector-ed25519",
+        "chunk_index": 0,
+        "total": null,
+        "os_timestamp": 1707580800000,
+        "gps_timestamp": 1707580800123,
+        "gps_lat": 40.7128,
+        "gps_lon": -74.006,
+        "gps_accuracy": 5.0,
+        "gps_altitude": 10.5,
+        "algorithm": "Ed25519",
+        "device_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "expected_json": {
+        "session_id": "test-vector-ed25519",
+        "chunk_index": 0,
+        "total": null,
+        "os_timestamp": 1707580800000,
+        "gps_timestamp": 1707580800123,
+        "gps_lat": 40.7128,
+        "gps_lon": -74.006,
+        "gps_accuracy": 5.0,
+        "gps_altitude": 10.5,
+        "algorithm": "Ed25519",
+        "device_public_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "notes": {
+        "device_public_key_raw_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "device_public_key_encoding": "base64url, no padding (RFC 4648 section 5)",
+        "public_key_bytes": 32,
+        "base64url_chars": 43
+      }
+    },
+    "provenance_p256": {
+      "description": "ProvenanceData with P-256 algorithm, no GPS fields, final chunk (total present).",
+      "input": {
+        "session_id": "test-vector-p256",
+        "chunk_index": 3,
+        "total": 10,
+        "os_timestamp": 1707580900000,
+        "gps_timestamp": null,
+        "gps_lat": null,
+        "gps_lon": null,
+        "gps_accuracy": null,
+        "gps_altitude": null,
+        "algorithm": "P-256",
+        "device_public_key": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f"
+      },
+      "expected_json": {
+        "session_id": "test-vector-p256",
+        "chunk_index": 3,
+        "total": 10,
+        "os_timestamp": 1707580900000,
+        "gps_timestamp": null,
+        "gps_lat": null,
+        "gps_lon": null,
+        "gps_accuracy": null,
+        "gps_altitude": null,
+        "algorithm": "P-256",
+        "device_public_key": "AgABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f"
+      },
+      "notes": {
+        "device_public_key_raw_hex": "02000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "device_public_key_encoding": "base64url, no padding (RFC 4648 section 5)",
+        "public_key_bytes": 33,
+        "base64url_chars": 44,
+        "sec1_prefix": "0x02 = compressed point, y is even"
+      }
+    },
+    "hkdf_chunk_key": {
+      "description": "HKDF-SHA256 chunk key derivation (D28). Verifies all platforms derive the same chunk encryption key from the same video key, video ID, and chunk index.",
+      "input": {
+        "video_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "video_id": "test-video-interop",
+        "chunk_index": 0
+      },
+      "hkdf_parameters": {
+        "hash": "SHA-256",
+        "ikm": "video_key (32 bytes)",
+        "salt": "video_id.as_bytes() (UTF-8)",
+        "info": "witness-chunk-{chunk_index} (ASCII)",
+        "output_length": 32
+      },
+      "expected_chunk_key_hex": "15d8d5841d9d8e24654ee2f6bfc2ae41b176328859a2d5f502c6359fc615e6c0",
+      "notes": {
+        "spec_reference": "D28 key lifecycle step 4",
+        "info_string_for_index_0": "witness-chunk-0"
+      }
+    },
+    "plaintext_wire_format": {
+      "description": "Plaintext wire format (D13). Verifies all platforms produce identical plaintext byte layouts for compose_plaintext().",
+      "input": {
+        "signature_hex": "deadbeef",
+        "provenance_json": "{\"test\":true}",
+        "video_bytes_hex": "00010203"
+      },
+      "wire_format": {
+        "layout": "version(1) | sig_len(4 LE) | signature | json_len(4 LE) | provenance_json | video_bytes",
+        "version_byte": "0x01"
+      },
+      "expected_plaintext_hex": "0104000000deadbeef0d0000007b2274657374223a747275657d00010203",
+      "expected_length": 30,
+      "notes": {
+        "spec_reference": "D13 cross-platform wire format",
+        "byte_breakdown": {
+          "version": "01",
+          "sig_len": "04000000 (4 as u32 LE)",
+          "signature": "deadbeef",
+          "json_len": "0d000000 (13 as u32 LE)",
+          "provenance_json": "7b2274657374223a747275657d ({\"test\":true})",
+          "video_bytes": "00010203"
+        }
+      }
+    },
+    "signing_input": {
+      "description": "Signing input format (C1 fix). Verifies all platforms produce the same signing input from provenance_json and video_bytes. Format: json_len(4 LE) || provenance_json || video_bytes. This MUST match compute_signing_input() output.",
+      "input": {
+        "provenance_json": "{\"test\":true}",
+        "video_bytes_hex": "00010203"
+      },
+      "wire_format": {
+        "layout": "json_len(4 LE) | provenance_json | video_bytes",
+        "json_len_description": "length of provenance_json in bytes as u32 little-endian"
+      },
+      "expected_signing_input_hex": "0d0000007b2274657374223a747275657d00010203",
+      "expected_length": 21,
+      "notes": {
+        "spec_reference": "C1 fix: domain separation prefix prevents ambiguous parsing",
+        "byte_breakdown": {
+          "json_len": "0d000000 (13 as u32 LE)",
+          "provenance_json": "7b2274657374223a747275657d ({\"test\":true} = 13 bytes)",
+          "video_bytes": "00010203 (4 bytes)"
+        },
+        "cross_platform_critical": "If Android/iOS implement signing without the json_len prefix, cross-platform verification will silently fail"
+      }
+    },
+    "hkdf_recovery_derivations": {
+      "description": "HKDF-SHA256 recovery code derivations (D27). Verifies all platforms derive the same reset_token and blob_auth_token from the same recovery code bytes.",
+      "input": {
+        "recovery_code_bytes_hex": "4242424242424242424242424242424242424242424242424242424242424242"
+      },
+      "hkdf_parameters": {
+        "hash": "SHA-256",
+        "ikm": "32 bytes decoded from recovery code",
+        "salt": "witness-recovery-code-v1 (ASCII, 24 bytes)",
+        "output_length": 32
+      },
+      "expected_reset_token_hex": "a5821aa357cf119e64e6323f5111036eb4b8cf6f1418d998b053082e18926726",
+      "expected_blob_auth_token_hex": "d88cec6485888a2dae5f2ec5fc16040e0e69a75990dce8ed2f6486b996e046c9",
+      "notes": {
+        "spec_reference": "D27 recovery code HKDF derivations",
+        "reset_token_info": "reset-token",
+        "blob_auth_token_info": "blob-auth-token",
+        "salt_hex": "7769746e6573732d7265636f766572792d636f64652d7631",
+        "tokens_must_differ": true
+      }
+    }
+  }
+}

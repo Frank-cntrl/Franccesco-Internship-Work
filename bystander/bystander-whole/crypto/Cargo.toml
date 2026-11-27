@@ -1,0 +1,3 @@
+[workspace]
+members = ["witness-core", "uniffi-bindgen"]
+resolver = "2"

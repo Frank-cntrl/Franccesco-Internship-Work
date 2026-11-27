@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Witness — Data Flow &amp; API</title>
+</head>
+<body>
+
+<h1>Witness — Data Flow &amp; API</h1>
+
+<p>This document describes how video data flows through the Witness system: how it is encrypted on the sender's device, uploaded to AWS, and decrypted by recipients. It also documents the proposed HTTP API exposed by the AWS-side Lambda.</p>
+
+<p>Status: <strong>draft</strong>. The cryptographic flow is settled. The HTTP API is a proposed v0 contract that the mobile client expects; the AWS Lambda implementation is owned by the user.</p>
+
+<hr>
+
+<h2>1. Overview</h2>
+
+<p>Witness records video on a phone, encrypts it locally so that AWS cannot read it, and uploads the ciphertext together with a small set of per-recipient "wrapped key" blobs. Each recipient (the user themselves, plus up to three contacts in Phase B2) can decrypt their copy of the AES key using a Diffie-Hellman shared secret, and then use that AES key to decrypt the video.</p>
+
+<p>The system uses two independent cryptographic layers:</p>
+
+<ul>
+<li><strong>AWS SigV4 (pre-signed URLs)</strong> — controls who can upload to or download from the S3 bucket. Shared secret lives between Lambda and AWS only.</li>
+<li><strong>End-to-end envelope encryption (ECDH + AES-GCM)</strong> — keeps the video content secret from AWS. Shared secrets live only between sender and recipient phones.</li>
+</ul>
+
+<p>These layers do not overlap. AWS never sees any end-to-end key material.</p>
+
+<hr>
+
+<h2>2. Keys and parameters</h2>
+
+<ul>
+<li><strong>Public parameters</strong> — NIST P-256 curve. Same for every user. Safe by design; the curve is public.</li>
+<li><strong>Secret key (SK)</strong> — per-device P-256 private key, generated and stored inside the iPhone Secure Enclave. Never leaves the device.</li>
+<li><strong>Public key (PB)</strong> — per-device P-256 public key, derived from SK and the curve parameters. Shared freely with contacts.</li>
+<li><strong>Shared secret (SS)</strong> — derived between two parties via ECDH: <code>SS = ECDH(my_SK, their_PB) = ECDH(their_SK, my_PB)</code>. Same on both sides; never transmitted.</li>
+<li><strong>AES key (K)</strong> — fresh 256-bit symmetric key generated at random for each new recording. Used to encrypt the video itself.</li>
+</ul>
+
+<hr>
+
+<h2>3. Recording &amp; upload flow (sender)</h2>
+
+<ol>
+<li>User records video. Plaintext file is written to a temporary location on the device.</li>
+<li>Device generates a fresh random AES key <code>K</code>.</li>
+<li>Device encrypts the video file with <code>K</code> using chunked AES-GCM, producing the encrypted video blob.</li>
+<li>Device computes a "wrapped key" for every recipient (including the user themselves):
+  <ul>
+    <li>For each recipient with public key <code>PB_i</code>, derive <code>SS_i = ECDH(my_SK, PB_i)</code>.</li>
+    <li>Pass <code>SS_i</code> through HKDF-SHA256 to produce a key-encryption key <code>KEK_i</code>.</li>
+    <li>AES-GCM-encrypt <code>K</code> with <code>KEK_i</code> to produce the wrapped key blob <code>SSAES_i</code>.</li>
+  </ul>
+</li>
+<li>Device requests a pre-signed PUT URL from the Lambda (see API §6).</li>
+<li>Device uploads:
+  <ul>
+    <li>The encrypted video blob to <code>videos/&lt;uuid&gt;/video.enc</code>.</li>
+    <li>The metadata JSON (containing all wrapped keys plus sender's public key) to <code>videos/&lt;uuid&gt;/recipients.json</code>.</li>
+  </ul>
+</li>
+<li>Device deletes the plaintext temporary file.</li>
+</ol>
+
+<hr>
+
+<h2>4. Download &amp; decrypt flow (recipient)</h2>
+
+<p>This applies symmetrically to the user themselves (decrypting their own footage) and to a contact (decrypting footage that was sent to them).</p>
+
+<ol>
+<li>Recipient requests a pre-signed GET URL from the Lambda for a known video ID.</li>
+<li>Recipient downloads <code>video.enc</code> and <code>recipients.json</code>.</li>
+<li>Recipient finds their own entry in <code>recipients.json</code> by matching their own public key.</li>
+<li>Recipient computes <code>SS = ECDH(my_SK, sender_PB)</code> using the sender's public key from the metadata.</li>
+<li>Recipient passes <code>SS</code> through HKDF to derive <code>KEK</code>, then AES-GCM-decrypts the wrapped key blob to recover the AES key <code>K</code>.</li>
+<li>Recipient AES-GCM-decrypts <code>video.enc</code> using <code>K</code>, chunk by chunk, into a local plaintext file.</li>
+<li>Recipient plays the decrypted video.</li>
+</ol>
+
+<hr>
+
+<h2>5. Storage layout (S3)</h2>
+
+<p>Every recording lives under a UUID prefix:</p>
+
+<pre>
+s3://witness-prod/videos/&lt;uuid&gt;/
+  ├── video.enc          (encrypted video, AES-GCM, chunked)
+  └── recipients.json    (metadata + wrapped keys)
+</pre>
+
+<p>Example <code>recipients.json</code>:</p>
+
+<pre>
+{
+  "version": 1,
+  "video_id": "01J3F2W4ABCDEFGH",
+  "sender_pubkey": "04&lt;hex&gt;",
+  "aes_chunk_size": 1048576,
+  "recipients": [
+    {
+      "label": "self",
+      "recipient_pubkey": "04&lt;hex&gt;",
+      "wrapped_key": "&lt;base64&gt;",
+      "wrap_nonce":  "&lt;base64&gt;"
+    },
+    {
+      "label": "contact1",
+      "recipient_pubkey": "04&lt;hex&gt;",
+      "wrapped_key": "&lt;base64&gt;",
+      "wrap_nonce":  "&lt;base64&gt;"
+    }
+  ]
+}
+</pre>
+
+<hr>
+
+<h2>6. HTTP API (proposed v0)</h2>
+
+<p>All routes go through API Gateway and are handled by a single Python Lambda. Phase B1 has <strong>no authentication</strong> on these endpoints — the test phase relies on URL obscurity, S3 lifecycle limits, and API Gateway throttling. Authentication will be added before any external rollout.</p>
+
+<p>Base URL: <code>https://&lt;api-id&gt;.execute-api.us-east-1.amazonaws.com/v0</code></p>
+
+<h3>6.1 <code>POST /videos</code> — create a new upload</h3>
+
+<p>Requests pre-signed PUT URLs for a new recording. The Lambda generates a fresh UUID, returns it, and provides one PUT URL per object.</p>
+
+<p><strong>Request body:</strong> none required for v0.</p>
+
+<p><strong>Response 200:</strong></p>
+
+<pre>
+{
+  "video_id": "01J3F2W4ABCDEFGH",
+  "video_put_url":     "https://...s3.../video.enc?X-Amz-Signature=...",
+  "metadata_put_url":  "https://...s3.../recipients.json?X-Amz-Signature=...",
+  "expires_at": "2026-04-22T12:15:00Z"
+}
+</pre>
+
+<p>URLs expire after 15 minutes. Both URLs are scoped to a specific S3 key; neither can be used for any other path or method.</p>
+
+<h3>6.2 <code>GET /videos/&lt;video_id&gt;</code> — fetch download URLs</h3>
+
+<p>Returns pre-signed GET URLs for both objects of a given recording.</p>
+
+<p><strong>Response 200:</strong></p>
+
+<pre>
+{
+  "video_id": "01J3F2W4ABCDEFGH",
+  "video_get_url":     "https://...s3.../video.enc?X-Amz-Signature=...",
+  "metadata_get_url":  "https://...s3.../recipients.json?X-Amz-Signature=...",
+  "expires_at": "2026-04-22T12:15:00Z"
+}
+</pre>
+
+<p><strong>Response 404</strong> if no objects exist at <code>videos/&lt;video_id&gt;/</code>.</p>
+
+<h3>6.3 <code>GET /videos</code> — list videos (Phase B1 convenience)</h3>
+
+<p>For development only. Returns a list of <code>video_id</code>s known to the bucket. Will be removed or scoped to the requesting user once authentication is added.</p>
+
+<pre>
+{
+  "videos": [
+    { "video_id": "01J3F2W4ABCDEFGH", "uploaded_at": "2026-04-22T12:00:00Z" }
+  ]
+}
+</pre>
+
+<hr>
+
+<h2>7. S3 lifecycle &amp; safety</h2>
+
+<ul>
+<li>Lifecycle rule: delete all objects under <code>videos/</code> after 30 days. Caps long-term storage cost during the test phase.</li>
+<li>API Gateway usage plan: throttle to a low request-per-second rate to bound abuse during the no-auth window.</li>
+<li><strong>Block Public Access</strong> set to ON at the bucket level. This alone makes the bucket private — no anonymous reads or writes are possible.</li>
+<li>Bucket policy: deny any request not made over HTTPS, via <code>aws:SecureTransport=false</code>. Defense-in-depth on top of Block Public Access. Pre-signed URLs work over HTTPS by default and are unaffected.</li>
+</ul>
+
+<p>Example policy:</p>
+
+<pre>
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::&lt;bucket&gt;",
+        "arn:aws:s3:::&lt;bucket&gt;/*"
+      ],
+      "Condition": { "Bool": { "aws:SecureTransport": "false" } }
+    }
+  ]
+}
+</pre>
+
+<hr>
+
+<h2>8. Known gaps (deferred)</h2>
+
+<ul>
+<li><strong>MITM on public-key exchange.</strong> If contacts swap public keys via SMS or a shared link, an attacker who intercepts that channel can substitute their own public key and read the video. Mitigation in Phase B2: out-of-band safety-number verification (Signal-style fingerprint comparison).</li>
+<li><strong>No endpoint authentication.</strong> Anyone who learns the API base URL during the test phase can request upload or download URLs. Mitigation before any external rollout: device-key challenge-response auth (the SE key signs a server challenge), or a federated identity provider.</li>
+<li><strong>No pubkey directory.</strong> The system currently assumes recipients' public keys are known to the sender via direct exchange. A central directory would simplify multi-recipient flows but introduces a new trust party.</li>
+</ul>
+
+<hr>
+
+<h2>9. Glossary</h2>
+
+<ul>
+<li><strong>SE</strong> — Secure Enclave. Hardware-isolated key storage on iPhone. Holds the per-device P-256 private key.</li>
+<li><strong>ECDH</strong> — Elliptic Curve Diffie-Hellman. Operation that produces a shared secret from one party's private key and the other party's public key.</li>
+<li><strong>HKDF</strong> — HMAC-based Key Derivation Function. Turns the raw ECDH output into a uniform symmetric key suitable for AES.</li>
+<li><strong>AES-GCM</strong> — Authenticated symmetric encryption. Provides both confidentiality and integrity for each encrypted chunk.</li>
+<li><strong>K</strong> — the per-recording AES key used to encrypt the video itself.</li>
+<li><strong>SS / SS_i</strong> — shared secret derived for recipient <code>i</code>. Used to derive the key-encryption key <code>KEK_i</code>.</li>
+<li><strong>KEK</strong> — Key Encryption Key. The symmetric key (derived from <code>SS</code> via HKDF) used to wrap <code>K</code>.</li>
+<li><strong>SSAES / wrapped key</strong> — <code>K</code> after being encrypted with a recipient's <code>KEK</code>. One per recipient per video.</li>
+<li><strong>Pre-signed URL</strong> — an S3 URL containing an embedded SigV4 signature that authorizes one specific operation (one bucket key, one HTTP method, time-limited).</li>
+</ul>
+
+</body>
+</html>

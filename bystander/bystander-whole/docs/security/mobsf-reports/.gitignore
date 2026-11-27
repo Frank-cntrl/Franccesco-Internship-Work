@@ -1,0 +1,7 @@
+# Ignore generated MobSF reports (can be large)
+*.pdf
+*.json
+
+# Keep this gitignore and the gitkeep
+!.gitignore
+!.gitkeep

@@ -1,0 +1,283 @@
+═════════════════════════════════════════════════════════════════════════════
+TASK #9: RECOVERY FLOW VERIFICATION - EXECUTIVE SUMMARY
+═════════════════════════════════════════════════════════════════════════════
+
+STATUS: ❌ INCOMPLETE - NO RECOVERY MECHANISM IMPLEMENTED
+
+This is a CRITICAL release blocker. The app has no way for users to recover their
+account or encryption keys if they forget their password.
+
+═════════════════════════════════════════════════════════════════════════════
+FINDINGS
+═════════════════════════════════════════════════════════════════════════════
+
+REQUIREMENT #1: Recovery Key Generation Mechanism
+  Status: ❌ NOT IMPLEMENTED
+  What's Missing:
+    - No RecoveryManager class
+    - No recovery key derivation function
+    - No recovery key versioning
+  Files Needed: recovery/RecoveryManager.kt (NEW)
+
+REQUIREMENT #2: Recovery Key Backup Capability
+  Status: ❌ NOT IMPLEMENTED
+  What's Missing:
+    - No Google Drive integration
+    - No manual file export
+    - No backup management UI
+    - No recovery_backups database table
+    - No backend backup endpoints
+  Files Needed:
+    - recovery/DriveBackupProvider.kt (NEW)
+    - recovery/FileExportProvider.kt (NEW)
+    - Backend endpoints: /recovery/backup (NEW)
+
+REQUIREMENT #3: Recovery Flow (Restore Access)
+  Status: ❌ NOT IMPLEMENTED
+  What's Missing:
+    - No "Forgot Password?" flow in LoginActivity
+    - No ForgotPasswordActivity screen
+    - No password reset endpoints on backend
+    - No password_reset_tokens table
+    - No email verification flow
+    - No key re-wrapping mechanism
+  Files Needed:
+    - auth/ForgotPasswordActivity.kt (NEW)
+    - Backend: POST /auth/password-reset/start (NEW)
+    - Backend: POST /auth/password-reset/verify (NEW)
+    - Backend: POST /auth/password-reset/complete (NEW)
+
+REQUIREMENT #4: Recovery Key Protection
+  Status: ⚠️  THEORY EXISTS, IMPLEMENTATION MISSING
+  What's Implemented:
+    - MasterKeyManager.kt uses AES-256-GCM for key wrapping ✅
+    - Argon2id key derivation (19MB, 3 iterations) ✅
+    - NIST 800-38D compliance ✅
+  What's Missing:
+    - No recovery key generation
+    - No encryption of key bundles
+    - No secure storage of recovery artifacts
+
+═════════════════════════════════════════════════════════════════════════════
+CURRENT STATE OF KEY ARCHITECTURE
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT IS IMPLEMENTED ✅
+  Password
+      ↓
+  [Argon2id: m=19456KB, t=3, p=1]
+      ↓
+  Master Key (32 bytes, in-memory only, never persisted)
+      ↓
+  Wraps X25519 Private Key (AES-256-GCM)
+      ↓
+  Stored on server as encrypted_private_key + master_key_salt
+
+WHAT IS MISSING ❌
+  [NO RECOVERY PATH]
+
+  If user forgets password:
+    → Master key cannot be re-derived without password
+    → Wrapped X25519 key becomes inaccessible
+    → Video keys cannot be decrypted
+    → All cloud videos become unreadable
+    → USER DATA IS LOST FOREVER
+
+═════════════════════════════════════════════════════════════════════════════
+REAL RISK
+═════════════════════════════════════════════════════════════════════════════
+
+Current Scenarios:
+  Forget password      → 🔴 Data lost forever (no recovery possible)
+  Reinstall app        → 🔴 Old keys lost (new master key generated)
+  New phone            → 🔴 No recovery mechanism exists
+  Device seized        → 🔴 Recovery key only on device (not backed up)
+
+Required Scenarios (After Implementation):
+  Forget password      → ✅ Can recover with recovery code
+  Reinstall app        → ✅ Keys restored from backup
+  New phone            → ✅ Can import recovery key from backup
+  Device seized        → ✅ Recovery key stored in encrypted cloud backup
+
+═════════════════════════════════════════════════════════════════════════════
+WHAT TASK #32 COMPLETED (vs. WHAT'S STILL NEEDED)
+═════════════════════════════════════════════════════════════════════════════
+
+TASK #32: Password-Derived Master Key ✅ COMPLETED
+  ✅ Argon2id key derivation implemented
+  ✅ Master key salt generation
+  ✅ Key wrapping with AES-256-GCM
+  ✅ Server storage of salt + wrapped keys
+
+BUT TASK #32 DID NOT INCLUDE:
+  ❌ Recovery key generation
+  ❌ Backup mechanism
+  ❌ Password reset flow
+  ❌ Recovery mechanism
+
+RELATED TASK #29: Recovery Key Backup
+  Status: BLOCKED by content filter
+  (This task tried to address the gap but was blocked)
+
+═════════════════════════════════════════════════════════════════════════════
+GOOD NEWS: RESEARCH IS DONE
+═════════════════════════════════════════════════════════════════════════════
+
+The codebase contains EXCELLENT research on recovery approaches:
+
+📄 /docs/architecture/key-recovery-research.md (576 lines)
+   - Analysis of Block Store, Google Drive, Manual Export, iCloud
+   - Recommendations: Google Drive (primary) + Manual Export (secondary)
+   - Implementation outline with code examples
+   - Security considerations and error handling
+
+📄 /research/key-recovery-comparison.md (810 lines)
+   - How Signal, WhatsApp, ProtonMail, 1Password handle recovery
+   - Academic research on recovery codes and best practices
+   - Lessons learned from crypto wallets (Bitcoin key loss = $150B)
+   - Recommendations for hybrid approach
+
+DECISION ALREADY MADE:
+  Primary:   Google Drive auto-backup with password-encrypted key bundle
+  Secondary: Manual export via file sharing
+  Future:    Trusted contacts recovery (aligns with existing trusted contacts)
+
+═════════════════════════════════════════════════════════════════════════════
+ESTIMATED IMPLEMENTATION EFFORT
+═════════════════════════════════════════════════════════════════════════════
+
+Phase 1: Recovery Key Backup (PRIORITY 1 - MUST HAVE FOR LAUNCH)
+  Time: 2-3 weeks
+  Effort: 20-25 story points
+  Includes: Key bundle creation, encryption, server backup, UI
+
+Phase 2: Password Reset Flow (PRIORITY 1 - MUST HAVE FOR LAUNCH)
+  Time: 2-3 weeks
+  Effort: 20-25 story points
+  Includes: Email verification, token management, key re-wrapping
+
+Phase 3: Google Drive Integration (PRIORITY 2 - STRETCH GOAL)
+  Time: 1-2 weeks
+  Effort: 15-20 story points
+  Includes: OAuth integration, auto-sync, restore
+
+TOTAL: 4-6 weeks for complete recovery system
+
+═════════════════════════════════════════════════════════════════════════════
+FILES THAT EXIST & WORK
+═════════════════════════════════════════════════════════════════════════════
+
+✅ MasterKeyManager.kt
+   - Derives master key from password (Argon2id)
+   - Wraps/unwraps keys with AES-256-GCM
+   - Manages salt generation and encoding
+
+✅ KeyManager.kt
+   - Generates video keys and signing keys
+   - Derives chunk keys from video key (HKDF)
+
+✅ UserKeyManager.kt
+   - Generates X25519 keypairs
+   - Wraps private key with master key
+
+✅ LocalBackupManager.kt
+   - Manages local encrypted chunk storage
+   - NOT for recovery keys, but for local backup of chunks
+
+═════════════════════════════════════════════════════════════════════════════
+FILES THAT NEED TO BE CREATED
+═════════════════════════════════════════════════════════════════════════════
+
+NEW FILES NEEDED:
+
+App Layer:
+  □ recovery/RecoveryManager.kt
+  □ recovery/KeyBundle.kt
+  □ recovery/KeyBundleEncryption.kt
+  □ recovery/DriveBackupProvider.kt
+  □ recovery/FileExportProvider.kt
+  □ auth/ForgotPasswordActivity.kt
+  □ auth/RecoverySetupActivity.kt (first launch)
+  □ res/layout/activity_forgot_password.xml
+  □ res/layout/activity_recovery_setup.xml
+
+Backend:
+  □ routes/auth/passwordReset.ts
+  □ routes/recovery/backup.ts
+  □ migrations/new table: recovery_backups
+  □ migrations/new table: password_reset_tokens
+
+═════════════════════════════════════════════════════════════════════════════
+KEY DECISIONS ALREADY MADE (from research)
+═════════════════════════════════════════════════════════════════════════════
+
+Recovery Password ≠ Account Password
+  - Two separate passwords for defense in depth
+  - Protects against phishing of one compromising both
+
+Argon2id for Recovery Key Derivation
+  - Same as master key (m=19456KB, t=3, p=1)
+  - Mobile-safe parameters
+
+AES-256-GCM for Key Bundle Encryption
+  - Same cipher as master key wrapping
+  - NIST 800-38D compliant
+
+Google Drive as Primary Backup
+  - Automatic, no user action needed
+  - App-specific folder (hidden from user)
+  - Scales to unlimited videos (no size limits)
+
+Manual Export as Fallback
+  - For users without Google accounts
+  - User controls storage location
+  - Encrypted file can be moved anywhere
+
+═════════════════════════════════════════════════════════════════════════════
+RELEASE BLOCKERS
+═════════════════════════════════════════════════════════════════════════════
+
+CANNOT LAUNCH TO PRODUCTION without:
+
+1. ✅ Password → Master Key (DONE)
+2. ❌ Master Key → Recovery Backup (NEEDED)
+3. ❌ Password Reset Flow (NEEDED)
+4. ❌ Recovery Key → Key Restoration (NEEDED)
+5. ❌ Automated Backup to Drive (NICE TO HAVE)
+
+Without these, users lose all data if they:
+  - Forget their password
+  - Reinstall the app
+  - Get a new phone
+  - Have their device seized
+
+This violates Witness's core mission: preserve evidence
+
+═════════════════════════════════════════════════════════════════════════════
+CONCLUSION
+═════════════════════════════════════════════════════════════════════════════
+
+Recovery flow is NOT IMPLEMENTED.
+
+All requirements are 0% complete:
+  ❌ Recovery key generation: NOT IMPLEMENTED
+  ❌ Recovery key backup: NOT IMPLEMENTED
+  ❌ Recovery flow: NOT IMPLEMENTED
+  ❌ Recovery key protection: THEORY EXISTS, CODE MISSING
+
+This is a CRITICAL release blocker.
+
+RECOMMENDATION: Mark as "NEEDS IMPLEMENTATION" and create new task to
+implement complete account recovery system (4-6 weeks, 55-70 story points).
+
+═════════════════════════════════════════════════════════════════════════════
+REFERENCE DOCUMENTS
+═════════════════════════════════════════════════════════════════════════════
+
+Full audit: /TASK-9-RECOVERY-FLOW-AUDIT.md
+Research: /docs/architecture/key-recovery-research.md
+Comparison: /research/key-recovery-comparison.md
+Auth arch: /docs/architecture/auth-system.md
+Database: /witness-validation/backend/schema.sql
+
+═════════════════════════════════════════════════════════════════════════════

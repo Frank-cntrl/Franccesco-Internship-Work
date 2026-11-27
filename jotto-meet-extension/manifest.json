@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "Jotto QR Overlay",
+  "version": "1.2.0",
+  "description": "Overlay QR codes and video queue on your camera feed during Google Meet and Microsoft Teams calls",
+  "permissions": ["storage", "sidePanel"],
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "host_permissions": ["https://*/"],
+  "externally_connectable": {
+    "matches": [
+      "http://localhost/*",
+      "https://*.jotto.me/*",
+      "https://*.zoom.us/*"
+    ]
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["lib/video-store.js", "assets/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "action": {
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "48": "assets/icon-48.png",
+      "128": "assets/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon-16.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*", "https://teams.microsoft.com/*", "https://teams.live.com/*", "https://teams.cloud.microsoft.com/*", "https://teams.cloud.microsoft/*"],
+      "js": ["lib/qrcode.min.js", "content/hook.js"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://meet.google.com/*", "https://teams.microsoft.com/*", "https://teams.live.com/*", "https://teams.cloud.microsoft.com/*", "https://teams.cloud.microsoft/*"],
+      "js": ["content/bridge.js"],
+      "world": "ISOLATED",
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["http://localhost/*", "https://*.jotto.me/*", "https://*.zoom.us/*"],
+      "js": ["content/connector.js"],
+      "world": "ISOLATED",
+      "run_at": "document_idle"
+    }
+  ]
+}

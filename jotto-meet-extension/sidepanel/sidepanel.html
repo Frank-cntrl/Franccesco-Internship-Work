@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jotto QR Overlay</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <div class="logo">
+        <img src="../assets/jotto-logo.svg" alt="Jotto" height="24">
+        <h1>QR Overlay</h1>
+      </div>
+      <div class="status" id="status">
+        <span class="status-dot"></span>
+        <span id="status-text">Ready</span>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tabs">
+      <button class="tab active" data-tab="qr">Overlay</button>
+      <button class="tab" data-tab="responses">
+        Responses
+        <span class="tab-badge" id="response-badge" style="display:none">0</span>
+      </button>
+      <button class="tab" data-tab="queue">
+        Queue
+        <span class="tab-badge" id="video-badge" style="display:none">0</span>
+      </button>
+      <button class="tab" data-tab="connect">Connect</button>
+    </div>
+
+    <!-- Overlay Tab -->
+    <div class="tab-content active" id="tab-qr">
+      <!-- Presets Panel -->
+      <div class="section" id="presets-panel">
+        <label>Presets</label>
+        <div id="presets-list" class="presets-list">
+          <p class="hint" style="text-align:center;padding:8px">No saved presets</p>
+        </div>
+        <div id="preset-save-row" style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn primary" id="save-preset-btn" style="flex:1;padding:8px 12px;font-size:12px">Save as Preset</button>
+          <input type="text" id="preset-name-input" placeholder="Preset name" maxlength="40" style="display:none;flex:1">
+          <button class="btn primary" id="confirm-save-preset-btn" style="display:none;flex:0;padding:8px 12px;font-size:12px;white-space:nowrap">Save</button>
+          <button class="btn hide-btn" id="cancel-save-preset-btn" style="display:none;flex:0;padding:8px 10px;font-size:12px">Cancel</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <label for="qr-url">QR Code URL</label>
+        <input type="url" id="qr-url" placeholder="https://your-survey-link.com" value="https://jotto.me" list="link-suggestions">
+        <datalist id="link-suggestions"></datalist>
+        <p class="hint">The URL encoded in the QR code</p>
+      </div>
+
+      <div class="section">
+        <label for="banner-text">Banner Text</label>
+        <input type="text" id="banner-text" placeholder="Tell us you love pickleball!" maxlength="100">
+        <p class="hint">Message displayed in the banner</p>
+      </div>
+
+      <!-- Banner Style (collapsible) -->
+      <div class="collapsible-section" id="section-banner-style">
+        <div class="collapsible-header" data-section="banner-style">
+          <span>Banner Style</span>
+          <span class="collapsible-arrow">&#9662;</span>
+        </div>
+        <div class="collapsible-body">
+          <div class="section">
+            <label>Banner Position</label>
+            <div class="position-pills">
+              <button class="pos-pill active" data-pos="bottom">Bottom</button>
+              <button class="pos-pill" data-pos="top">Top</button>
+            </div>
+          </div>
+
+          <div class="section">
+            <label>Banner Color</label>
+            <div style="display:flex;align-items:center;gap:10px">
+              <input type="color" id="banner-color" value="#1e3750" style="width:40px;height:32px;border:none;border-radius:6px;cursor:pointer;background:transparent">
+              <span class="hint" id="banner-color-label" style="margin:0">#1e3750</span>
+            </div>
+          </div>
+
+          <div class="section">
+            <label>Banner Size</label>
+            <input type="range" id="banner-size" min="8" max="35" value="20">
+          </div>
+
+          <div class="section">
+            <label>Banner Opacity</label>
+            <input type="range" id="banner-opacity" min="20" max="100" value="85">
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Layout (collapsible) -->
+      <div class="collapsible-section" id="section-content-layout">
+        <div class="collapsible-header" data-section="content-layout">
+          <span>Content Layout</span>
+          <span class="collapsible-arrow">&#9662;</span>
+        </div>
+        <div class="collapsible-body">
+          <div class="section">
+            <label>QR Position</label>
+            <input type="range" id="qr-position" min="0" max="100" value="5">
+            <p class="hint">Horizontal placement along the banner</p>
+          </div>
+
+          <div class="section">
+            <label>QR Size</label>
+            <input type="range" id="qr-size" min="50" max="150" value="100">
+            <p class="hint">Scale of QR code within the banner</p>
+          </div>
+
+          <div class="section">
+            <label>Text Position</label>
+            <input type="range" id="text-position" min="0" max="100" value="50">
+            <p class="hint">Horizontal placement along the banner</p>
+          </div>
+
+          <div class="section">
+            <label>Text Size</label>
+            <input type="range" id="text-size" min="50" max="150" value="100">
+            <p class="hint">Scale of banner text</p>
+          </div>
+
+          <div class="section">
+            <label>Logos</label>
+            <div id="logos-list"></div>
+            <button class="btn hide-btn" id="add-logo-btn" style="margin-top:8px;padding:8px 12px;font-size:12px;width:100%">+ Add Logo</button>
+            <input type="file" id="logo-file-input" accept="image/*" style="display:none">
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlap Warning -->
+      <div id="overlap-warning" class="overlap-warning" style="display:none">
+        <span class="overlap-icon">&#9888;</span>
+        <span>Your QR code or assets may be obscured by the participant's name in Google Meet</span>
+      </div>
+
+      <!-- Full Video Notice -->
+      <div id="fullvideo-notice" class="fullvideo-notice" style="display:none">
+        <span class="fullvideo-icon">&#9888;</span>
+        <span>Could not auto-enable "Show full video". Enable it manually via your self-view tile's <b>...</b> menu in Google Meet.</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="toggle-btn">Show Overlay</button>
+      </div>
+
+      <div class="section" id="preview-section">
+        <label>Layout Preview</label>
+        <div class="layout-preview" id="layout-preview">
+          <div class="layout-name-badge">Name</div>
+          <div class="layout-banner" id="layout-banner">
+            <div class="layout-qr" id="layout-qr"></div>
+            <div class="layout-text" id="layout-text"></div>
+            <div class="layout-logos" id="layout-logos"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Responses Tab -->
+    <div class="tab-content" id="tab-responses">
+      <div class="section">
+        <label for="webhook-url">Portal URL</label>
+        <input type="url" id="webhook-url" placeholder="https://your-portal.vercel.app">
+        <p class="hint">Your integration portal base URL</p>
+      </div>
+      <div class="section">
+        <label for="webhook-token">Webhook Token</label>
+        <input type="text" id="webhook-token" placeholder="your-webhook-token">
+        <p class="hint">Found in your integration portal dashboard</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="connect-webhook-btn">Connect</button>
+      </div>
+
+      <!-- Response Overlay Settings (shown when a response is on screen) -->
+      <div id="response-overlay-settings" style="display:none">
+        <div class="section">
+          <label>Response Position <span style="font-weight:400;text-transform:none">(drag to move)</span></label>
+          <div class="position-area" id="response-position-area">
+            <div class="position-handle" id="response-position-handle"></div>
+          </div>
+        </div>
+        <div class="section">
+          <label>Response Size</label>
+          <input type="range" id="response-overlay-size" min="30" max="100" value="50">
+        </div>
+      </div>
+
+      <div id="responses-list" class="responses-list">
+        <div class="empty-state" id="responses-empty-state">
+          <p>No responses yet.</p>
+          <p class="hint">Connect your webhook token above, then responses will appear here in real time.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Queue Tab -->
+    <div class="tab-content" id="tab-queue">
+      <!-- Remote Pairing Section -->
+      <div class="section" id="pair-section">
+        <label>Remote Pairing</label>
+        <div id="pair-disconnected">
+          <p class="hint" style="margin-bottom:8px">Enter a pairing code from the Jotto Editor to connect across devices.</p>
+          <div style="display:flex;gap:6px">
+            <input type="text" id="pair-code-input" placeholder="JOTTO-ABC-DEF" style="flex:1;text-transform:uppercase;font-family:monospace;letter-spacing:1px">
+            <button class="btn primary" id="pair-join-btn" style="flex:0;padding:10px 16px;white-space:nowrap">Join</button>
+          </div>
+          <p class="hint pair-error" id="pair-error" style="color:#e74c5e;display:none"></p>
+        </div>
+        <div id="pair-connected" style="display:none">
+          <div class="pair-status-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <span class="pair-dot"></span>
+              <span style="font-size:13px;font-weight:600;color:#4ade80">Paired</span>
+              <span id="pair-code-display" style="font-family:monospace;font-size:12px;color:#888;margin-left:auto"></span>
+            </div>
+            <p class="hint" style="margin-bottom:8px">Syncing queue from remote editor. Videos are downloaded automatically.</p>
+            <button class="btn hide-btn" id="pair-leave-btn" style="padding:6px 12px;font-size:11px">Disconnect</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Overlay Settings -->
+      <div class="section" id="video-overlay-settings">
+        <label>Overlay Position <span style="font-weight:400;text-transform:none">(drag to move)</span></label>
+        <div class="position-area" id="video-position-area">
+          <div class="position-handle" id="video-position-handle"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <label>Overlay Size</label>
+        <input type="range" id="video-overlay-size" min="3" max="60" value="25">
+      </div>
+
+      <!-- Audio Volume Controls -->
+      <div class="section">
+        <label>Mic Volume</label>
+        <input type="range" id="mic-volume" min="0" max="100" value="100">
+      </div>
+
+      <div class="section">
+        <label>Overlay Volume</label>
+        <input type="range" id="overlay-volume" min="0" max="100" value="100">
+      </div>
+
+      <!-- Queue Section -->
+      <div class="section" id="queue-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <label style="margin-bottom:0">Playback Queue</label>
+          <button class="btn primary" id="start-queue-btn" style="flex:0;padding:6px 14px;font-size:12px;white-space:nowrap">Start Queue</button>
+        </div>
+        <div class="media-controls" id="media-controls">
+          <button class="media-btn" id="skip-back-btn" title="Previous">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button class="media-btn primary" id="play-pause-btn" title="Play">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="play-icon"><polygon points="5,3 19,12 5,21"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="pause-icon" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button class="media-btn" id="skip-next-btn" title="Next">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+          <button class="media-btn danger" id="stop-btn" title="Stop">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          </button>
+        </div>
+        <div id="queue-list" class="responses-list" style="max-height:200px">
+          <div class="empty-state" id="queue-empty-state">
+            <p>Queue is empty.</p>
+            <p class="hint">Use the Jotto Editor to add videos to the queue.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Connect Tab -->
+    <div class="tab-content" id="tab-connect">
+      <div class="section" id="connect-section">
+        <div id="connect-disconnected">
+          <p class="hint" style="margin-bottom:12px">Scan this QR code on your phone to connect a mobile remote control.</p>
+          <div class="connect-qr-wrap" id="connect-qr-wrap" style="display:none">
+            <canvas id="connect-qr-canvas"></canvas>
+          </div>
+          <p class="hint connect-code-text" id="connect-code-display" style="display:none"></p>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn primary" id="connect-generate-btn">Generate Code</button>
+          </div>
+        </div>
+        <div id="connect-connected" style="display:none">
+          <div class="pair-status-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <span class="pair-dot"></span>
+              <span style="font-size:13px;font-weight:600;color:#4ade80">Mobile Connected</span>
+            </div>
+            <p class="hint" style="margin-bottom:8px">Your mobile device is connected as a remote control.</p>
+            <p id="connect-code-paired" style="font-family:monospace;font-size:12px;color:#888;margin-bottom:8px"></p>
+            <button class="btn hide-btn" id="connect-disconnect-btn">Disconnect</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../lib/qrcode.min.js"></script>
+  <script src="../lib/video-queue.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

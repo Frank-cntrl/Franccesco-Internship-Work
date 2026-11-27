@@ -1,0 +1,343 @@
+═════════════════════════════════════════════════════════════════════════════
+TASK #9: QUICK REFERENCE - WHAT EXISTS vs WHAT'S MISSING
+═════════════════════════════════════════════════════════════════════════════
+
+REQUIREMENT #1: RECOVERY KEY GENERATION MECHANISM
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT EXISTS:
+  ✅ MasterKeyManager.kt
+     - Generates salt (generateSalt())
+     - Derives key from password (deriveMasterKey())
+     - Wraps keys with master key (wrapKey())
+     - Decodes salt (decodeSalt())
+
+WHAT'S MISSING:
+  ❌ RecoveryManager class
+  ❌ Recovery key derivation (separate from master key)
+  ❌ Recovery password input/validation
+  ❌ Recovery key format specification
+  ❌ Integration with key generation flow
+
+HOW IT SHOULD WORK:
+  Step 1: User enters recovery password (separate from account password)
+  Step 2: RecoveryManager.generateRecoveryKey(password) → recoveryKey
+  Step 3: Use Argon2id to derive key from recovery password
+  Step 4: Store recoveryKey in memory during recovery setup
+
+LOCATION TO IMPLEMENT:
+  📁 recovery/RecoveryManager.kt (NEW)
+     - generateRecoveryKey(password: String): ByteArray
+     - validateRecoveryPassword(password: String): Boolean
+
+═════════════════════════════════════════════════════════════════════════════
+REQUIREMENT #2: RECOVERY KEY BACKUP CAPABILITY
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT EXISTS:
+  ✅ MasterKeyManager.wrapKey() - can encrypt any key material
+  ✅ LocalBackupManager.kt - manages local storage
+  ✅ Database schema - basic user & key storage
+
+WHAT'S MISSING:
+
+  MOBILE APP:
+    ❌ RecoveryManager.createKeyBundle()
+    ❌ RecoveryManager.encryptBundle()
+    ❌ DriveBackupProvider.kt (Google Drive integration)
+    ❌ FileExportProvider.kt (manual export)
+    ❌ UI: Recovery Setup screen (first launch)
+    ❌ UI: Backup status in Settings
+    ❌ UI: Manual backup button
+
+  BACKEND:
+    ❌ POST /recovery/backup (upload encrypted bundle)
+    ❌ GET /recovery/backup (retrieve bundle)
+    ❌ DELETE /recovery/backup (delete backup)
+    ❌ Table: recovery_backups
+    ❌ Column: backup_status on users table
+
+KEY BUNDLE FORMAT (NEEDED):
+  {
+    "version": 1,
+    "createdAt": <timestamp>,
+    "salt": <base64>,               // For Argon2id
+    "nonce": <base64>,              // For AES-GCM
+    "encryptedPayload": <base64>,   // All video keys encrypted
+    "payloadHash": <base64>,        // SHA-256 for verification
+    "videoIds": [...]               // List of included videos
+  }
+
+LOCATIONS TO IMPLEMENT:
+  📁 recovery/RecoveryManager.kt
+     - createKeyBundle(videoKeys, signingKeys): KeyBundle
+  📁 recovery/KeyBundle.kt (NEW)
+     - Data class with serialization
+  📁 recovery/DriveBackupProvider.kt (NEW)
+     - uploadBackup(bundle: KeyBundle): Result
+     - downloadBackup(): Result
+  📁 recovery/FileExportProvider.kt (NEW)
+     - exportToFile(bundle: KeyBundle): File
+  📁 Backend: routes/recovery/backup.ts
+     - POST /recovery/backup
+     - GET /recovery/backup
+     - DELETE /recovery/backup
+
+═════════════════════════════════════════════════════════════════════════════
+REQUIREMENT #3: RECOVERY FLOW (RESTORE ACCESS)
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT EXISTS:
+  ✅ LoginActivity.kt - email/password login
+  ✅ AuthService.kt - API calls to backend
+  ✅ TokenManager.kt - token storage
+  ✅ Master key derivation (MasterKeyManager)
+  ✅ Key unwrapping (MasterKeyManager.unwrapKey())
+
+WHAT'S MISSING:
+
+  MOBILE APP - LOGIN FLOW:
+    ❌ "Forgot password?" link in LoginActivity
+    ❌ ForgotPasswordActivity.kt (NEW)
+    ❌ UI: Email entry screen
+    ❌ UI: Email verification (6-digit code)
+    ❌ UI: Recovery key entry (if using manual export)
+    ❌ UI: New password setup
+    ❌ UI: Keys automatically restored
+    ❌ Logic: Email verification with backend
+    ❌ Logic: Recovery key validation
+    ❌ Logic: Key re-wrapping with new password
+
+  MOBILE APP - AFTER PASSWORD RESET:
+    ❌ Auto-unwrap stored keys with old password (verify)
+    ❌ Retrieve backup bundle from server
+    ❌ Decrypt bundle with recovery key
+    ❌ Re-wrap all keys with new master key
+    ❌ Auto-login after recovery complete
+
+  BACKEND:
+    ❌ POST /auth/password-reset/start
+       - Input: email
+       - Output: send verification email with 6-digit code
+    ❌ POST /auth/password-reset/verify
+       - Input: email, code, recovery_key (optional)
+       - Output: reset_token (single-use, 24hr expiry)
+    ❌ POST /auth/password-reset/complete
+       - Input: reset_token, new_password
+       - Output: new access_token, refresh_token
+    ❌ POST /auth/password-change
+       - Input: old_password, new_password
+       - Output: re-wrapped keys
+    ❌ Table: password_reset_tokens
+    ❌ Email service integration for reset codes
+
+RECOVERY FLOW SEQUENCE (NEEDED):
+
+  User clicks "Forgot password?" in LoginActivity
+    ↓
+  Navigates to ForgotPasswordActivity
+    ↓
+  Enters email → Backend sends 6-digit code to email
+    ↓
+  User enters 6-digit code (verification)
+    ↓
+  If manual export user: Enter recovery key from file
+  If Drive backup user: App retrieves backup automatically
+    ↓
+  Decrypt key bundle with recovery key
+    ↓
+  Verify bundle integrity (check hash)
+    ↓
+  User sets new account password
+    ↓
+  App re-wraps all video keys with new master key
+    ↓
+  Send new password + re-wrapped keys to backend
+    ↓
+  Receive new auth tokens
+    ↓
+  Auto-login to HomeActivity
+
+LOCATIONS TO IMPLEMENT:
+  📁 auth/ForgotPasswordActivity.kt (NEW)
+  📁 auth/PasswordResetViewModel.kt (NEW)
+  📁 res/layout/activity_forgot_password.xml (NEW)
+  📁 Backend: routes/auth/passwordReset.ts (NEW)
+  📁 Backend: services/EmailService.ts (NEW for reset codes)
+  📁 Backend: migrations/create_password_reset_tokens.sql (NEW)
+
+═════════════════════════════════════════════════════════════════════════════
+REQUIREMENT #4: RECOVERY KEY PROTECTION
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT EXISTS:
+  ✅ MasterKeyManager.wrapKey() uses AES-256-GCM (NIST 800-38D compliant)
+  ✅ Argon2id implementation (memory-hard, GPU-resistant)
+  ✅ Proper key derivation with salt
+  ✅ Android Keystore (could be used for additional protection)
+
+WHAT'S MISSING:
+
+  MOBILE LAYER:
+    ❌ No plaintext keys ever written to disk
+    ❌ No logging of recovery keys
+    ❌ Clear keys from memory after use
+    ❌ No recovery key in crash reports
+
+  NETWORK LAYER:
+    ❌ HTTPS enforcement (should be default)
+    ❌ Certificate pinning (optional)
+    ❌ No recovery key in URL parameters
+    ❌ Use POST (not GET) for sensitive data
+
+  SERVER LAYER:
+    ❌ Recovery code rotation
+    ❌ Rate limiting on recovery attempts (max 5/day)
+    ❌ Email notification of recovery attempts
+    ❌ Exponential backoff on failures
+    ❌ Account lockout after failed attempts
+    ❌ Audit logging of recovery actions
+
+  ENCRYPTION SPECIFICS (NEEDED):
+    ❌ Recovery password: NEVER stored, only hashed for verification
+    ❌ Argon2id params: m=19456KB, t=3, p=1 (same as master key)
+    ❌ AES-256-GCM for bundle encryption
+    ❌ Fresh random nonce for each bundle encryption
+    ❌ Authenticated encryption (cannot decrypt without correct key)
+
+SECURITY REQUIREMENTS TO IMPLEMENT:
+  1. Rate limit recovery attempts
+  2. Require email verification
+  3. One-time-use reset tokens
+  4. 24-hour token expiration
+  5. No recovery password storage
+  6. Atomic key re-wrapping
+  7. Audit logging of recovery events
+  8. User notification of recovery attempt
+
+═════════════════════════════════════════════════════════════════════════════
+DATABASE SCHEMA CHANGES NEEDED
+═════════════════════════════════════════════════════════════════════════════
+
+NEW TABLE: recovery_backups
+  id TEXT PRIMARY KEY
+  user_id TEXT NOT NULL (FK: users)
+  encrypted_bundle TEXT NOT NULL       -- Full key bundle (encrypted)
+  salt TEXT NOT NULL                   -- For Argon2id (not sensitive)
+  created_at INTEGER NOT NULL
+  updated_at INTEGER NOT NULL
+  backup_location TEXT                 -- 'server', 'google_drive', 'file'
+  last_attempt_at INTEGER
+  next_available_at INTEGER            -- Rate limiting
+
+NEW TABLE: password_reset_tokens
+  id TEXT PRIMARY KEY
+  user_id TEXT NOT NULL (FK: users)
+  token TEXT NOT NULL UNIQUE           -- Single-use token
+  expires_at INTEGER NOT NULL          -- 24 hours
+  used_at INTEGER                      -- Set when consumed
+  email_sent_at INTEGER                -- When reset email was sent
+  attempt_count INTEGER DEFAULT 0      -- For rate limiting
+
+MODIFIED TABLE: users
+  ADD backup_status TEXT               -- 'protected', 'unprotected'
+  ADD last_backup_at INTEGER
+  ADD recovery_attempts_count INTEGER
+  ADD recovery_locked_until INTEGER    -- Rate limiting
+
+═════════════════════════════════════════════════════════════════════════════
+TESTING CHECKLIST
+═════════════════════════════════════════════════════════════════════════════
+
+UNIT TESTS:
+  ❌ RecoveryManager.generateRecoveryKey() → correct Argon2id
+  ❌ KeyBundle serialization/deserialization
+  ❌ Bundle encryption/decryption with recovery key
+  ❌ Hash verification (detect tampering)
+  ❌ Password reset token generation/validation
+
+INTEGRATION TESTS:
+  ❌ Signup → Generate backup → Backup created
+  ❌ Forget password → Email code received
+  ❌ Email code → Set new password → Keys re-wrapped
+  ❌ Manual export → Import on new device
+  ❌ Google Drive backup → Auto-restore on new device
+
+SECURITY TESTS:
+  ❌ Brute force protection (max 5 attempts)
+  ❌ Token expiration (24 hours)
+  ❌ No recovery key in logs
+  ❌ No plaintext keys in crash reports
+  ❌ Rate limiting enforcement
+
+EDGE CASES:
+  ❌ Recovery with no backup stored
+  ❌ Corrupted key bundle
+  ❌ Wrong recovery key entry
+  ❌ Concurrent recovery attempts
+  ❌ Network failure during recovery
+  ❌ Key bundle version mismatch
+
+═════════════════════════════════════════════════════════════════════════════
+IMPLEMENTATION ROADMAP
+═════════════════════════════════════════════════════════════════════════════
+
+WEEK 1: Recovery Key Infrastructure
+  □ RecoveryManager.kt (key generation, bundle creation)
+  □ KeyBundle.kt (serialization)
+  □ Encryption/decryption logic
+
+WEEK 2: Server-Side Backup
+  □ Database tables (recovery_backups, password_reset_tokens)
+  □ POST /recovery/backup endpoint
+  □ GET /recovery/backup endpoint
+
+WEEK 3: Password Reset Backend
+  □ POST /auth/password-reset/start (email verification)
+  □ POST /auth/password-reset/verify (code validation)
+  □ POST /auth/password-reset/complete (new password)
+  □ Key re-wrapping logic
+
+WEEK 4: Mobile UI - Recovery Setup
+  □ RecoverySetupActivity.kt (first launch)
+  □ Recovery password entry
+  □ Manual export or Drive selection
+
+WEEK 5: Mobile UI - Password Reset
+  □ ForgotPasswordActivity.kt
+  □ Email verification flow
+  □ Recovery key entry
+  □ New password setup
+
+WEEK 6: Integration & Testing
+  □ End-to-end testing
+  □ Security testing
+  □ Edge case handling
+  □ Google Drive integration (if time)
+
+═════════════════════════════════════════════════════════════════════════════
+SUMMARY
+═════════════════════════════════════════════════════════════════════════════
+
+WHAT WORKS:
+  ✅ Password → Master Key derivation (Argon2id)
+  ✅ Master Key → Key wrapping (AES-256-GCM)
+  ✅ Database schema for storing encrypted keys
+  ✅ Server has salt + encrypted keys
+
+WHAT'S COMPLETELY MISSING:
+  ❌ Recovery key generation
+  ❌ Key bundle creation
+  ❌ Backup mechanism (Drive, file export)
+  ❌ Password reset flow
+  ❌ Key recovery/restoration
+  ❌ All supporting UI screens
+  ❌ Email verification
+  ❌ Rate limiting & security controls
+
+RELEASE READINESS: 🔴 CRITICAL BLOCKER
+
+Cannot launch without recovery mechanism.
+Estimated 4-6 weeks to implement completely.
+
+═════════════════════════════════════════════════════════════════════════════

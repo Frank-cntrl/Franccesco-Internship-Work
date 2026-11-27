@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jotto Video Editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <main id="editor">
+    <!-- Top bar -->
+    <header id="topbar">
+      <div class="topbar-left">
+        <img src="../assets/jotto-logo.svg" alt="Jotto" height="20">
+        <h1>Video Editor</h1>
+        <span id="duration-label" class="meta-label"></span>
+      </div>
+      <div class="topbar-right">
+        <button id="undo-btn" class="icon-btn" title="Undo (Ctrl+Z)" disabled>&#x21A9;</button>
+        <button id="redo-btn" class="icon-btn" title="Redo (Ctrl+Shift+Z)" disabled>&#x21AA;</button>
+        <button id="add-queue-btn" class="primary-btn" disabled>Add to Queue</button>
+      </div>
+    </header>
+
+    <!-- Main area -->
+    <div id="main-area">
+      <!-- Video preview -->
+      <div id="preview-area">
+        <div id="video-container">
+          <div id="loading-state">
+            <div class="spinner"></div>
+            <p>Loading video...</p>
+          </div>
+          <video id="video" style="display:none"></video>
+          <!-- Watermark overlay -->
+          <div id="watermark-overlay" style="display:none">
+            <img id="watermark-img" draggable="false" alt="">
+          </div>
+          <!-- Play/pause button -->
+          <button id="play-btn" class="play-overlay" style="display:none">&#9654;</button>
+        </div>
+
+        <!-- Timeline -->
+        <div id="timeline-section">
+          <div class="timeline-header">
+            <div class="timeline-modes">
+              <span>Timeline</span>
+              <button id="mode-scrub" class="mode-btn active">Scrub</button>
+              <button id="mode-cut" class="mode-btn">Cut</button>
+            </div>
+            <span id="edited-duration-label" class="meta-label"></span>
+          </div>
+          <div id="cut-hint" style="display:none">Drag on timeline to mark sections to cut. Drag edges to resize. Press Delete to remove selected.</div>
+          <div id="timeline-bar">
+            <!-- Keep segments, cut segments, trim handles, playhead rendered dynamically -->
+          </div>
+          <div id="time-readout">
+            <span id="time-start">0.0s</span>
+            <span id="time-current">0.0s / 0.0s</span>
+            <span id="time-end">0.0s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <aside id="sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-tab="trim">Trim</button>
+          <button class="sidebar-tab" data-tab="cuts">Cuts</button>
+          <button class="sidebar-tab" data-tab="watermark">Watermark</button>
+        </div>
+
+        <div class="sidebar-content">
+          <!-- Trim tab -->
+          <div class="sidebar-panel active" id="panel-trim">
+            <div class="field">
+              <label>Start Time (s)</label>
+              <input type="number" id="trim-start" min="0" step="0.1" value="0">
+            </div>
+            <div class="field">
+              <label>End Time (s)</label>
+              <input type="number" id="trim-end" min="0" step="0.1" value="0">
+            </div>
+          </div>
+
+          <!-- Cuts tab -->
+          <div class="sidebar-panel" id="panel-cuts">
+            <div id="cuts-list">
+              <p class="hint-text">No cuts yet. Switch to <strong>Cut</strong> mode on the timeline and drag to mark sections to remove.</p>
+            </div>
+            <button id="clear-cuts-btn" class="text-btn" style="display:none">Clear all cuts</button>
+          </div>
+
+          <!-- Watermark tab -->
+          <div class="sidebar-panel" id="panel-watermark">
+            <div class="field">
+              <label>Watermark Image</label>
+              <input type="file" id="watermark-file" accept="image/*">
+              <p class="hint-text">Upload an image to overlay on the video. Drag it on the preview to reposition.</p>
+            </div>
+            <div class="field">
+              <label class="inline-label">
+                <input type="checkbox" id="watermark-enabled"> Enable watermark
+              </label>
+            </div>
+            <div class="field">
+              <label>Opacity</label>
+              <div class="range-row">
+                <input type="range" id="watermark-opacity" min="0" max="100" value="80">
+                <span id="watermark-opacity-value">80%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../lib/video-store.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

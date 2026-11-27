@@ -1,0 +1,116 @@
+[package]
+name = "witness-core-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+# Fuzz crate is independent from parent workspace (cargo-fuzz convention)
+[workspace]
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+witness-core = { path = "..", features = ["test-internals"] }
+aes-gcm = "0.10"
+rand = "0.8"
+hex = "0.4"
+
+[[bin]]
+name = "fuzz_decrypt_chunk"
+path = "fuzz_targets/fuzz_decrypt_chunk.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_validate_recovery_code"
+path = "fuzz_targets/fuzz_validate_recovery_code.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_unwrap_contact_video_key"
+path = "fuzz_targets/fuzz_unwrap_contact_video_key.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_parse_plaintext"
+path = "fuzz_targets/fuzz_parse_plaintext.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_encrypt_chunk"
+path = "fuzz_targets/fuzz_encrypt_chunk.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_compose_plaintext"
+path = "fuzz_targets/fuzz_compose_plaintext.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_recovery_roundtrip"
+path = "fuzz_targets/fuzz_recovery_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_wrap_contact_video_key"
+path = "fuzz_targets/fuzz_wrap_contact_video_key.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_vault_cache_roundtrip"
+path = "fuzz_targets/fuzz_vault_cache_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_signing_roundtrip"
+path = "fuzz_targets/fuzz_signing_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_provenance_json"
+path = "fuzz_targets/fuzz_provenance_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_derive_inbox_keypair"
+path = "fuzz_targets/fuzz_derive_inbox_keypair.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_encrypt_decrypt_roundtrip"
+path = "fuzz_targets/fuzz_encrypt_decrypt_roundtrip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_sharing_roundtrip"
+path = "fuzz_targets/fuzz_sharing_roundtrip.rs"
+test = false
+doc = false
+bench = false

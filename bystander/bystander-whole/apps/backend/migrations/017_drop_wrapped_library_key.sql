@@ -1,0 +1,11 @@
+-- Migration 017: Drop wrapped_library_key column
+-- This column (added in migration 013 for AM1 library sharing) stores the same
+-- artifact as wrapped_video_key (added in migration 016 for D28). D28 is
+-- authoritative. Production audit 2026-02-23 confirmed wrapped_library_key is
+-- NULL for all rows — no data loss.
+--
+-- MANDATORY PRE-MIGRATION CHECK (run before applying):
+--   wrangler d1 execute witness-db --command "SELECT COUNT(*) as non_null_count FROM videos WHERE wrapped_library_key IS NOT NULL;"
+-- Expected result: non_null_count = 0
+-- If non_null_count > 0: DO NOT APPLY. Data must be migrated to wrapped_video_key first.
+ALTER TABLE videos DROP COLUMN wrapped_library_key;

@@ -1,0 +1,103 @@
+# Resolve react_native_pods.rb with node to allow for hoisting
+require Pod::Executable.execute_command('node', ['-p',
+  'require.resolve(
+    "react-native/scripts/react_native_pods.rb",
+    {paths: [process.argv[1]]},
+  )', __dir__]).strip
+
+platform :ios, min_ios_version_supported
+prepare_react_native_project!
+
+linkage = ENV['USE_FRAMEWORKS']
+if linkage != nil
+  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+  use_frameworks! :linkage => linkage.to_sym
+end
+
+target 'mobile' do
+  config = use_native_modules!
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    # An absolute path to your application root.
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  target 'mobileTests' do
+    inherit! :complete
+    # Pods for testing
+  end
+
+  post_install do |installer|
+    # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
+    react_native_post_install(
+      installer,
+      config[:reactNativePath],
+      :mac_catalyst_enabled => false,
+      # :ccache_enabled => true
+    )
+
+    # Xcode 16.3 compatibility: Apple's libc++ removed std::char_traits<unsigned char>
+    # from ALL C++ modes. Folly uses it, and multiple RN pod targets include folly headers
+    # transitively (RCT-Folly, React-rendererdebug, React-jsinspector, etc.).
+    # Fix: write a shim header and force-include it on every C++ pod target via
+    # OTHER_CPLUSPLUSFLAGS so it's seen before any folly/STL header.
+    shim_path = File.join(installer.sandbox.root, 'char_traits_shim.h')
+    unless File.exist?(shim_path) && File.read(shim_path).include?('char_traits<unsigned char>')
+      File.write(shim_path, <<~SHIM)
+        #pragma once
+        #ifdef __cplusplus
+        #include <string>
+        namespace std {
+        template <>
+        struct char_traits<unsigned char> {
+          using char_type  = unsigned char;
+          using int_type   = int;
+          using off_type   = streamoff;
+          using pos_type   = streampos;
+          using state_type = mbstate_t;
+          static void assign(char_type& a, const char_type& b) noexcept { a = b; }
+          static bool eq(char_type a, char_type b) noexcept { return a == b; }
+          static bool lt(char_type a, char_type b) noexcept { return a < b; }
+          static int compare(const char_type* a, const char_type* b, size_t n) {
+            return memcmp(a, b, n);
+          }
+          static size_t length(const char_type* s) {
+            size_t i = 0; while (s[i] != 0) ++i; return i;
+          }
+          static const char_type* find(const char_type* s, size_t n, const char_type& c) {
+            return static_cast<const char_type*>(memchr(s, c, n));
+          }
+          static char_type* move(char_type* dst, const char_type* src, size_t n) {
+            return static_cast<char_type*>(memmove(dst, src, n));
+          }
+          static char_type* copy(char_type* dst, const char_type* src, size_t n) {
+            return static_cast<char_type*>(memcpy(dst, src, n));
+          }
+          static char_type* assign(char_type* s, size_t n, char_type c) {
+            return static_cast<char_type*>(memset(s, c, n));
+          }
+          static constexpr int_type not_eof(int_type c) noexcept { return (c == eof()) ? 0 : c; }
+          static constexpr char_type to_char_type(int_type c) noexcept { return char_type(c); }
+          static constexpr int_type to_int_type(char_type c) noexcept { return int_type(c); }
+          static constexpr bool eq_int_type(int_type a, int_type b) noexcept { return a == b; }
+          static constexpr int_type eof() noexcept { return -1; }
+        };
+        } // namespace std
+        #endif
+      SHIM
+    end
+
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |bc|
+        flags = bc.build_settings['OTHER_CPLUSPLUSFLAGS'] || ['$(inherited)']
+        flags = [flags] if flags.is_a?(String)
+        include_flag = "-include \"#{shim_path}\""
+        unless flags.include?(include_flag)
+          flags << include_flag
+          bc.build_settings['OTHER_CPLUSPLUSFLAGS'] = flags
+        end
+      end
+    end
+  end
+end

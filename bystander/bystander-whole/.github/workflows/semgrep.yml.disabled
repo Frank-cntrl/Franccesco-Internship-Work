@@ -1,0 +1,167 @@
+name: Semgrep SAST
+
+# TIER 1: PR Blocking - all security findings block merges
+# Zero tolerance policy: AI can fix issues quickly, no reason to let anything through
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+  workflow_dispatch:
+    # Manual trigger for on-demand scans
+  schedule:
+    # Run weekly comprehensive scan on Mondays at 3 AM UTC
+    - cron: '0 3 * * 1'
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    name: Static Analysis Security Testing
+
+    permissions:
+      contents: read
+      security-events: write  # For SARIF upload to GitHub Security tab
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Semgrep
+        run: pip install semgrep
+
+      - name: Run Semgrep with registry rules
+        run: |
+          # Zero tolerance: fail on ANY finding (INFO, WARNING, or ERROR)
+          semgrep scan \
+            --config auto \
+            --config .semgrep.yml \
+            --error \
+            --json \
+            --output semgrep-results.json \
+            witness-validation/
+
+      - name: Generate SARIF report
+        if: always()
+        run: |
+          semgrep scan \
+            --config auto \
+            --config .semgrep.yml \
+            --sarif \
+            --output semgrep-results.sarif \
+            witness-validation/ \
+          || true
+
+      - name: Upload SARIF to GitHub Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep-results.sarif
+
+      - name: Generate human-readable report
+        if: always()
+        run: |
+          echo "## Semgrep Security Scan Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f semgrep-results.json ]; then
+            # Count findings by severity
+            ERRORS=$(jq '[.results[] | select(.extra.severity == "ERROR")] | length' semgrep-results.json 2>/dev/null || echo "0")
+            WARNINGS=$(jq '[.results[] | select(.extra.severity == "WARNING")] | length' semgrep-results.json 2>/dev/null || echo "0")
+            INFO=$(jq '[.results[] | select(.extra.severity == "INFO")] | length' semgrep-results.json 2>/dev/null || echo "0")
+
+            echo "| Severity | Count |" >> $GITHUB_STEP_SUMMARY
+            echo "|----------|-------|" >> $GITHUB_STEP_SUMMARY
+            echo "| ERROR | $ERRORS |" >> $GITHUB_STEP_SUMMARY
+            echo "| WARNING | $WARNINGS |" >> $GITHUB_STEP_SUMMARY
+            echo "| INFO | $INFO |" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            if [ "$ERRORS" -gt 0 ]; then
+              echo "### Errors (blocking)" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              jq -r '.results[] | select(.extra.severity == "ERROR") | "- **\(.check_id)**: \(.path):\(.start.line) - \(.extra.message)"' semgrep-results.json >> $GITHUB_STEP_SUMMARY 2>/dev/null || true
+            fi
+          else
+            echo "No results file generated" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload scan results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-results
+          path: |
+            semgrep-results.json
+            semgrep-results.sarif
+          retention-days: 30
+
+      - name: Fail on any findings
+        run: |
+          # Zero tolerance: fail on ANY finding (INFO, WARNING, or ERROR)
+          if [ -f semgrep-results.json ]; then
+            TOTAL=$(jq '.results | length' semgrep-results.json 2>/dev/null || echo "0")
+            if [ "$TOTAL" -gt 0 ]; then
+              echo "::error::Semgrep found $TOTAL security issues (zero tolerance policy)"
+              exit 1
+            fi
+          fi
+
+  # Separate job for full scan (includes lower severity)
+  semgrep-full:
+    runs-on: ubuntu-latest
+    name: Full Security Audit
+    if: github.event_name == 'schedule'
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Semgrep
+        run: pip install semgrep
+
+      - name: Run comprehensive scan
+        run: |
+          echo "## Weekly Full Security Audit" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Running comprehensive scan with all rulesets..." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          semgrep scan \
+            --config auto \
+            --config p/owasp-top-ten \
+            --config p/security-audit \
+            --config p/secrets \
+            --config p/typescript \
+            --config p/kotlin \
+            --config .semgrep.yml \
+            --json \
+            --output full-audit-results.json \
+            witness-validation/ \
+          || true
+
+          if [ -f full-audit-results.json ]; then
+            TOTAL=$(jq '.results | length' full-audit-results.json)
+            echo "Total findings: $TOTAL" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload full audit results
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-security-audit
+          path: full-audit-results.json
+          retention-days: 90

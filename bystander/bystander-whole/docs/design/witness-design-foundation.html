@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witness — Design Foundation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400;1,7..72,500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   WITNESS DESIGN FOUNDATION — Developer Reference
+   ============================================================
+   Status: Living document. Source of truth for visual implementation.
+   Aesthetic: Documentary Realism — not generic security-app.
+   Philosophy: Almost no color until you press record.
+   ============================================================ */
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  /* === BACKGROUND === */
+  --bg-primary: #0C0A09;
+  --bg-surface: #1C1917;
+  --bg-elevated: #292524;
+  --border: #44403C;
+  --border-subtle: #292524;
+
+  /* === TEXT === */
+  --text-primary: #FAFAF9;
+  --text-secondary: #A8A29E;
+  --text-tertiary: #78716C;
+  --text-inverse: #0C0A09;
+
+  /* === BRAND === */
+  --brand-accent: #14B8A6;
+  --brand-accent-dim: rgba(20, 184, 166, 0.15);
+
+  /* === SIGNAL COLORS (functional only) === */
+  --signal-recording: #EF4444;
+  --signal-recording-glow: rgba(239, 68, 68, 0.35);
+  --signal-recording-dark: #DC2626;
+  --signal-secured: #10B981;
+  --signal-secured-dim: rgba(16, 185, 129, 0.15);
+  --signal-warning: #F59E0B;
+  --signal-warning-dim: rgba(245, 158, 11, 0.15);
+  --signal-danger: #EF4444;
+
+  /* === TYPOGRAPHY === */
+  --font-display: 'Literata', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+
+  /* === SPACING (4px base) === */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* === RADIUS === */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  /* === TIMING === */
+  --duration-micro: 100ms;
+  --duration-standard: 200ms;
+  --duration-complex: 400ms;
+  --ease-out: cubic-bezier(0.0, 0.0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.5;
+}
+
+/* === LAYOUT === */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.page-header {
+  padding: var(--space-16) 0 var(--space-12);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-16);
+}
+
+.page-header h1 {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: var(--space-4);
+}
+
+.page-header .subtitle {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  color: var(--text-secondary);
+  max-width: 640px;
+  line-height: 1.6;
+}
+
+.page-header .brand-mark-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+section {
+  margin-bottom: var(--space-16);
+  padding-bottom: var(--space-16);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+section:last-child {
+  border-bottom: none;
+}
+
+h2 {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-2);
+}
+
+h3 {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: var(--space-3);
+  color: var(--text-primary);
+}
+
+h4 {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-4);
+}
+
+.section-description {
+  color: var(--text-secondary);
+  max-width: 640px;
+  margin-bottom: var(--space-8);
+  line-height: 1.6;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+.grid-5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-4);
+}
+
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-5 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   SECTION 1: DESIGN PRINCIPLES
+   ============================================================ */
+
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--space-5);
+}
+
+.principle-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  transition: border-color var(--duration-standard) var(--ease-out);
+}
+
+.principle-card:hover {
+  border-color: var(--border);
+}
+
+.principle-number {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  margin-bottom: var(--space-3);
+}
+
+.principle-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  margin-bottom: var(--space-3);
+}
+
+.principle-card p {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  margin-bottom: var(--space-4);
+}
+
+.principle-rules {
+  list-style: none;
+  padding: 0;
+}
+
+.principle-rules li {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border-subtle);
+  line-height: 1.5;
+}
+
+.principle-rules li:first-child {
+  border-top: none;
+}
+
+/* ============================================================
+   SECTION 2: COLOR SYSTEM
+   ============================================================ */
+
+.color-group {
+  margin-bottom: var(--space-8);
+}
+
+.color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.color-swatch {
+  width: 160px;
+}
+
+.color-swatch .swatch-block {
+  width: 100%;
+  height: 80px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  margin-bottom: var(--space-2);
+}
+
+.color-swatch .swatch-name {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.color-swatch .swatch-token {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.color-swatch .swatch-hex {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.color-note {
+  background: var(--bg-surface);
+  border-left: 3px solid var(--signal-warning);
+  padding: var(--space-4) var(--space-5);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  margin-top: var(--space-6);
+}
+
+.color-note p {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.color-note strong {
+  color: var(--text-primary);
+}
+
+/* ============================================================
+   SECTION 3: TYPOGRAPHY
+   ============================================================ */
+
+.type-specimen {
+  margin-bottom: var(--space-8);
+}
+
+.type-specimen-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.type-specimen-meta {
+  min-width: 200px;
+  flex-shrink: 0;
+}
+
+.type-specimen-meta .name {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.type-specimen-meta .specs {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-tertiary);
+}
+
+.type-specimen-sample {
+  flex: 1;
+}
+
+/* Actual type scale specimens */
+.ts-display-lg {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.ts-display {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.ts-headline {
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ts-title {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ts-body-lg {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.ts-body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.ts-body-sm {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.ts-caption {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.ts-overline {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ts-mono {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   SECTION 4: ICONOGRAPHY & BRAND MARK
+   ============================================================ */
+
+.brand-mark-display {
+  display: flex;
+  gap: var(--space-10);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-10);
+}
+
+.brand-mark-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.brand-mark-container .label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.brand-mark-bg {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-mark-bg.light {
+  background: #FAFAF9;
+}
+
+.brand-mark-bg.recording {
+  background: var(--signal-recording);
+}
+
+.icon-set {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: var(--space-4);
+}
+
+.icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.icon-item svg {
+  width: 24px;
+  height: 24px;
+}
+
+.icon-item .icon-label {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* ============================================================
+   SECTION 5: COMPONENTS
+   ============================================================ */
+
+.component-showcase {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8);
+  margin-bottom: var(--space-6);
+}
+
+.component-showcase-dark {
+  background: var(--bg-primary);
+}
+
+.component-row {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.component-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--space-3);
+}
+
+/* -- Buttons -- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: all var(--duration-standard) var(--ease-out);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-6);
+  min-height: 48px;
+}
+
+.btn-primary {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+.btn-primary:hover {
+  background: #E7E5E4;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-elevated);
+  border-color: var(--text-tertiary);
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--signal-danger);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: var(--signal-danger);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: var(--space-2) var(--space-4);
+  min-height: 40px;
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+}
+
+.btn[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* -- Record Button -- */
+.record-btn-showcase {
+  display: flex;
+  gap: var(--space-10);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: var(--space-10) 0;
+}
+
+.record-btn-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.record-btn-state .state-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.record-btn {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 4px solid rgba(250, 250, 249, 0.08);
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--duration-standard) var(--ease-out);
+}
+
+.record-btn.ready {
+  background: var(--signal-recording);
+  box-shadow: 0 0 0 0 var(--signal-recording-glow);
+}
+
+.record-btn.ready:hover {
+  box-shadow: 0 0 40px var(--signal-recording-glow);
+  transform: scale(1.03);
+}
+
+.record-btn.recording {
+  background: var(--signal-recording-dark);
+  box-shadow: 0 0 60px var(--signal-recording-glow), 0 0 120px rgba(239, 68, 68, 0.15);
+  animation: record-pulse 1.6s ease-in-out infinite;
+}
+
+.record-btn.recording .stop-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--text-primary);
+  border-radius: var(--radius-sm);
+}
+
+.record-btn.uploading {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+.record-btn.error {
+  background: var(--signal-recording-dark);
+  box-shadow: 0 0 60px var(--signal-recording-glow);
+}
+
+/* Progress ring for uploading state */
+.progress-ring {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 148px;
+  height: 148px;
+  transform: rotate(-90deg);
+}
+
+.progress-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.progress-ring .ring-bg {
+  stroke: var(--border);
+}
+
+.progress-ring .ring-fill {
+  stroke: var(--signal-secured);
+  stroke-dasharray: 452;
+  stroke-dashoffset: 135;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+@keyframes record-pulse {
+  0%, 100% {
+    box-shadow: 0 0 60px var(--signal-recording-glow), 0 0 120px rgba(239, 68, 68, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 80px rgba(239, 68, 68, 0.5), 0 0 160px rgba(239, 68, 68, 0.2);
+  }
+}
+
+/* -- Safety Ribbon -- */
+.safety-ribbon-container {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.safety-ribbon-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-6) 0;
+}
+
+.safety-ribbon-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.safety-ribbon-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.safety-ribbon {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  position: relative;
+  overflow: visible;
+}
+
+.safety-ribbon .ribbon-secured {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--signal-secured);
+  transition: width 0.5s ease;
+}
+
+.safety-ribbon .ribbon-buffer {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: var(--text-tertiary);
+  opacity: 0.3;
+}
+
+.safety-ribbon .ribbon-warning {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: var(--signal-warning);
+  opacity: 0.6;
+}
+
+.safety-ribbon .ribbon-marker {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 12px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+
+.safety-ribbon-detail {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.safety-ribbon-detail span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.safety-ribbon-detail .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-secured { background: var(--signal-secured); }
+.dot-buffer { background: var(--text-tertiary); opacity: 0.4; }
+.dot-warning { background: var(--signal-warning); }
+.dot-marker { background: var(--text-primary); }
+
+/* -- Status Pills -- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.pill-secured {
+  background: var(--signal-secured-dim);
+  color: var(--signal-secured);
+}
+
+.pill-uploading {
+  background: rgba(168, 162, 158, 0.1);
+  color: var(--text-secondary);
+}
+
+.pill-offline {
+  background: var(--signal-warning-dim);
+  color: var(--signal-warning);
+}
+
+.pill-error {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--signal-danger);
+}
+
+.pill .pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pill-secured .pill-dot { background: var(--signal-secured); }
+.pill-uploading .pill-dot {
+  background: var(--text-secondary);
+  animation: pill-spin 1s linear infinite;
+}
+.pill-offline .pill-dot { background: var(--signal-warning); }
+.pill-error .pill-dot { background: var(--signal-danger); }
+
+@keyframes pill-spin {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+/* -- Cards -- */
+.video-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--duration-standard) var(--ease-out);
+  max-width: 340px;
+}
+
+.video-card:hover {
+  border-color: var(--border);
+}
+
+.video-card .card-thumbnail {
+  width: 100%;
+  height: 180px;
+  background: var(--bg-elevated);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-card .card-thumbnail .duration {
+  position: absolute;
+  bottom: var(--space-2);
+  right: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  background: rgba(12, 10, 9, 0.75);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.video-card .card-body {
+  padding: var(--space-4);
+}
+
+.video-card .card-title {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  margin-bottom: var(--space-1);
+}
+
+.video-card .card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.video-card .card-date {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+/* -- Navigation -- */
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 56px;
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border-subtle);
+  max-width: 375px;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-tertiary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--duration-micro) var(--ease-out);
+  min-width: 64px;
+}
+
+.nav-item.active {
+  color: var(--text-primary);
+}
+
+.nav-item .nav-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+/* -- Input Fields -- */
+.input-field {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text-primary);
+  width: 100%;
+  max-width: 340px;
+  min-height: 48px;
+  outline: none;
+  transition: border-color var(--duration-micro) var(--ease-out);
+}
+
+.input-field::placeholder {
+  color: var(--text-tertiary);
+}
+
+.input-field:focus {
+  border-color: var(--text-secondary);
+}
+
+.input-field.error {
+  border-color: var(--signal-danger);
+}
+
+.input-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+.input-helper {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  margin-top: var(--space-1);
+}
+
+.input-helper.error {
+  color: var(--signal-danger);
+}
+
+/* ============================================================
+   SECTION 6: PHONE MOCKUPS
+   ============================================================ */
+
+.mockup-row {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.phone-frame {
+  width: 375px;
+  height: 812px;
+  background: var(--bg-primary);
+  border-radius: 40px;
+  border: 3px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.phone-frame .status-bar {
+  height: 54px;
+  padding: 14px var(--space-6) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.phone-frame .status-bar .status-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.phone-frame .screen-content {
+  height: calc(100% - 54px - 56px);
+  overflow: hidden;
+  position: relative;
+}
+
+.phone-frame .bottom-nav {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+/* -- Home Screen -- */
+.home-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.home-top {
+  padding: var(--space-6) var(--space-6) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-greeting {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.home-status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-6);
+}
+
+.home-record-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.home-record-label {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--text-tertiary);
+}
+
+.home-record-btn {
+  width: 200px;
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: filter var(--duration-standard) var(--ease-out);
+}
+
+.home-record-btn:hover {
+  filter: brightness(1.15);
+}
+
+.home-record-btn svg {
+  filter: drop-shadow(0 0 24px rgba(239, 68, 68, 0.3));
+}
+
+/* -- Recording Screen -- */
+.recording-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #000;
+}
+
+.viewfinder {
+  flex: 1;
+  background: linear-gradient(135deg, #1a1a2e 0%, #0d0d0d 50%, #16213e 100%);
+  position: relative;
+}
+
+.viewfinder-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, transparent 100%);
+}
+
+.rec-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--signal-recording);
+  animation: rec-blink 1s ease-in-out infinite;
+}
+
+@keyframes rec-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.recording-controls {
+  background: var(--bg-primary);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recording-ribbon-area {
+  padding: 0 var(--space-1);
+}
+
+.recording-ribbon-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--text-tertiary);
+  margin-top: var(--space-1);
+}
+
+.recording-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) 0 var(--space-2);
+  position: relative;
+}
+
+.recording-stop-btn {
+  width: 120px;
+  height: 72px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 40px var(--signal-recording-glow);
+}
+
+.recording-hold-hint {
+  font-size: 0.6875rem;
+  color: var(--text-tertiary);
+  text-align: center;
+  margin-top: var(--space-1);
+}
+
+/* -- Post-Recording Screen -- */
+.post-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--space-6);
+}
+
+.post-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--space-10) 0 var(--space-6);
+}
+
+.post-hero .shield-icon {
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-4);
+}
+
+.post-hero h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  margin-bottom: var(--space-2);
+}
+
+.post-hero p {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+}
+
+.post-thumbnail-area {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  height: 200px;
+  margin-bottom: var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.post-thumbnail-area .post-duration {
+  position: absolute;
+  bottom: var(--space-2);
+  right: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  background: rgba(12, 10, 9, 0.75);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.post-backup-status {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.backup-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.backup-item .backup-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.backup-item .backup-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.backup-item .backup-detail {
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.post-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: auto;
+}
+
+.post-actions .btn {
+  width: 100%;
+}
+
+/* ============================================================
+   SECTION 7: ACCESSIBILITY
+   ============================================================ */
+
+.a11y-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+
+.a11y-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+
+.a11y-card h3 {
+  font-size: 1rem;
+  margin-bottom: var(--space-2);
+}
+
+.contrast-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.contrast-sample {
+  width: 48px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.contrast-info {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.contrast-pass {
+  color: var(--signal-secured);
+  font-weight: 600;
+}
+
+.contrast-note {
+  color: var(--signal-warning);
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+
+.mockup-label {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  margin-top: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.section-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: var(--space-6) 0;
+}
+
+.note {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  font-style: italic;
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+  <header class="page-header">
+    <div class="brand-mark-header">
+      <!-- Brand mark: small inline -->
+      <svg width="40" height="24" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="3" fill="none"/>
+        <circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+        <circle cx="40" cy="24" r="4" fill="#FAFAF9"/>
+      </svg>
+    </div>
+    <h1>Witness Design Foundation</h1>
+    <p class="subtitle">
+      A developer reference for building Witness — a tool that records, encrypts, signs, and uploads video evidence in real-time. For people who need evidence that power can't suppress.
+    </p>
+    <p class="note" style="margin-top: var(--space-4);">
+      Status: Living document. Aesthetic: Documentary Realism.
+      Philosophy: Almost no color until you press record.
+    </p>
+  </header>
+
+
+  <!-- ============================================================
+       SECTION 1: DESIGN PRINCIPLES
+       ============================================================ -->
+  <section id="principles">
+    <h2>Design Principles</h2>
+    <p class="section-description">
+      Six principles derived from the threat model and user reality — not marketing language.
+      Priority-ordered. Each has specific implementation rules.
+    </p>
+
+    <div class="principles-grid">
+
+      <div class="principle-card">
+        <div class="principle-number">01</div>
+        <h3>Works When Nothing Else Does</h3>
+        <p>The foundational principle. Offline-first. Degraded states are functional, not error states — but always visible. If the network is bad, we save locally and show it clearly. If the phone is seized mid-recording, what uploaded is already safe. Every exit path preserves evidence. Degrade clearly: never hide a problem, never panic about one.</p>
+        <ul class="principle-rules">
+          <li>No feature requires network to start — recording works offline</li>
+          <li>Offline is a status (amber pill), not an error dialog — but always shown, never hidden</li>
+          <li>Safety ribbon shows what's secured vs. at-risk visually — degradation is visible, not announced</li>
+          <li>All stop paths finalize and upload: deliberate stop, screen lock, app background, battery, storage</li>
+          <li>Screen lock gracefully stops recording, finalizes segment, continues uploading</li>
+          <li>There is no way to stop recording that loses unsent data silently</li>
+        </ul>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-number">02</div>
+        <h3>Certainty Under Stress</h3>
+        <p>Binary states, no ambiguity, glanceable. The user may be shaking, one-handed, unable to read. Every status must be understood in under 1 second without reading words.</p>
+        <ul class="principle-rules">
+          <li>Status uses color + shape, never text alone</li>
+          <li>Only 3 signal colors: red (recording), green (secured), amber (warning)</li>
+          <li>No intermediate/loading states that look like success</li>
+          <li>Animations: pulse = active, static = done, blink = attention</li>
+        </ul>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-number">03</div>
+        <h3>Ready Before You Need It</h3>
+        <p>Instant launch to recording. No loading screens. No permissions dialogs at the moment of crisis. The app must feel armed and waiting. Starting is easy. Stopping is deliberate.</p>
+        <ul class="principle-rules">
+          <li>Record button visible within 200ms of app launch</li>
+          <li>All permissions requested during onboarding, never mid-flow</li>
+          <li>No splash screen beyond system-required</li>
+          <li>Home screen: record button dominant, everything else secondary</li>
+          <li>Start recording: single tap, no confirmation</li>
+          <li>Stop recording: hold 1.5s with visual progress ring — tap alone does nothing</li>
+        </ul>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-number">04</div>
+        <h3>Your Evidence, Your Control</h3>
+        <p>Explicit actions for everything destructive. Honest about limitations. Users decide who sees their evidence — we don't make those choices silently.</p>
+        <ul class="principle-rules">
+          <li>Destructive actions require hold (3s) + PIN confirmation</li>
+          <li>No silent defaults that share data unexpectedly</li>
+          <li>D22: before-the-fact sharing is explicit opt-in per contact</li>
+          <li>Show exactly what contacts can see: "Has access to all recordings"</li>
+        </ul>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-number">05</div>
+        <h3>Trust Is Earned, Not Assumed</h3>
+        <p>Radical transparency about what we can and cannot see. No hand-wavy "your data is secure" — show the mechanism. If we can't see it, say so plainly.</p>
+        <ul class="principle-rules">
+          <li>Onboarding: "We store encrypted blobs. We cannot view your videos."</li>
+          <li>Use concrete language: "encrypted" not "protected", "your phone" not "local"</li>
+          <li>Never use a lock icon to mean "safe" — lock means encrypted</li>
+          <li>Show proof: device signature, upload confirmation, hash</li>
+        </ul>
+      </div>
+
+      <div class="principle-card">
+        <div class="principle-number">06</div>
+        <h3>Speak Their Language</h3>
+        <p>The person using this app may not know what "encrypted" means. They downloaded it because someone they trust told them to. Every word must be understood by someone who has never used a security tool, may not speak English fluently, and needs to trust this app in 30 seconds.</p>
+        <ul class="principle-rules">
+          <li>No jargon, ever — "only you can see it" not "end-to-end encrypted", "your vault" not "remote storage". Vault is our word — explain it once in onboarding, then use it consistently</li>
+          <li>Spanish is a first-class language, not a bolt-on — ship with localization, not after</li>
+          <li>All critical flows (onboarding, recording, recovery) must work for someone who reads at a 6th-grade level</li>
+          <li>Icons carry meaning independently of text — don't rely on labels alone</li>
+          <li>Test copy with non-technical users before shipping — if Maria's sister Sandra can't explain what the screen means, rewrite it</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SECTION 2: COLOR SYSTEM
+       ============================================================ -->
+  <section id="colors">
+    <h2>Color System</h2>
+    <p class="section-description">
+      Warm stone palette — not cold/clinical. Red is sacred: it means recording or danger, nothing else. The app is nearly monochromatic until you press record.
+    </p>
+
+    <div class="color-group">
+      <h4>Backgrounds</h4>
+      <div class="color-swatches">
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #0C0A09;"></div>
+          <div class="swatch-name">Primary</div>
+          <div class="swatch-token">--bg-primary</div>
+          <div class="swatch-hex">#0C0A09</div>
+        </div>
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #1C1917;"></div>
+          <div class="swatch-name">Surface</div>
+          <div class="swatch-token">--bg-surface</div>
+          <div class="swatch-hex">#1C1917</div>
+        </div>
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #292524;"></div>
+          <div class="swatch-name">Elevated</div>
+          <div class="swatch-token">--bg-elevated</div>
+          <div class="swatch-hex">#292524</div>
+        </div>
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #44403C;"></div>
+          <div class="swatch-name">Border</div>
+          <div class="swatch-token">--border</div>
+          <div class="swatch-hex">#44403C</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="color-group">
+      <h4>Text</h4>
+      <div class="color-swatches">
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #FAFAF9; border-color: #FAFAF9;"></div>
+          <div class="swatch-name">Primary</div>
+          <div class="swatch-token">--text-primary</div>
+          <div class="swatch-hex">#FAFAF9</div>
+        </div>
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #A8A29E;"></div>
+          <div class="swatch-name">Secondary</div>
+          <div class="swatch-token">--text-secondary</div>
+          <div class="swatch-hex">#A8A29E</div>
+        </div>
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #78716C;"></div>
+          <div class="swatch-name">Tertiary</div>
+          <div class="swatch-token">--text-tertiary</div>
+          <div class="swatch-hex">#78716C</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="color-group">
+      <h4>Brand</h4>
+      <div class="color-swatches">
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #14B8A6;"></div>
+          <div class="swatch-name">Teal (brand accent)</div>
+          <div class="swatch-token">--brand-accent</div>
+          <div class="swatch-hex">#14B8A6</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="color-group">
+      <h4>Signal Colors (functional only)</h4>
+      <div class="color-swatches">
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #EF4444;"></div>
+          <div class="swatch-name">Recording / Danger</div>
+          <div class="swatch-token">--signal-recording</div>
+          <div class="swatch-hex">#EF4444</div>
+        </div>
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #10B981;"></div>
+          <div class="swatch-name">Secured</div>
+          <div class="swatch-token">--signal-secured</div>
+          <div class="swatch-hex">#10B981</div>
+        </div>
+        <div class="color-swatch">
+          <div class="swatch-block" style="background: #F59E0B;"></div>
+          <div class="swatch-name">Warning / Offline</div>
+          <div class="swatch-token">--signal-warning</div>
+          <div class="swatch-hex">#F59E0B</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="color-note">
+      <p><strong>Red is sacred.</strong> It means one of two things: recording is active, or this action is destructive. Never use red for branding, decoration, links, or emphasis. Exception: when red IS the universal convention (record button), use it — fighting user expectations helps no one. The eye mark is red at rest because every record button on earth is red. Distinctiveness comes from shape, not color.</p>
+    </div>
+
+    <div class="color-note" style="margin-top: var(--space-3); border-left-color: #14B8A6;">
+      <p><strong>Brand accent: Teal <code style="font-family: var(--font-mono); font-size: 0.8125rem; background: var(--bg-elevated); padding: 2px 6px; border-radius: 3px;">#14B8A6</code></strong> — used for the eye mark at rest, interactive highlights, and brand identity. Teal is distinct from all three signal colors (red, green, amber) and is visible on dark backgrounds. At rest the eye is teal; when recording it turns red. Identity comes from the eye mark + teal + Literata — not from painting the whole UI.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SECTION 3: TYPOGRAPHY
+       ============================================================ -->
+  <section id="typography">
+    <h2>Typography</h2>
+    <p class="section-description">
+      Literata for display — designed for screen reading, low stroke contrast survives dark backgrounds and bright sunlight.
+      DM Sans for UI — geometric clarity, high x-height for readability under stress.
+      16px minimum for all body text. Full Spanish localization support.
+    </p>
+
+    <div class="type-specimen">
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Display Large</div>
+          <div class="specs">Literata / 40px / 500 / 1.1</div>
+        </div>
+        <div class="type-specimen-sample ts-display-lg">Evidence Secured</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Display</div>
+          <div class="specs">Literata / 32px / 400 / 1.2</div>
+        </div>
+        <div class="type-specimen-sample ts-display">Your recordings</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Headline</div>
+          <div class="specs">DM Sans / 20px / 600 / 1.3</div>
+        </div>
+        <div class="type-specimen-sample ts-headline">Trusted Contacts</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Title</div>
+          <div class="specs">DM Sans / 18px / 500 / 1.4</div>
+        </div>
+        <div class="type-specimen-sample ts-title">Recording from Feb 10, 2026</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Body Large</div>
+          <div class="specs">DM Sans / 18px / 400 / 1.5</div>
+        </div>
+        <div class="type-specimen-sample ts-body-lg">We store encrypted blobs. We cannot view your videos.</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Body</div>
+          <div class="specs">DM Sans / 16px / 400 / 1.5</div>
+        </div>
+        <div class="type-specimen-sample ts-body">Your video was signed with your device key and uploaded to the vault. Two copies exist: one on your phone, one encrypted in the cloud.</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Body Small</div>
+          <div class="specs">DM Sans / 14px / 400 / 1.5</div>
+        </div>
+        <div class="type-specimen-sample ts-body-sm">3 trusted contacts have access</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Caption</div>
+          <div class="specs">DM Sans / 13px / 500 / 1.4</div>
+        </div>
+        <div class="type-specimen-sample ts-caption">Uploaded 2 minutes ago</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Overline</div>
+          <div class="specs">DM Sans / 11px / 600 / 1.3 / uppercase</div>
+        </div>
+        <div class="type-specimen-sample ts-overline">Recent Recordings</div>
+      </div>
+
+      <div class="type-specimen-row">
+        <div class="type-specimen-meta">
+          <div class="name">Mono</div>
+          <div class="specs">JetBrains Mono / 14px / 400 / 1.5</div>
+        </div>
+        <div class="type-specimen-sample ts-mono">03:24 &middot; 128MB &middot; SHA-256: a4f2...9c31</div>
+      </div>
+    </div>
+
+    <div class="color-note" style="border-left-color: var(--text-tertiary);">
+      <p><strong>Why Literata?</strong> Designed by TypeTogether for Google Play Books — purpose-built for sustained screen reading. Its optical size axis adapts stroke weight from 7pt to 72pt, and its low stroke contrast means thin strokes survive on dark backgrounds in bright sunlight. Full latin-ext, cyrillic, and Vietnamese support for localization.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SECTION 4: ICONOGRAPHY & BRAND MARK
+       ============================================================ -->
+  <section id="iconography">
+    <h2>Iconography &amp; Brand Mark</h2>
+    <p class="section-description">
+      The eye: to witness is to see. The mark is an abstracted eye — outer almond, iris ring, filled pupil. Simple enough to work at 16px, distinctive enough to be recognized.
+    </p>
+
+    <h3>Brand Mark</h3>
+    <div class="brand-mark-display">
+      <div class="brand-mark-container">
+        <div class="brand-mark-bg">
+          <svg width="120" height="72" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+            <circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="2" fill="none"/>
+            <circle cx="40" cy="24" r="4" fill="#FAFAF9"/>
+          </svg>
+        </div>
+        <span class="label">On dark (primary)</span>
+      </div>
+
+      <div class="brand-mark-container">
+        <div class="brand-mark-bg light">
+          <svg width="120" height="72" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#0C0A09" stroke-width="2.5" fill="none"/>
+            <circle cx="40" cy="24" r="10" stroke="#0C0A09" stroke-width="2" fill="none"/>
+            <circle cx="40" cy="24" r="4" fill="#0C0A09"/>
+          </svg>
+        </div>
+        <span class="label">On light</span>
+      </div>
+
+      <div class="brand-mark-container">
+        <div class="brand-mark-bg recording">
+          <svg width="120" height="72" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+            <circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="2" fill="none"/>
+            <circle cx="40" cy="24" r="4" fill="#FAFAF9"/>
+          </svg>
+        </div>
+        <span class="label">On recording red</span>
+      </div>
+
+      <div class="brand-mark-container">
+        <div class="brand-mark-bg" style="padding: var(--space-4);">
+          <svg width="40" height="24" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="3" fill="none"/>
+            <circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+            <circle cx="40" cy="24" r="4" fill="#FAFAF9"/>
+          </svg>
+        </div>
+        <span class="label">Small (app bar)</span>
+      </div>
+
+      <div class="brand-mark-container">
+        <div class="brand-mark-bg" style="padding: var(--space-3); border-radius: var(--radius-md);">
+          <svg width="24" height="14" viewBox="0 0 80 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="4" fill="none"/>
+            <circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="3.5" fill="none"/>
+            <circle cx="40" cy="24" r="5" fill="#FAFAF9"/>
+          </svg>
+        </div>
+        <span class="label">Favicon (16px)</span>
+      </div>
+    </div>
+
+    <h3>System Icons</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: var(--space-5);">
+      Custom SVG icons — 24px, 1.5px stroke, round caps. Not Lucide, not Material.
+      Each icon is designed to carry meaning specific to Witness.
+    </p>
+
+    <div class="icon-set">
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Vault: shield with keyhole -->
+          <path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25 5.25-1.1 9-6 9-11.25V7l-9-5Z"/>
+          <circle cx="12" cy="11" r="2"/>
+          <path d="M12 13v3"/>
+        </svg>
+        <span class="icon-label">Vault (cloud secured)</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Device: phone with check -->
+          <rect x="5" y="2" width="14" height="20" rx="3"/>
+          <path d="M9.5 12l2 2 3.5-3.5"/>
+        </svg>
+        <span class="icon-label">Device (local copy)</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Signed: pen nib + check -->
+          <path d="M15 3l6 6-9 9H6v-6l9-9Z"/>
+          <path d="M2 22l4-4"/>
+        </svg>
+        <span class="icon-label">Signed</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Trusted contact -->
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/>
+          <path d="M16.5 3.5l2 2 3-3" stroke-width="1.5"/>
+        </svg>
+        <span class="icon-label">Trusted contact</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Recording indicator: concentric circles -->
+          <circle cx="12" cy="12" r="3" fill="#FAFAF9" stroke="none"/>
+          <circle cx="12" cy="12" r="7"/>
+          <circle cx="12" cy="12" r="11"/>
+        </svg>
+        <span class="icon-label">Recording</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Play -->
+          <polygon points="8,5 20,12 8,19" fill="none"/>
+        </svg>
+        <span class="icon-label">Play</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Library: stacked frames -->
+          <rect x="3" y="6" width="14" height="12" rx="2"/>
+          <path d="M7 3h14a2 2 0 012 2v14"/>
+        </svg>
+        <span class="icon-label">Library</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Settings: sliders -->
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="18" x2="20" y2="18"/>
+          <circle cx="8" cy="6" r="2" fill="#0C0A09"/>
+          <circle cx="16" cy="12" r="2" fill="#0C0A09"/>
+          <circle cx="10" cy="18" r="2" fill="#0C0A09"/>
+        </svg>
+        <span class="icon-label">Settings</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Alert -->
+          <path d="M12 2L2 20h20L12 2Z"/>
+          <line x1="12" y1="9" x2="12" y2="14"/>
+          <circle cx="12" cy="17" r="0.5" fill="#FAFAF9"/>
+        </svg>
+        <span class="icon-label">Alert</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Recovery key -->
+          <circle cx="8" cy="12" r="4"/>
+          <path d="M12 12h8"/>
+          <path d="M17 9v6"/>
+          <path d="M20 10v4"/>
+        </svg>
+        <span class="icon-label">Recovery</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Encrypted: lock body is solid rectangle -->
+          <rect x="5" y="11" width="14" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 018 0v4"/>
+          <circle cx="12" cy="16" r="1.5" fill="#FAFAF9" stroke="none"/>
+        </svg>
+        <span class="icon-label">Encrypted</span>
+      </div>
+
+      <div class="icon-item">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Delete: trash -->
+          <path d="M4 6h16"/>
+          <path d="M10 6V4a2 2 0 014 0v2"/>
+          <path d="M6 6v12a2 2 0 002 2h8a2 2 0 002-2V6"/>
+          <line x1="10" y1="10" x2="10" y2="16"/>
+          <line x1="14" y1="10" x2="14" y2="16"/>
+        </svg>
+        <span class="icon-label">Delete</span>
+      </div>
+    </div>
+
+    <div class="color-note" style="margin-top: var(--space-6); border-left-color: var(--text-tertiary);">
+      <p><strong>Icon philosophy:</strong> "Vault" replaces generic cloud. "Signed" represents device-key provenance. "Trusted contact" has a verification check — because you chose them. No icon uses a padlock to mean "safe" — padlock always means encrypted/locked. Safety is communicated by the shield (vault) or check mark.</p>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SECTION 5: COMPONENTS
+       ============================================================ -->
+  <section id="components">
+    <h2>Components</h2>
+    <p class="section-description">
+      Production-ready component patterns. Every component has explicit states.
+      No ambiguous intermediate states.
+    </p>
+
+    <!-- Record Button — The Eye Mark -->
+    <h3>Record Button (The Eye)</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: var(--space-4);">
+      The brand mark IS the record button. You tap the eye to witness. The eye opens, watches, closes.
+      160px wide minimum touch target. Four states. Red at rest (universal record convention), deeper red when recording.
+    </p>
+
+    <div class="component-showcase component-showcase-dark">
+      <div class="record-btn-showcase">
+
+        <div class="record-btn-state">
+          <div class="record-btn ready" style="background: transparent; border: none; box-shadow: none; width: 160px; height: 100px; border-radius: 0;">
+            <svg width="160" height="96" viewBox="0 0 160 96" fill="none">
+              <path d="M80 8C44 8 16 48 16 48s28 40 64 40 64-40 64-40S116 8 80 8Z" stroke="#EF4444" stroke-width="3" fill="none"/>
+              <circle cx="80" cy="48" r="18" stroke="#EF4444" stroke-width="2.5" fill="none"/>
+              <circle cx="80" cy="48" r="7" fill="#EF4444"/>
+            </svg>
+          </div>
+          <span class="state-label">Ready (red — universal record)</span>
+        </div>
+
+        <div class="record-btn-state">
+          <div class="record-btn recording" style="background: transparent; border: none; width: 160px; height: 100px; border-radius: 0; box-shadow: 0 0 80px rgba(239, 68, 68, 0.3);">
+            <svg width="160" height="96" viewBox="0 0 160 96" fill="none">
+              <path d="M80 8C44 8 16 48 16 48s28 40 64 40 64-40 64-40S116 8 80 8Z" stroke="#EF4444" stroke-width="3" fill="rgba(239,68,68,0.08)"/>
+              <circle cx="80" cy="48" r="18" stroke="#EF4444" stroke-width="2.5" fill="none"/>
+              <circle cx="80" cy="48" r="7" fill="#EF4444" style="animation: rec-blink 1s ease-in-out infinite;"/>
+            </svg>
+          </div>
+          <span class="state-label">Recording (red, pupil pulses)</span>
+        </div>
+
+        <div class="record-btn-state">
+          <div class="record-btn uploading" style="background: transparent; border: none; width: 160px; height: 100px; border-radius: 0; box-shadow: none;">
+            <svg width="160" height="96" viewBox="0 0 160 96" fill="none">
+              <path d="M80 8C44 8 16 48 16 48s28 40 64 40 64-40 64-40S116 8 80 8Z" stroke="#44403C" stroke-width="3" fill="none"/>
+              <circle cx="80" cy="48" r="18" stroke="#10B981" stroke-width="2.5" fill="none" stroke-dasharray="113" stroke-dashoffset="34"/>
+              <circle cx="80" cy="48" r="7" fill="#A8A29E"/>
+            </svg>
+          </div>
+          <span class="state-label">Uploading (iris = progress ring)</span>
+        </div>
+
+        <div class="record-btn-state">
+          <div class="record-btn error" style="background: transparent; border: none; width: 160px; height: 100px; border-radius: 0; box-shadow: 0 0 60px rgba(239, 68, 68, 0.25);">
+            <svg width="160" height="96" viewBox="0 0 160 96" fill="none">
+              <path d="M80 8C44 8 16 48 16 48s28 40 64 40 64-40 64-40S116 8 80 8Z" stroke="#EF4444" stroke-width="3" fill="none" opacity="0.5"/>
+              <circle cx="80" cy="48" r="18" stroke="#EF4444" stroke-width="2.5" fill="none" opacity="0.5"/>
+              <line x1="72" y1="40" x2="88" y2="56" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+              <line x1="88" y1="40" x2="72" y2="56" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="state-label">Error (X in pupil)</span>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="color-note" style="margin-top: var(--space-4); border-left-color: #EF4444;">
+      <p><strong>The eye IS the brand.</strong> No other app has this. The eye is red at rest — because every record button on earth is red. You tap it to start witnessing. The pupil pulses. When you stop, the iris becomes a progress ring showing upload. Distinctiveness comes from shape (eye), not color. The brand mark and the primary interaction are the same element — memorable, meaningful, instantly recognizable.</p>
+    </div>
+
+    <!-- Safety Ribbon -->
+    <h3 style="margin-top: var(--space-8);">Safety Ribbon</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: var(--space-4);">
+      Replaces text-based sync status during recording. Glanceable answer to "how safe am I?" Green = secured chunks uploaded. Gray = normal buffer. Amber = at-risk (offline/poor connection). White marker = current recording position.
+    </p>
+
+    <div class="component-showcase">
+      <div class="safety-ribbon-showcase">
+
+        <div class="safety-ribbon-state">
+          <div class="safety-ribbon-label">Good connection — mostly secured</div>
+          <div class="safety-ribbon" style="max-width: 340px;">
+            <div class="ribbon-secured" style="width: 75%;"></div>
+            <div class="ribbon-buffer" style="left: 75%; width: 10%;"></div>
+            <div class="ribbon-marker" style="left: 85%;"></div>
+          </div>
+          <div class="safety-ribbon-detail">
+            <span><span class="dot dot-secured"></span> Secured</span>
+            <span><span class="dot dot-buffer"></span> Buffer</span>
+            <span><span class="dot dot-marker"></span> Now</span>
+          </div>
+        </div>
+
+        <div class="safety-ribbon-state">
+          <div class="safety-ribbon-label">Weak connection — falling behind</div>
+          <div class="safety-ribbon" style="max-width: 340px;">
+            <div class="ribbon-secured" style="width: 40%;"></div>
+            <div class="ribbon-buffer" style="left: 40%; width: 30%;"></div>
+            <div class="ribbon-marker" style="left: 85%;"></div>
+          </div>
+        </div>
+
+        <div class="safety-ribbon-state">
+          <div class="safety-ribbon-label">Offline — nothing uploading</div>
+          <div class="safety-ribbon" style="max-width: 340px;">
+            <div class="ribbon-secured" style="width: 20%;"></div>
+            <div class="ribbon-warning" style="left: 20%; width: 65%;"></div>
+            <div class="ribbon-marker" style="left: 85%;"></div>
+          </div>
+        </div>
+
+        <div class="safety-ribbon-state">
+          <div class="safety-ribbon-label">Perfect — all caught up</div>
+          <div class="safety-ribbon" style="max-width: 340px;">
+            <div class="ribbon-secured" style="width: 83%;"></div>
+            <div class="ribbon-marker" style="left: 85%;"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <h3 style="margin-top: var(--space-8);">Buttons</h3>
+    <div class="component-showcase">
+      <div class="component-label">Primary (CTA)</div>
+      <div class="component-row" style="margin-bottom: var(--space-5);">
+        <button class="btn btn-primary">Record Again</button>
+        <button class="btn btn-primary" disabled>Record Again</button>
+      </div>
+
+      <div class="component-label">Secondary</div>
+      <div class="component-row" style="margin-bottom: var(--space-5);">
+        <button class="btn btn-secondary">View Library</button>
+        <button class="btn btn-secondary" disabled>View Library</button>
+      </div>
+
+      <div class="component-label">Danger (destructive)</div>
+      <div class="component-row" style="margin-bottom: var(--space-5);">
+        <button class="btn btn-danger">Delete Recording</button>
+      </div>
+
+      <div class="component-label">Ghost</div>
+      <div class="component-row">
+        <button class="btn btn-ghost">Cancel</button>
+        <button class="btn btn-ghost">Skip for now</button>
+      </div>
+    </div>
+
+    <div class="color-note" style="margin-top: var(--space-4); border-left-color: var(--text-tertiary);">
+      <p><strong>Primary button is white, not red.</strong> Red is sacred — only for recording and danger. The primary CTA is white-on-dark. This keeps the visual hierarchy clean: red is always a signal, never decoration.</p>
+    </div>
+
+    <!-- Status Pills -->
+    <h3 style="margin-top: var(--space-8);">Status Pills</h3>
+    <div class="component-showcase">
+      <div class="component-row">
+        <span class="pill pill-secured"><span class="pill-dot"></span> Secured</span>
+        <span class="pill pill-uploading"><span class="pill-dot"></span> Uploading</span>
+        <span class="pill pill-offline"><span class="pill-dot"></span> Offline</span>
+        <span class="pill pill-error"><span class="pill-dot"></span> Failed</span>
+      </div>
+    </div>
+
+    <!-- Video Card -->
+    <h3 style="margin-top: var(--space-8);">Video Card</h3>
+    <div class="component-showcase component-showcase-dark">
+      <div class="component-row" style="gap: var(--space-6); align-items: flex-start;">
+
+        <div class="video-card">
+          <div class="card-thumbnail">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#78716C" stroke-width="1.5" stroke-linecap="round">
+              <polygon points="8,5 20,12 8,19"/>
+            </svg>
+            <span class="duration">3:24</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Feb 10, 2026 &middot; 2:15 PM</div>
+            <div class="card-meta">
+              <span class="card-date">128 MB</span>
+              <span class="pill pill-secured" style="font-size: 0.75rem; padding: 2px 8px;"><span class="pill-dot"></span> Secured</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="video-card">
+          <div class="card-thumbnail">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#78716C" stroke-width="1.5" stroke-linecap="round">
+              <polygon points="8,5 20,12 8,19"/>
+            </svg>
+            <span class="duration">1:47</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">Feb 9, 2026 &middot; 8:03 PM</div>
+            <div class="card-meta">
+              <span class="card-date">72 MB</span>
+              <span class="pill pill-uploading" style="font-size: 0.75rem; padding: 2px 8px;"><span class="pill-dot"></span> Uploading</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Input Fields -->
+    <h3 style="margin-top: var(--space-8);">Input Fields</h3>
+    <div class="component-showcase">
+      <div style="display: flex; flex-direction: column; gap: var(--space-5); max-width: 340px;">
+        <div>
+          <label class="input-label">Contact name</label>
+          <input class="input-field" type="text" placeholder="Enter their name" value="Maria Rodriguez">
+        </div>
+        <div>
+          <label class="input-label">PIN</label>
+          <input class="input-field" type="password" placeholder="6-digit PIN" value="123456" style="letter-spacing: 0.3em;">
+          <div class="input-helper">Required for destructive actions</div>
+        </div>
+        <div>
+          <label class="input-label">Recovery code</label>
+          <input class="input-field error" type="text" placeholder="256-bit recovery code" value="abcf-1234-xxxx-invalid">
+          <div class="input-helper error">Invalid recovery code</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <h3 style="margin-top: var(--space-8);">Bottom Navigation</h3>
+    <div class="component-showcase component-showcase-dark" style="padding: 0;">
+      <div class="nav-bar">
+        <div class="nav-item active">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="nav-label">Record</span>
+        </div>
+        <div class="nav-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="6" width="14" height="12" rx="2"/>
+            <path d="M7 3h14a2 2 0 012 2v14"/>
+          </svg>
+          <span class="nav-label">Library</span>
+        </div>
+        <div class="nav-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+            <circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/>
+            <circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/>
+            <circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="nav-label">Settings</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ============================================================
+       SECTION 6: SCREEN MOCKUPS — RECORDING FLOW
+       ============================================================ -->
+  <section id="screens">
+    <h2>Recording Flow</h2>
+    <p class="section-description">
+      The three critical screens. Home → Recording → Post-Recording.
+      Mobile-first at 375px width.
+    </p>
+
+    <div class="mockup-row">
+
+      <!-- HOME / READY -->
+      <div>
+        <div class="phone-frame">
+          <div class="status-bar">
+            <span>9:41</span>
+            <div class="status-right">
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="#FAFAF9">
+                <rect x="0" y="5" width="3" height="7" rx="0.5"/>
+                <rect x="4.5" y="3" width="3" height="9" rx="0.5"/>
+                <rect x="9" y="1" width="3" height="11" rx="0.5"/>
+                <rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/>
+              </svg>
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+                <rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" stroke-width="1" opacity="0.3"/>
+                <rect x="1.5" y="1.5" width="15" height="9" rx="1.5" fill="#FAFAF9"/>
+                <rect x="22" y="3.5" width="2" height="5" rx="1" fill="#FAFAF9" opacity="0.3"/>
+              </svg>
+            </div>
+          </div>
+          <div class="screen-content">
+            <div class="home-screen">
+              <div class="home-top">
+                <svg width="32" height="19" viewBox="0 0 80 48" fill="none">
+                  <path d="M40 4C22 4 8 24 8 24s14 20 32 20 32-20 32-20S58 4 40 4Z" stroke="#FAFAF9" stroke-width="3" fill="none"/>
+                  <circle cx="40" cy="24" r="10" stroke="#FAFAF9" stroke-width="2.5" fill="none"/>
+                  <circle cx="40" cy="24" r="4" fill="#FAFAF9"/>
+                </svg>
+                <span class="pill pill-secured" style="font-size: 0.75rem; padding: 2px 10px;">
+                  <span class="pill-dot"></span> Ready
+                </span>
+              </div>
+
+              <div class="home-record-area">
+                <div class="home-record-btn">
+                  <!-- Eye mark as record button — red at rest (universal record convention) -->
+                  <svg width="200" height="120" viewBox="0 0 200 120" fill="none">
+                    <path d="M100 10C55 10 20 60 20 60s35 50 80 50 80-50 80-50S145 10 100 10Z" stroke="#EF4444" stroke-width="3.5" fill="none"/>
+                    <circle cx="100" cy="60" r="22" stroke="#EF4444" stroke-width="3" fill="none"/>
+                    <circle cx="100" cy="60" r="9" fill="#EF4444"/>
+                  </svg>
+                </div>
+                <div class="home-record-label">Tap to witness</div>
+              </div>
+
+            </div>
+          </div>
+          <div class="bottom-nav">
+            <div class="nav-bar" style="max-width: none;">
+              <div class="nav-item active">
+                <!-- Eye mark icon for Record tab -->
+                <svg width="20" height="14" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M12 1C6.5 1 2 8 2 8s4.5 7 10 7 10-7 10-7S17.5 1 12 1Z"/>
+                  <circle cx="12" cy="8" r="3" fill="currentColor" stroke="none"/>
+                </svg>
+                <span class="nav-label">Record</span>
+              </div>
+              <div class="nav-item">
+                <!-- Library with lock overlay — PIN required -->
+                <div style="position: relative;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h14a2 2 0 012 2v14"/></svg>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="position: absolute; bottom: -2px; right: -4px;">
+                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                    <path d="M7 11V7a5 5 0 0110 0v4"/>
+                  </svg>
+                </div>
+                <span class="nav-label">Library</span>
+              </div>
+              <div class="nav-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg>
+                <span class="nav-label">Settings</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mockup-label">Home / Ready</div>
+      </div>
+
+      <!-- RECORDING ACTIVE -->
+      <div>
+        <div class="phone-frame" style="border-color: var(--signal-recording-dark);">
+          <div class="status-bar" style="background: rgba(0,0,0,0.5); position: relative; z-index: 2;">
+            <span>9:41</span>
+            <div class="status-right">
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="#FAFAF9">
+                <rect x="0" y="5" width="3" height="7" rx="0.5"/>
+                <rect x="4.5" y="3" width="3" height="9" rx="0.5"/>
+                <rect x="9" y="1" width="3" height="11" rx="0.5"/>
+                <rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/>
+              </svg>
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+                <rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" stroke-width="1" opacity="0.3"/>
+                <rect x="1.5" y="1.5" width="14" height="9" rx="1.5" fill="#FAFAF9"/>
+                <rect x="22" y="3.5" width="2" height="5" rx="1" fill="#FAFAF9" opacity="0.3"/>
+              </svg>
+            </div>
+          </div>
+          <div class="screen-content">
+            <div class="recording-screen">
+              <div class="viewfinder">
+                <!-- Simulated camera view -->
+                <div style="position: absolute; inset: 0; background: linear-gradient(170deg, #1a1a2e 0%, #16213e 30%, #0d1117 60%, #0a0a0a 100%); opacity: 0.9;"></div>
+                <div style="position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.4) 100%);"></div>
+
+                <div class="viewfinder-overlay">
+                  <div class="rec-indicator">
+                    <span class="rec-dot"></span>
+                    <span style="font-family: var(--font-mono);">03:24</span>
+                  </div>
+                  <div style="display: flex; gap: var(--space-2); align-items: center;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FAFAF9" stroke-width="1.5" stroke-linecap="round" opacity="0.6">
+                      <path d="M12 20v-8m0 0l-3 3m3-3l3 3"/>
+                      <path d="M4 12a8 8 0 1116 0"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- GPS indicator -->
+                <div style="position: absolute; bottom: var(--space-3); left: var(--space-4); display: flex; align-items: center; gap: var(--space-1); font-family: var(--font-mono); font-size: 0.6875rem; color: rgba(250,250,249,0.4);">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 00-8 8c0 6 8 12 8 12s8-6 8-12a8 8 0 00-8-8Z"/></svg>
+                  33.4484° N
+                </div>
+              </div>
+
+              <div class="recording-controls">
+                <div class="recording-ribbon-area">
+                  <div class="safety-ribbon">
+                    <div class="ribbon-secured" style="width: 72%;"></div>
+                    <div class="ribbon-buffer" style="left: 72%; width: 10%;"></div>
+                    <div class="ribbon-marker" style="left: 82%;"></div>
+                  </div>
+                  <div class="recording-ribbon-meta">
+                    <span style="color: var(--signal-secured);">2:28 secured</span>
+                    <span>128 MB</span>
+                  </div>
+                </div>
+
+                <div class="recording-bottom">
+                  <!-- Eye mark as stop button — red, active, with square stop indicator in pupil -->
+                  <div class="recording-stop-btn" style="width: 120px; height: 72px; border-radius: 0; background: transparent; border: none; box-shadow: 0 0 40px var(--signal-recording-glow);">
+                    <svg width="120" height="72" viewBox="0 0 160 96" fill="none">
+                      <path d="M80 8C44 8 16 48 16 48s28 40 64 40 64-40 64-40S116 8 80 8Z" stroke="#EF4444" stroke-width="3" fill="rgba(239,68,68,0.06)"/>
+                      <circle cx="80" cy="48" r="18" stroke="#EF4444" stroke-width="2.5" fill="none"/>
+                      <!-- Stop square in pupil position -->
+                      <rect x="72" y="40" width="16" height="16" rx="2" fill="#FAFAF9"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="recording-hold-hint">Hold to stop</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mockup-label">Recording Active</div>
+      </div>
+
+      <!-- POST-RECORDING -->
+      <div>
+        <div class="phone-frame">
+          <div class="status-bar">
+            <span>9:45</span>
+            <div class="status-right">
+              <svg width="16" height="12" viewBox="0 0 16 12" fill="#FAFAF9">
+                <rect x="0" y="5" width="3" height="7" rx="0.5"/>
+                <rect x="4.5" y="3" width="3" height="9" rx="0.5"/>
+                <rect x="9" y="1" width="3" height="11" rx="0.5"/>
+                <rect x="13.5" y="0" width="2.5" height="12" rx="0.5" opacity="0.3"/>
+              </svg>
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+                <rect x="0.5" y="0.5" width="20" height="11" rx="2" stroke="#FAFAF9" stroke-width="1" opacity="0.3"/>
+                <rect x="1.5" y="1.5" width="14" height="9" rx="1.5" fill="#FAFAF9"/>
+                <rect x="22" y="3.5" width="2" height="5" rx="1" fill="#FAFAF9" opacity="0.3"/>
+              </svg>
+            </div>
+          </div>
+          <div class="screen-content">
+            <div class="post-screen">
+
+              <div class="post-hero">
+                <!-- Shield + check icon -->
+                <svg class="shield-icon" width="64" height="64" viewBox="0 0 64 64" fill="none">
+                  <path d="M32 4L8 16v16c0 14 10 27 24 30 14-3 24-16 24-30V16L32 4Z" stroke="#10B981" stroke-width="2.5" fill="rgba(16, 185, 129, 0.08)"/>
+                  <path d="M22 32l7 7 13-13" stroke="#10B981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h2 style="font-size: 1.5rem;">Evidence Secured</h2>
+                <p>Signed, encrypted, and uploaded to vault.</p>
+              </div>
+
+              <div class="post-thumbnail-area">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#78716C" stroke-width="1.5" stroke-linecap="round">
+                  <polygon points="8,5 20,12 8,19"/>
+                </svg>
+                <span class="post-duration">3:24</span>
+              </div>
+
+              <div class="post-backup-status">
+                <div class="backup-item">
+                  <svg class="backup-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="2" width="14" height="20" rx="3"/>
+                    <path d="M9.5 12l2 2 3.5-3.5"/>
+                  </svg>
+                  <div>
+                    <div class="backup-text">On device</div>
+                    <div class="backup-detail">128 MB</div>
+                  </div>
+                </div>
+                <div class="backup-item">
+                  <svg class="backup-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25 5.25-1.1 9-6 9-11.25V7l-9-5Z"/>
+                    <path d="M9 12l2 2 4-4"/>
+                  </svg>
+                  <div>
+                    <div class="backup-text">In vault</div>
+                    <div class="backup-detail">Encrypted</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="font-size: 0.8125rem; color: var(--text-tertiary); text-align: center; margin-bottom: var(--space-4);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align: -2px; margin-right: 4px;"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/></svg>
+                3 trusted contacts have access
+              </div>
+
+              <div class="post-actions">
+                <button class="btn btn-primary" style="width: 100%;">Record Again</button>
+                <button class="btn btn-secondary" style="width: 100%;">View in Library</button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        <div class="mockup-label">Post-Recording Confirmation</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SECTION 7: ACCESSIBILITY & CONTRAST
+       ============================================================ -->
+  <section id="accessibility">
+    <h2>Accessibility</h2>
+    <p class="section-description">
+      WCAG AAA (7:1) for primary text. All status conveyed by color + shape (not color alone).
+      Minimum 16px body text. 44px touch targets.
+    </p>
+
+    <div class="a11y-grid">
+
+      <div class="a11y-card">
+        <h3>Contrast Ratios</h3>
+        <div class="contrast-row">
+          <div class="contrast-sample" style="background: #0C0A09; color: #FAFAF9;">Aa</div>
+          <div>
+            <div class="contrast-info">Primary on Background</div>
+            <div class="contrast-pass">16.8:1 — AAA</div>
+          </div>
+        </div>
+        <div class="contrast-row">
+          <div class="contrast-sample" style="background: #0C0A09; color: #A8A29E;">Aa</div>
+          <div>
+            <div class="contrast-info">Secondary on Background</div>
+            <div class="contrast-pass">7.8:1 — AAA</div>
+          </div>
+        </div>
+        <div class="contrast-row">
+          <div class="contrast-sample" style="background: #0C0A09; color: #78716C;">Aa</div>
+          <div>
+            <div class="contrast-info">Tertiary on Background</div>
+            <div class="contrast-note">4.7:1 — AA (large text only)</div>
+          </div>
+        </div>
+        <div class="contrast-row">
+          <div class="contrast-sample" style="background: #0C0A09; color: #EF4444;">Aa</div>
+          <div>
+            <div class="contrast-info">Recording Red on Background</div>
+            <div class="contrast-pass">5.2:1 — AA + shape indicator</div>
+          </div>
+        </div>
+        <div class="contrast-row">
+          <div class="contrast-sample" style="background: #0C0A09; color: #14B8A6;">Aa</div>
+          <div>
+            <div class="contrast-info">Brand Teal on Background</div>
+            <div class="contrast-pass">8.6:1 — AAA</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a11y-card">
+        <h3>Touch Targets</h3>
+        <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--space-3);">
+          All interactive elements meet minimum sizes.
+        </p>
+        <div style="font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-secondary); line-height: 2;">
+          Record eye mark: 200×120px (455%×273% of minimum)<br>
+          Stop eye mark: 120×72px (273%×164%)<br>
+          Standard button: 48px (109%)<br>
+          Nav items: 56px height (127%)<br>
+          Minimum tap target: 44px
+        </div>
+      </div>
+
+      <div class="a11y-card">
+        <h3>Motion</h3>
+        <p style="color: var(--text-secondary); font-size: 0.875rem;">
+          All animations respect <code style="font-family: var(--font-mono); font-size: 0.8125rem; background: var(--bg-elevated); padding: 2px 6px; border-radius: 3px;">prefers-reduced-motion</code>. Recording indicator uses solid red background as fallback (not animation-dependent). Safety ribbon has no animation — it's a static progress bar that updates with data.
+        </p>
+      </div>
+
+      <div class="a11y-card">
+        <h3>Color Independence</h3>
+        <p style="color: var(--text-secondary); font-size: 0.875rem;">
+          No status relies on color alone. Every color signal has a shape pair: recording = dot + pulse, secured = shield + check, warning = triangle, error = triangle + text. Safety ribbon positions are readable in grayscale by fill position alone.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       SECTION 8: IMPLEMENTATION NOTES
+       ============================================================ -->
+  <section id="implementation" style="border-bottom: none;">
+    <h2>Implementation Notes</h2>
+
+    <div class="grid-2" style="margin-bottom: var(--space-6);">
+      <div>
+        <h4>Android (Material 3)</h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: var(--space-5); line-height: 2;">
+          <li>Map CSS variables to <code style="font-family: var(--font-mono); font-size: 0.8125rem;">colors.xml</code></li>
+          <li>Literata + DM Sans as bundled fonts</li>
+          <li>Eye mark record button: custom Composable with Canvas (4 SVG states)</li>
+          <li>Safety ribbon: custom Composable, update from upload service</li>
+          <li>Navigation: BottomNavigation — Library tab requires PIN before access</li>
+          <li>Home screen: eye mark + status only — no recording list (metadata protection)</li>
+          <li>Min API 31 — no compat shims needed for Material 3</li>
+        </ul>
+      </div>
+      <div>
+        <h4>iOS (UIKit/SwiftUI)</h4>
+        <ul style="color: var(--text-secondary); font-size: 0.875rem; padding-left: var(--space-5); line-height: 2;">
+          <li>Color asset catalog from CSS variables</li>
+          <li>Literata + DM Sans as bundled fonts</li>
+          <li>Eye mark record button: UIView subclass or SwiftUI Canvas (4 SVG states)</li>
+          <li>Safety ribbon: UIProgressView subclass</li>
+          <li>Navigation: UITabBar — Library tab gated by PIN</li>
+          <li>Home screen: eye mark + status only — no recording metadata visible</li>
+          <li>Safe area insets: respect on all screens</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="color-note" style="border-left-color: var(--text-tertiary);">
+      <p><strong>The safety ribbon is the key innovation.</strong> It replaces "Uploading... 72%" text with a glanceable visual answer to "how much of my recording is safe right now?" Green fill = secured. Gap = at risk. Users don't need to read — they need to see how full the green bar is. Implement this first; it's the interface that earns trust during recording.</p>
+    </div>
+
+    <div style="margin-top: var(--space-8); padding: var(--space-5); background: var(--bg-surface); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+      <h4 style="margin-bottom: var(--space-3);">CSS Variable Reference</h4>
+      <pre style="font-family: var(--font-mono); font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.8; overflow-x: auto;"><code>/* Copy to your project root */
+:root {
+  --bg-primary: #0C0A09;     /* App background */
+  --bg-surface: #1C1917;     /* Cards, elevated */
+  --bg-elevated: #292524;    /* Inputs, modals */
+  --border: #44403C;         /* Dividers, strokes */
+  --text-primary: #FAFAF9;   /* Headlines, content */
+  --text-secondary: #A8A29E; /* Supporting text */
+  --text-tertiary: #78716C;  /* Hints, metadata */
+  --brand-accent: #14B8A6;     /* Eye mark at rest, brand identity */
+  --signal-recording: #EF4444; /* Recording active, danger */
+  --signal-secured: #10B981;   /* Uploaded, safe */
+  --signal-warning: #F59E0B;   /* Offline, attention */
+  --font-display: 'Literata', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}</code></pre>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

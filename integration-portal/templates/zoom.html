@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Connect Zoom — Jotto Integrations{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Connect Zoom</h2>
+
+  <p>Connect your Zoom account for future survey response integrations.</p>
+
+  {% if integration and integration.config.access_token %}
+  <p><span class="status-badge connected">Connected to Zoom</span></p>
+  <p style="color: #666; font-size: 0.9em;">Zoom dispatch is not yet configured. The connection is ready for future use.</p>
+
+  <div style="display: flex; gap: 8px; margin-top: 12px;">
+    <a href="/oauth/zoom/start" class="btn">Reconnect Zoom</a>
+    <form method="POST" action="/integrations/zoom/delete" style="display: inline;">
+      <button type="submit" class="btn btn-danger">Disconnect</button>
+    </form>
+  </div>
+
+  {% else %}
+  <p>Connect your Zoom account to prepare for future integrations.</p>
+  <a href="/oauth/zoom/start" class="btn btn-success" style="text-decoration: none; display: inline-block; margin-top: 8px;">Connect Zoom</a>
+  {% endif %}
+</div>
+
+<a href="/">← Back to Dashboard</a>
+{% endblock %}

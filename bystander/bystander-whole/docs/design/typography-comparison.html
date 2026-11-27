@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Witness — Typography Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Outfit:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #0C0A09;
+  --surface: #1C1917;
+  --elevated: #292524;
+  --border: #44403C;
+  --border-subtle: #292524;
+  --text-1: #FAFAF9;
+  --text-2: #A8A29E;
+  --text-3: #78716C;
+  --red: #EF4444;
+  --green: #10B981;
+  --amber: #F59E0B;
+  --ui-font: 'DM Sans', system-ui, sans-serif;
+}
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body { font-family: var(--ui-font); background: var(--bg); color: var(--text-1); line-height: 1.5; }
+
+.page { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+header {
+  padding: 48px 0 40px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 48px;
+}
+header h1 { font-size: 2rem; font-weight: 600; margin-bottom: 8px; }
+header p { color: var(--text-2); max-width: 640px; line-height: 1.6; }
+
+.priority-bar {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+.priority-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+.priority-tag .rank {
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+/* === PAIRING CARD === */
+.pairing {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  margin-bottom: 32px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.pairing:hover { border-color: var(--border); }
+
+.pairing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pairing-id {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pairing-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  background: var(--elevated);
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+.pairing-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.pairing-name span { color: var(--text-3); font-weight: 400; }
+
+.pairing-tags {
+  display: flex;
+  gap: 8px;
+}
+.tag {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+.tag-prev { background: rgba(168,162,158,0.1); color: var(--text-2); }
+.tag-orig { background: rgba(239,68,68,0.1); color: var(--red); }
+.tag-new { background: rgba(16,185,129,0.1); color: var(--green); }
+.tag-pick { background: rgba(245,158,11,0.1); color: var(--amber); }
+
+.pairing-body {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .pairing-body { grid-template-columns: 1fr; }
+}
+
+/* -- Specimen side -- */
+.specimen {
+  padding: 32px;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.specimen-section {
+  margin-bottom: 28px;
+}
+.specimen-section:last-child { margin-bottom: 0; }
+
+.specimen-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+
+.specimen-display-lg {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.specimen-display {
+  font-size: 1.625rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.specimen-headline {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.specimen-body {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.specimen-body-sm {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.specimen-spanish {
+  background: var(--elevated);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-top: 16px;
+}
+
+.specimen-spanish .lang-label {
+  font-family: var(--ui-font);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+
+/* Phone mockup mini */
+.phone-mini {
+  width: 240px;
+  height: 160px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 12px 16px;
+  margin-top: 12px;
+}
+
+.phone-mini .pm-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.phone-mini .pm-mark {
+  font-size: 0.5rem;
+  color: var(--text-3);
+}
+
+.phone-mini .pm-pill {
+  font-size: 0.5625rem;
+  color: var(--green);
+  background: rgba(16,185,129,0.1);
+  padding: 1px 6px;
+  border-radius: 9999px;
+}
+
+.phone-mini .pm-record {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--red);
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-mini .pm-record-inner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text-1);
+}
+
+.phone-mini .pm-hint {
+  text-align: center;
+  font-size: 0.625rem;
+  color: var(--text-3);
+}
+
+/* -- Info side -- */
+.pairing-info {
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-section h4 {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+
+.info-section p, .info-section li {
+  font-size: 0.875rem;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.info-section ul {
+  list-style: none;
+  padding: 0;
+}
+
+.info-section li {
+  padding: 2px 0;
+}
+
+.info-section li::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-3);
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+/* Ratings */
+.ratings {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.rating {
+  text-align: center;
+  padding: 8px;
+  background: var(--elevated);
+  border-radius: 8px;
+}
+
+.rating-label {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  margin-bottom: 4px;
+}
+
+.rating-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 2px;
+}
+
+.rating-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+.rating-fill.high { background: var(--green); }
+.rating-fill.med { background: var(--amber); }
+.rating-fill.low { background: var(--red); }
+
+.rating-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6875rem;
+  color: var(--text-2);
+}
+
+/* Language support */
+.lang-support {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lang-badge {
+  font-size: 0.625rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--elevated);
+  color: var(--text-3);
+}
+
+.lang-badge.supported {
+  background: rgba(16,185,129,0.1);
+  color: var(--green);
+}
+
+.lang-badge.partial {
+  background: rgba(245,158,11,0.1);
+  color: var(--amber);
+}
+
+/* Weights display */
+.weights-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.weight-sample {
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+
+/* Footer */
+.comparison-footer {
+  padding: 32px 0;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 16px;
+  text-align: center;
+}
+
+.comparison-footer p {
+  color: var(--text-3);
+  font-size: 0.875rem;
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>Typography Comparison</h1>
+  <p>Five display + body pairings for Witness. Live specimens rendered in each font. Review in the context of the app: recording under stress, Spanish localization, reading on mobile in bright sun or darkness.</p>
+  <div class="priority-bar">
+    <span class="priority-tag"><span class="rank">1</span> Readability</span>
+    <span class="priority-tag"><span class="rank">2</span> Pretty</span>
+    <span class="priority-tag"><span class="rank">3</span> Unique</span>
+  </div>
+</header>
+
+<!-- ============================================================
+     OPTION 1: Newsreader + DM Sans (previous system)
+     ============================================================ -->
+<div class="pairing">
+  <div class="pairing-header">
+    <div class="pairing-id">
+      <div class="pairing-number">01</div>
+      <div class="pairing-name">Newsreader <span>+</span> DM Sans</div>
+    </div>
+    <div class="pairing-tags">
+      <span class="tag tag-prev">Previous</span>
+    </div>
+  </div>
+  <div class="pairing-body">
+    <div class="specimen">
+      <div class="specimen-section">
+        <div class="specimen-label">Display</div>
+        <div class="specimen-display-lg" style="font-family: 'Newsreader', Georgia, serif; font-weight: 500;">Evidence Secured</div>
+        <div class="specimen-display" style="font-family: 'Newsreader', Georgia, serif; font-weight: 400;">Your recordings</div>
+      </div>
+      <div class="specimen-section">
+        <div class="specimen-label">Headlines & UI</div>
+        <div class="specimen-headline" style="font-family: 'DM Sans', sans-serif; font-weight: 600;">Trusted Contacts</div>
+        <div class="specimen-body" style="font-family: 'DM Sans', sans-serif;">Your video was signed with your device key and uploaded to the vault. Two copies exist: one on your phone, one encrypted in the cloud.</div>
+        <div class="specimen-body-sm" style="font-family: 'DM Sans', sans-serif; margin-top: 8px;">3 trusted contacts have access &middot; Uploaded 2 min ago</div>
+      </div>
+      <div class="specimen-spanish">
+        <div class="lang-label">Spanish</div>
+        <div class="specimen-display" style="font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: 1.375rem; margin-bottom: 6px;">Evidencia Asegurada</div>
+        <div class="specimen-body" style="font-family: 'DM Sans', sans-serif;">Tu video fue firmado con la clave de tu dispositivo y subido a la bóveda. Existen dos copias: una en tu teléfono, una cifrada en la nube.</div>
+      </div>
+      <div class="specimen-section" style="margin-top: 20px;">
+        <div class="specimen-label">In context</div>
+        <div class="phone-mini">
+          <div class="pm-status">
+            <span class="pm-mark" style="font-family: 'Newsreader', serif; font-size: 0.625rem;">witness</span>
+            <span class="pm-pill">Ready</span>
+          </div>
+          <div class="pm-record"><div class="pm-record-inner"></div></div>
+          <div class="pm-hint" style="font-family: 'DM Sans', sans-serif;">Tap to record</div>
+        </div>
+      </div>
+    </div>
+    <div class="pairing-info">
+      <div class="info-section">
+        <h4>Reasoning</h4>
+        <p>The proven pairing from the previous design system. Newsreader was designed for sustained reading — its optical sizing adjusts from text to display. DM Sans is a workhorse geometric sans with high x-height.</p>
+      </div>
+      <div class="info-section">
+        <h4>Strengths</h4>
+        <ul>
+          <li>Newsreader has optical size axis — sharpens automatically at display sizes</li>
+          <li>Full weight range: 400–700 in both roman and italic</li>
+          <li>DM Sans battle-tested in production at scale</li>
+          <li>Both have confirmed latin-ext + vietnamese subsets</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Weaknesses</h4>
+        <ul>
+          <li>DM Sans is on every second tech product — not distinctive</li>
+          <li>Newsreader reads as "newspaper" — slightly editorial for a personal tool</li>
+          <li>Conservative choice — won't surprise anyone</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Ratings</h4>
+        <div class="ratings">
+          <div class="rating">
+            <div class="rating-label">Readable</div>
+            <div class="rating-bar"><div class="rating-fill high" style="width: 90%;"></div></div>
+            <div class="rating-value">9/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Pretty</div>
+            <div class="rating-bar"><div class="rating-fill med" style="width: 65%;"></div></div>
+            <div class="rating-value">6.5/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Unique</div>
+            <div class="rating-bar"><div class="rating-fill low" style="width: 35%;"></div></div>
+            <div class="rating-value">3.5/10</div>
+          </div>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Language Support</h4>
+        <div class="lang-support">
+          <span class="lang-badge supported">latin</span>
+          <span class="lang-badge supported">latin-ext</span>
+          <span class="lang-badge supported">vietnamese</span>
+          <span class="lang-badge supported">Spanish ✓</span>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Weights Available</h4>
+        <div class="weights-row">
+          <span class="weight-sample" style="font-family: 'Newsreader', serif; font-weight: 400;">Regular</span>
+          <span class="weight-sample" style="font-family: 'Newsreader', serif; font-weight: 500;">Medium</span>
+          <span class="weight-sample" style="font-family: 'Newsreader', serif; font-weight: 600;">Semi</span>
+          <span class="weight-sample" style="font-family: 'Newsreader', serif; font-weight: 700;">Bold</span>
+          <span class="weight-sample" style="font-family: 'Newsreader', serif; font-style: italic;">Italic</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     OPTION 2: Instrument Serif + Outfit (original aesthetic pick)
+     ============================================================ -->
+<div class="pairing">
+  <div class="pairing-header">
+    <div class="pairing-id">
+      <div class="pairing-number">02</div>
+      <div class="pairing-name">Instrument Serif <span>+</span> Outfit</div>
+    </div>
+    <div class="pairing-tags">
+      <span class="tag tag-orig">Original pick</span>
+    </div>
+  </div>
+  <div class="pairing-body">
+    <div class="specimen">
+      <div class="specimen-section">
+        <div class="specimen-label">Display</div>
+        <div class="specimen-display-lg" style="font-family: 'Instrument Serif', Georgia, serif; font-weight: 400;">Evidence Secured</div>
+        <div class="specimen-display" style="font-family: 'Instrument Serif', Georgia, serif; font-weight: 400;">Your recordings</div>
+      </div>
+      <div class="specimen-section">
+        <div class="specimen-label">Headlines & UI</div>
+        <div class="specimen-headline" style="font-family: 'Outfit', sans-serif; font-weight: 600;">Trusted Contacts</div>
+        <div class="specimen-body" style="font-family: 'Outfit', sans-serif;">Your video was signed with your device key and uploaded to the vault. Two copies exist: one on your phone, one encrypted in the cloud.</div>
+        <div class="specimen-body-sm" style="font-family: 'Outfit', sans-serif; margin-top: 8px;">3 trusted contacts have access &middot; Uploaded 2 min ago</div>
+      </div>
+      <div class="specimen-spanish">
+        <div class="lang-label">Spanish</div>
+        <div class="specimen-display" style="font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 1.375rem; margin-bottom: 6px;">Evidencia Asegurada</div>
+        <div class="specimen-body" style="font-family: 'Outfit', sans-serif;">Tu video fue firmado con la clave de tu dispositivo y subido a la bóveda. Existen dos copias: una en tu teléfono, una cifrada en la nube.</div>
+      </div>
+      <div class="specimen-section" style="margin-top: 20px;">
+        <div class="specimen-label">In context</div>
+        <div class="phone-mini">
+          <div class="pm-status">
+            <span class="pm-mark" style="font-family: 'Instrument Serif', serif; font-size: 0.6875rem;">witness</span>
+            <span class="pm-pill">Ready</span>
+          </div>
+          <div class="pm-record"><div class="pm-record-inner"></div></div>
+          <div class="pm-hint" style="font-family: 'Outfit', sans-serif;">Tap to record</div>
+        </div>
+      </div>
+    </div>
+    <div class="pairing-info">
+      <div class="info-section">
+        <h4>Reasoning</h4>
+        <p>The aesthetic-first pick. Instrument Serif has a warm, humanist quality — feels like documentation, not enterprise. Outfit is geometric with slightly rounder terminals than DM Sans, giving it personality without sacrificing clarity.</p>
+      </div>
+      <div class="info-section">
+        <h4>Strengths</h4>
+        <ul>
+          <li>Instrument Serif italic is distinctively beautiful</li>
+          <li>Warm, human feel — "your tool" not "a corporation's tool"</li>
+          <li>Outfit is slightly more distinctive than DM Sans at small sizes</li>
+          <li>Cohesive pairing — both have rounded, approachable geometry</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Weaknesses</h4>
+        <ul>
+          <li>Only Regular + Italic — no bold, no weight range</li>
+          <li>Can't verify latin-ext glyph quality at small sizes</li>
+          <li>Gaining popularity fast — may feel generic in 12 months</li>
+          <li>Limited hierarchy options with one weight</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Ratings</h4>
+        <div class="ratings">
+          <div class="rating">
+            <div class="rating-label">Readable</div>
+            <div class="rating-bar"><div class="rating-fill med" style="width: 70%;"></div></div>
+            <div class="rating-value">7/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Pretty</div>
+            <div class="rating-bar"><div class="rating-fill high" style="width: 90%;"></div></div>
+            <div class="rating-value">9/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Unique</div>
+            <div class="rating-bar"><div class="rating-fill high" style="width: 75%;"></div></div>
+            <div class="rating-value">7.5/10</div>
+          </div>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Language Support</h4>
+        <div class="lang-support">
+          <span class="lang-badge supported">latin</span>
+          <span class="lang-badge partial">latin-ext ?</span>
+          <span class="lang-badge supported">Spanish glyphs ✓</span>
+          <span class="lang-badge">no vietnamese</span>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Weights Available</h4>
+        <div class="weights-row">
+          <span class="weight-sample" style="font-family: 'Instrument Serif', serif; font-weight: 400;">Regular</span>
+          <span class="weight-sample" style="font-family: 'Instrument Serif', serif; font-style: italic;">Italic</span>
+          <span class="weight-sample" style="color: var(--text-3); text-decoration: line-through;">No bold</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     OPTION 3: Literata + DM Sans (readability champion)
+     ============================================================ -->
+<div class="pairing">
+  <div class="pairing-header">
+    <div class="pairing-id">
+      <div class="pairing-number">03</div>
+      <div class="pairing-name">Literata <span>+</span> DM Sans</div>
+    </div>
+    <div class="pairing-tags">
+      <span class="tag tag-new">Readability pick</span>
+    </div>
+  </div>
+  <div class="pairing-body">
+    <div class="specimen">
+      <div class="specimen-section">
+        <div class="specimen-label">Display</div>
+        <div class="specimen-display-lg" style="font-family: 'Literata', Georgia, serif; font-weight: 500;">Evidence Secured</div>
+        <div class="specimen-display" style="font-family: 'Literata', Georgia, serif; font-weight: 400;">Your recordings</div>
+      </div>
+      <div class="specimen-section">
+        <div class="specimen-label">Headlines & UI</div>
+        <div class="specimen-headline" style="font-family: 'DM Sans', sans-serif; font-weight: 600;">Trusted Contacts</div>
+        <div class="specimen-body" style="font-family: 'DM Sans', sans-serif;">Your video was signed with your device key and uploaded to the vault. Two copies exist: one on your phone, one encrypted in the cloud.</div>
+        <div class="specimen-body-sm" style="font-family: 'DM Sans', sans-serif; margin-top: 8px;">3 trusted contacts have access &middot; Uploaded 2 min ago</div>
+      </div>
+      <div class="specimen-spanish">
+        <div class="lang-label">Spanish</div>
+        <div class="specimen-display" style="font-family: 'Literata', Georgia, serif; font-weight: 500; font-size: 1.375rem; margin-bottom: 6px;">Evidencia Asegurada</div>
+        <div class="specimen-body" style="font-family: 'DM Sans', sans-serif;">Tu video fue firmado con la clave de tu dispositivo y subido a la bóveda. Existen dos copias: una en tu teléfono, una cifrada en la nube.</div>
+      </div>
+      <div class="specimen-section" style="margin-top: 20px;">
+        <div class="specimen-label">In context</div>
+        <div class="phone-mini">
+          <div class="pm-status">
+            <span class="pm-mark" style="font-family: 'Literata', serif; font-size: 0.625rem; font-weight: 500;">witness</span>
+            <span class="pm-pill">Ready</span>
+          </div>
+          <div class="pm-record"><div class="pm-record-inner"></div></div>
+          <div class="pm-hint" style="font-family: 'DM Sans', sans-serif;">Tap to record</div>
+        </div>
+      </div>
+    </div>
+    <div class="pairing-info">
+      <div class="info-section">
+        <h4>Reasoning</h4>
+        <p>Literata was commissioned by Google for Play Books — literally designed for sustained screen reading. It has an optical size axis that adjusts stroke contrast from book-text to display. If readability is #1, this was purpose-built for it.</p>
+      </div>
+      <div class="info-section">
+        <h4>Strengths</h4>
+        <ul>
+          <li>Purpose-built for screen reading by TypeTogether</li>
+          <li>Optical size axis — adapts from 7pt to 72pt automatically</li>
+          <li>Full weight range: 400–700 + italics</li>
+          <li>Cyrillic + Vietnamese + Latin-ext — broadest coverage here</li>
+          <li>Slightly more contemporary than Newsreader</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Weaknesses</h4>
+        <ul>
+          <li>Less distinctive than Instrument Serif — functional over expressive</li>
+          <li>Designed for books, not apps — may feel "literary" not "tool"</li>
+          <li>DM Sans pairing is safe but unremarkable</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Ratings</h4>
+        <div class="ratings">
+          <div class="rating">
+            <div class="rating-label">Readable</div>
+            <div class="rating-bar"><div class="rating-fill high" style="width: 95%;"></div></div>
+            <div class="rating-value">9.5/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Pretty</div>
+            <div class="rating-bar"><div class="rating-fill med" style="width: 70%;"></div></div>
+            <div class="rating-value">7/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Unique</div>
+            <div class="rating-bar"><div class="rating-fill low" style="width: 40%;"></div></div>
+            <div class="rating-value">4/10</div>
+          </div>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Language Support</h4>
+        <div class="lang-support">
+          <span class="lang-badge supported">latin</span>
+          <span class="lang-badge supported">latin-ext</span>
+          <span class="lang-badge supported">cyrillic</span>
+          <span class="lang-badge supported">vietnamese</span>
+          <span class="lang-badge supported">Spanish ✓</span>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Weights Available</h4>
+        <div class="weights-row">
+          <span class="weight-sample" style="font-family: 'Literata', serif; font-weight: 400;">Regular</span>
+          <span class="weight-sample" style="font-family: 'Literata', serif; font-weight: 500;">Medium</span>
+          <span class="weight-sample" style="font-family: 'Literata', serif; font-weight: 600;">Semi</span>
+          <span class="weight-sample" style="font-family: 'Literata', serif; font-weight: 700;">Bold</span>
+          <span class="weight-sample" style="font-family: 'Literata', serif; font-style: italic;">Italic</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     OPTION 4: Source Serif 4 + Source Sans 3 (matched family)
+     ============================================================ -->
+<div class="pairing">
+  <div class="pairing-header">
+    <div class="pairing-id">
+      <div class="pairing-number">04</div>
+      <div class="pairing-name">Source Serif 4 <span>+</span> Source Sans 3</div>
+    </div>
+    <div class="pairing-tags">
+      <span class="tag tag-new">Matched family</span>
+    </div>
+  </div>
+  <div class="pairing-body">
+    <div class="specimen">
+      <div class="specimen-section">
+        <div class="specimen-label">Display</div>
+        <div class="specimen-display-lg" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 500;">Evidence Secured</div>
+        <div class="specimen-display" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 400;">Your recordings</div>
+      </div>
+      <div class="specimen-section">
+        <div class="specimen-label">Headlines & UI</div>
+        <div class="specimen-headline" style="font-family: 'Source Sans 3', sans-serif; font-weight: 600;">Trusted Contacts</div>
+        <div class="specimen-body" style="font-family: 'Source Sans 3', sans-serif;">Your video was signed with your device key and uploaded to the vault. Two copies exist: one on your phone, one encrypted in the cloud.</div>
+        <div class="specimen-body-sm" style="font-family: 'Source Sans 3', sans-serif; margin-top: 8px;">3 trusted contacts have access &middot; Uploaded 2 min ago</div>
+      </div>
+      <div class="specimen-spanish">
+        <div class="lang-label">Spanish</div>
+        <div class="specimen-display" style="font-family: 'Source Serif 4', Georgia, serif; font-weight: 500; font-size: 1.375rem; margin-bottom: 6px;">Evidencia Asegurada</div>
+        <div class="specimen-body" style="font-family: 'Source Sans 3', sans-serif;">Tu video fue firmado con la clave de tu dispositivo y subido a la bóveda. Existen dos copias: una en tu teléfono, una cifrada en la nube.</div>
+      </div>
+      <div class="specimen-section" style="margin-top: 20px;">
+        <div class="specimen-label">In context</div>
+        <div class="phone-mini">
+          <div class="pm-status">
+            <span class="pm-mark" style="font-family: 'Source Serif 4', serif; font-size: 0.625rem; font-weight: 500;">witness</span>
+            <span class="pm-pill">Ready</span>
+          </div>
+          <div class="pm-record"><div class="pm-record-inner"></div></div>
+          <div class="pm-hint" style="font-family: 'Source Sans 3', sans-serif;">Tap to record</div>
+        </div>
+      </div>
+    </div>
+    <div class="pairing-info">
+      <div class="info-section">
+        <h4>Reasoning</h4>
+        <p>Adobe's open-source superfamily. Source Serif and Source Sans were designed as companions — they share proportions, x-height, and vertical metrics. Guaranteed harmony. Also pairs with Source Code Pro for monospace (trifecta).</p>
+      </div>
+      <div class="info-section">
+        <h4>Strengths</h4>
+        <ul>
+          <li>Designed together — guaranteed visual harmony</li>
+          <li>Source Code Pro completes the trifecta (display/body/mono)</li>
+          <li>Broadest language support of any option here</li>
+          <li>Optical sizing in Source Serif 4 (variable font)</li>
+          <li>Used by major publications — proven at scale</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Weaknesses</h4>
+        <ul>
+          <li>Reads as "Adobe product" or "developer documentation"</li>
+          <li>Very neutral — intentionally unremarkable</li>
+          <li>Source Sans has lower personality than DM Sans or Outfit</li>
+          <li>May feel institutional rather than personal</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Ratings</h4>
+        <div class="ratings">
+          <div class="rating">
+            <div class="rating-label">Readable</div>
+            <div class="rating-bar"><div class="rating-fill high" style="width: 90%;"></div></div>
+            <div class="rating-value">9/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Pretty</div>
+            <div class="rating-bar"><div class="rating-fill med" style="width: 55%;"></div></div>
+            <div class="rating-value">5.5/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Unique</div>
+            <div class="rating-bar"><div class="rating-fill low" style="width: 25%;"></div></div>
+            <div class="rating-value">2.5/10</div>
+          </div>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Language Support</h4>
+        <div class="lang-support">
+          <span class="lang-badge supported">latin</span>
+          <span class="lang-badge supported">latin-ext</span>
+          <span class="lang-badge supported">cyrillic</span>
+          <span class="lang-badge supported">cyrillic-ext</span>
+          <span class="lang-badge supported">greek</span>
+          <span class="lang-badge supported">vietnamese</span>
+          <span class="lang-badge supported">Spanish ✓</span>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Weights Available</h4>
+        <div class="weights-row">
+          <span class="weight-sample" style="font-family: 'Source Serif 4', serif; font-weight: 400;">Regular</span>
+          <span class="weight-sample" style="font-family: 'Source Serif 4', serif; font-weight: 500;">Medium</span>
+          <span class="weight-sample" style="font-family: 'Source Serif 4', serif; font-weight: 600;">Semi</span>
+          <span class="weight-sample" style="font-family: 'Source Serif 4', serif; font-weight: 700;">Bold</span>
+          <span class="weight-sample" style="font-family: 'Source Serif 4', serif; font-style: italic;">Italic</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     OPTION 5: Lora + Outfit (warm compromise)
+     ============================================================ -->
+<div class="pairing">
+  <div class="pairing-header">
+    <div class="pairing-id">
+      <div class="pairing-number">05</div>
+      <div class="pairing-name">Lora <span>+</span> Outfit</div>
+    </div>
+    <div class="pairing-tags">
+      <span class="tag tag-pick">Compromise pick</span>
+    </div>
+  </div>
+  <div class="pairing-body">
+    <div class="specimen">
+      <div class="specimen-section">
+        <div class="specimen-label">Display</div>
+        <div class="specimen-display-lg" style="font-family: 'Lora', Georgia, serif; font-weight: 500;">Evidence Secured</div>
+        <div class="specimen-display" style="font-family: 'Lora', Georgia, serif; font-weight: 400;">Your recordings</div>
+      </div>
+      <div class="specimen-section">
+        <div class="specimen-label">Headlines & UI</div>
+        <div class="specimen-headline" style="font-family: 'Outfit', sans-serif; font-weight: 600;">Trusted Contacts</div>
+        <div class="specimen-body" style="font-family: 'Outfit', sans-serif;">Your video was signed with your device key and uploaded to the vault. Two copies exist: one on your phone, one encrypted in the cloud.</div>
+        <div class="specimen-body-sm" style="font-family: 'Outfit', sans-serif; margin-top: 8px;">3 trusted contacts have access &middot; Uploaded 2 min ago</div>
+      </div>
+      <div class="specimen-spanish">
+        <div class="lang-label">Spanish</div>
+        <div class="specimen-display" style="font-family: 'Lora', Georgia, serif; font-weight: 500; font-size: 1.375rem; margin-bottom: 6px;">Evidencia Asegurada</div>
+        <div class="specimen-body" style="font-family: 'Outfit', sans-serif;">Tu video fue firmado con la clave de tu dispositivo y subido a la bóveda. Existen dos copias: una en tu teléfono, una cifrada en la nube.</div>
+      </div>
+      <div class="specimen-section" style="margin-top: 20px;">
+        <div class="specimen-label">In context</div>
+        <div class="phone-mini">
+          <div class="pm-status">
+            <span class="pm-mark" style="font-family: 'Lora', serif; font-size: 0.625rem; font-weight: 500;">witness</span>
+            <span class="pm-pill">Ready</span>
+          </div>
+          <div class="pm-record"><div class="pm-record-inner"></div></div>
+          <div class="pm-hint" style="font-family: 'Outfit', sans-serif;">Tap to record</div>
+        </div>
+      </div>
+    </div>
+    <div class="pairing-info">
+      <div class="info-section">
+        <h4>Reasoning</h4>
+        <p>Lora is a calligraphy-rooted serif with moderate contrast — warm like Instrument Serif but with full weight range and proven language support. Paired with Outfit for the body, giving both fonts slightly more personality than the safe choices without sacrificing readability.</p>
+      </div>
+      <div class="info-section">
+        <h4>Strengths</h4>
+        <ul>
+          <li>Lora has warmth and character — brushstroke roots show</li>
+          <li>Full weight range: 400–700 + italics</li>
+          <li>Lora italic is beautiful (calligraphic influence)</li>
+          <li>Outfit rounds out the personality — geometric but not sterile</li>
+          <li>Cyrillic support in both — future-proof</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Weaknesses</h4>
+        <ul>
+          <li>Lora is very popular — used on many blogs and literary sites</li>
+          <li>May read as "literary/personal blog" rather than "serious tool"</li>
+          <li>Lower contrast ratio than Newsreader at small sizes on dark bg</li>
+        </ul>
+      </div>
+      <div class="info-section">
+        <h4>Ratings</h4>
+        <div class="ratings">
+          <div class="rating">
+            <div class="rating-label">Readable</div>
+            <div class="rating-bar"><div class="rating-fill high" style="width: 82%;"></div></div>
+            <div class="rating-value">8/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Pretty</div>
+            <div class="rating-bar"><div class="rating-fill high" style="width: 80%;"></div></div>
+            <div class="rating-value">8/10</div>
+          </div>
+          <div class="rating">
+            <div class="rating-label">Unique</div>
+            <div class="rating-bar"><div class="rating-fill med" style="width: 55%;"></div></div>
+            <div class="rating-value">5.5/10</div>
+          </div>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Language Support</h4>
+        <div class="lang-support">
+          <span class="lang-badge supported">latin</span>
+          <span class="lang-badge supported">latin-ext</span>
+          <span class="lang-badge supported">cyrillic</span>
+          <span class="lang-badge supported">cyrillic-ext</span>
+          <span class="lang-badge supported">vietnamese</span>
+          <span class="lang-badge supported">Spanish ✓</span>
+        </div>
+      </div>
+      <div class="info-section">
+        <h4>Weights Available</h4>
+        <div class="weights-row">
+          <span class="weight-sample" style="font-family: 'Lora', serif; font-weight: 400;">Regular</span>
+          <span class="weight-sample" style="font-family: 'Lora', serif; font-weight: 500;">Medium</span>
+          <span class="weight-sample" style="font-family: 'Lora', serif; font-weight: 600;">Semi</span>
+          <span class="weight-sample" style="font-family: 'Lora', serif; font-weight: 700;">Bold</span>
+          <span class="weight-sample" style="font-family: 'Lora', serif; font-style: italic;">Italic</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="comparison-footer">
+  <p>Open this file in a browser to see live font rendering. All specimens use actual Google Fonts loaded via CSS.</p>
+  <p style="margin-top: 8px; color: var(--text-3); font-size: 0.8125rem;">Tip: Resize the browser window to ~375px to approximate mobile rendering. Check the Spanish specimens for diacritic quality.</p>
+</div>
+
+</div>
+</body>
+</html>

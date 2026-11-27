@@ -1,0 +1,73 @@
+# Gitleaks configuration for the Witness project
+# This file customizes gitleaks detection rules for secrets and sensitive data
+# Reference: https://github.com/gitleaks/gitleaks/wiki/Configuration
+
+title = "Gitleaks config for Witness Project"
+
+# Extend the default rules with additional entropy checks
+[extend]
+useDefault = true
+
+# Define custom rules for API keys and secrets specific to Witness
+[[rules]]
+id = "witness-api-key"
+description = "Witness API key detection"
+regex = '''(?i)(witness[_-]?api[_-]?key|witness[_-]?secret)\s*=\s*['"]?([a-z0-9]{32,})['"]?'''
+tags = ["witness", "api-key"]
+entropy = 3.5
+keywords = ["witness_api", "witness_secret"]
+
+[[rules]]
+id = "firebase-credentials"
+description = "Firebase database URL and credentials"
+regex = '''(?i)(firebase|firestore)[_-]?(database|url|key)\s*=\s*['"]?([a-z0-9\-\.]+\.firebaseio\.com)['"]?'''
+tags = ["firebase", "credentials"]
+
+[[rules]]
+id = "cloudflare-api-token"
+description = "Cloudflare API token (used for R2 storage)"
+regex = '''(?i)(cloudflare|cf)[_-](api[_-])?token\s*=\s*['"]?([a-z0-9]{32,})['"]?'''
+tags = ["cloudflare", "api-token"]
+entropy = 4.0
+
+[[rules]]
+id = "stripe-key"
+description = "Stripe API keys (secret and publishable)"
+regex = '''(?i)stripe[_-](api[_-])?key|sk_[a-z]{3,}_[a-z0-9]{24,}|pk_[a-z]{3,}_[a-z0-9]{24,}'''
+tags = ["stripe", "payment"]
+
+# Allowlist: Define false positives to ignore
+[allowlist]
+# Example: if you have test keys or known non-sensitive patterns to exclude
+regexes = [
+  '''example[_-]?api[_-]?key''',  # Ignore example/test API keys
+  '''DEMO_|TEST_''',               # Ignore demo and test prefixes
+  '''TEST_ACCESS_TOKEN''',         # Test fixtures in unit tests
+  '''TEST_REFRESH_TOKEN''',        # Test fixtures in unit tests
+  '''encrypted_private_key.*test''', # Test fixture data
+]
+paths = [
+  '''docs/.*\.md''',               # Documentation is usually safe
+  '''.*\.example''',                # Example files are intentionally exposed
+  '''README.*''',
+  '''.*Test\.kt$''',               # Kotlin test files
+  '''.*test\.ts$''',               # TypeScript test files
+  '''.*\.test\.ts$''',             # TypeScript test files (alternate pattern)
+  '''.*/test/.*''',                # Test directories
+  '''.*/tests/.*''',               # Tests directories
+  '''.*/__tests__/.*''',           # Jest-style test directories
+]
+commits = []
+files = []
+
+# Configure entropy detection for false positive reduction
+[allowlist.entropy]
+regexes = []
+paths = [
+  '''.*\.lock''',                   # Lock files often have high entropy
+  '''package-lock\.json''',
+  '''pnpm-lock\.yaml''',
+]
+
+# Verbose output for debugging
+verbose = false

@@ -1,0 +1,139 @@
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'witness-validation/backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'witness-validation/backend/**'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    name: Lint & Security
+
+    defaults:
+      run:
+        working-directory: witness-validation/backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'witness-validation/backend/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: npm audit (high/critical only)
+        run: npm audit --audit-level=high
+        continue-on-error: false
+
+  test:
+    runs-on: ubuntu-latest
+    name: Test
+
+    defaults:
+      run:
+        working-directory: witness-validation/backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'witness-validation/backend/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        run: npm test
+        # Coverage thresholds are enforced in vitest.config.ts
+        # Fails if: lines < 70%, functions < 70%, branches < 60%, statements < 70%
+
+      - name: Generate coverage summary
+        if: always()
+        run: |
+          echo "## Test Coverage Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f coverage/coverage-summary.json ]; then
+            echo "| Metric | Coverage | Threshold |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|----------|-----------|" >> $GITHUB_STEP_SUMMARY
+            LINES=$(jq '.total.lines.pct' coverage/coverage-summary.json 2>/dev/null || echo "N/A")
+            STMTS=$(jq '.total.statements.pct' coverage/coverage-summary.json 2>/dev/null || echo "N/A")
+            FUNCS=$(jq '.total.functions.pct' coverage/coverage-summary.json 2>/dev/null || echo "N/A")
+            BRANCH=$(jq '.total.branches.pct' coverage/coverage-summary.json 2>/dev/null || echo "N/A")
+            echo "| Lines | $LINES% | 70% |" >> $GITHUB_STEP_SUMMARY
+            echo "| Statements | $STMTS% | 70% |" >> $GITHUB_STEP_SUMMARY
+            echo "| Functions | $FUNCS% | 70% |" >> $GITHUB_STEP_SUMMARY
+            echo "| Branches | $BRANCH% | 60% |" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Coverage enforcement is enabled. Build fails if thresholds are not met." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "Coverage report not found." >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: witness-validation/backend/coverage/
+          retention-days: 14
+
+  build:
+    runs-on: ubuntu-latest
+    name: Build
+    needs: [lint, test]
+
+    defaults:
+      run:
+        working-directory: witness-validation/backend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'witness-validation/backend/package-lock.json'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build (dry-run)
+        run: npm run build
+
+      - name: Generate build summary
+        run: |
+          echo "## Build Status" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Build completed successfully." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Package:** $(jq -r '.name' package.json)" >> $GITHUB_STEP_SUMMARY
+          echo "**Version:** $(jq -r '.version' package.json)" >> $GITHUB_STEP_SUMMARY
